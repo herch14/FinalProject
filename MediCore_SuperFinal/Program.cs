@@ -1,3 +1,5 @@
+using MediCore_SuperFinal.Data;
+using Microsoft.EntityFrameworkCore;
 namespace MediCore_SuperFinal
 {
     public class Program
@@ -8,6 +10,10 @@ namespace MediCore_SuperFinal
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+          
 
             var app = builder.Build();
 
