@@ -1,0 +1,52 @@
+﻿@model MediCore_SuperFinal.ViewModels.BedDetailsViewModel
+
+@{
+    ViewData["Title"] = "Bed Details";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<h2 class="text-primary mb-4">Bed Details</h2>
+
+<div class="card p-4 shadow-sm mb-4">
+    <h4 class="mb-3 text-secondary">Bed Information</h4>
+    <p><strong>Bed Number:</strong> @Model.BedNumber</p>
+    <p><strong>Ward:</strong> @Model.WardName</p>
+    <p><strong>Room:</strong> @Model.RoomNumber</p>
+    <p>
+        <strong>Status:</strong>
+        <span class="badge @(Model.AvailabilityStatus ? "bg-success" : "bg-danger")">
+            @(Model.AvailabilityStatus ? "Available" : "Occupied")
+        </span>
+    </p>
+</div>
+
+@if (!Model.AvailabilityStatus && Model.AssignedPatient != null)
+{
+    <div class="card p-4 shadow-sm mb-4">
+        <h4 class="mb-3 text-secondary">Assigned Patient Information</h4>
+        <p><strong>First Name:</strong> @Model.AssignedPatient.FirstName</p>
+        <p><strong>Last Name:</strong> @Model.AssignedPatient.LastName</p>
+        <p><strong>Email:</strong> @Model.AssignedPatient.Email</p>
+        <p><strong>Phone:</strong> @Model.AssignedPatient.PhoneNumber</p>
+        <p><strong>Allergies:</strong> @Model.AssignedPatient.Allergies</p>
+        <p><strong>Urgency Level:</strong> @Model.AssignedPatient.UrgencyLevel</p>
+        <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.AssignedPatient.PatientID" class="btn btn-info mt-3">View Full Patient Details</a>
+    </div>
+}
+else if (Model.AvailabilityStatus)
+{
+    <div class="alert alert-info" role="alert">
+        This bed is currently available. You can assign a patient to this bed.
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-controller="WardAdmin" asp-action="BedsList" class="btn btn-secondary">Back to Beds List</a>
+
+    @if (Model.AvailabilityStatus)
+    {
+        <a asp-controller="Patients" asp-action="AssignPatient" asp-route-BedID="@Model.BedID" class="btn btn-primary ms-2">Assign Patient to this Bed</a>
+    }
+</div>
+
+

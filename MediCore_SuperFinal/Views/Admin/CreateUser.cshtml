@@ -1,0 +1,40 @@
+﻿@model MediCore_SuperFinal.Models.User
+
+@{
+    ViewData["Title"] = "Create User";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-black">Add New User</h1>
+<a asp-controller="Admin" asp-action="UsersList" class="btn btn-outline-primary mb-3">Back to User Management</a>
+
+<div class="container mt-4">
+    <form asp-action="CreateUser" method="post">
+        <div class="form-group mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Password" class="form-label">Password</label>
+            <input asp-for="Password" type="text" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-4">
+            <label asp-for="Role" class="form-label">Role</label>
+            <select asp-for="Role" class="form-select">
+                <option value="">-- Select Role --</option>
+                <option value="Admin">Admin</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Ward-Admin">Ward-Admin</option>
+                <option value="Nurse">Nurse</option>
+                <option value="Nursing-Sister">Nursing-Sister</option>
+                <option value="Consumable-Manager">Consumable-Manager</option>
+                <option value="Script-Manager">Script-Manager</option>
+            </select>
+            <span asp-validation-for="Role" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-success">Create User</button>
+        <a asp-controller="Admin" asp-action="UsersList" class="btn btn-outline-danger">Cancel</a>
+    </form>
+</div>

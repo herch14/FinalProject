@@ -1,0 +1,36 @@
+﻿@model MediCore_SuperFinal.Models.Medications
+@{
+    ViewData["Title"] = "Medication Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Medication Details</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h4>@Model.Name (@Model.GenericName)</h4>
+        <p><strong>Dosage:</strong> @Model.Dosage (@Model.DosageForm)</p>
+        <p><strong>Manufacturer:</strong> @Model.Manufacturer</p>
+        <p><strong>Quantity:</strong> @Model.QuantityOnHand</p>
+        <p><strong>Price:</strong> @Model.UnitPrice</p>
+        <p><strong>Expiry:</strong> @Model.ExpiryDate?.ToString("yyyy-MM-dd")</p>
+        <p><strong>Notes:</strong> @Model.Notes</p>
+        <p><strong>Added:</strong> @Model.DateAdded.ToString("yyyy-MM-dd")</p>
+    </div>
+</div>
+
+<h4 class="mt-4">Adjust Stock</h4>
+<form asp-action="AdjustStock" method="post">
+    <input type="hidden" name="id" value="@Model.MedicationID" />
+    <div class="mb-2">
+        <label>Adjustment</label>
+        <input type="number" name="adjustment" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Notes</label>
+        <input type="text" name="notes" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-sm btn-success">Apply</button>
+</form>
+
+<a asp-action="MedicationIndex" class="btn btn-secondary mt-3">Back</a>

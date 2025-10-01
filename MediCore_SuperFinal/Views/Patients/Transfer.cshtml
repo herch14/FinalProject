@@ -1,0 +1,70 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+
+@{
+    ViewData["Title"] = "Transfer Patient";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<h2>Transfer Patient: @Model.FirstName @Model.LastName</h2>
+
+<div class="alert alert-info">
+    <strong>Current Ward:</strong> @(Model.Ward?.WardName ?? "Not Assigned") <br />
+    <strong>Current Bed:</strong> @(Model.Bed != null ? $"Bed #{Model.Bed.BedNumber}" : "Not Assigned")
+</div>
+
+<form asp-action="TransferConfirmed" method="post">
+    <input type="hidden" name="patientId" value="@Model.PatientID" />
+
+    <div class="mb-3">
+        <label for="WardID">Select New Ward</label>
+        <select id="WardID" name="toWardId" class="form-select">
+            <option value="">-- Select Ward --</option>
+            @if (ViewData["AvailableWards"] != null)
+            {
+                foreach (var ward in ViewData["AvailableWards"] as SelectList)
+                {
+                    <option value="@ward.Value">@ward.Text</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="BedID">Select New Bed</label>
+        <select id="BedID" name="toBedId" class="form-select">
+            <option value="">-- Select Bed --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="reason">Reason for Transfer</label>
+        <textarea name="reason" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Confirm Transfer</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById("WardID").addEventListener("change", function () {
+            var wardId = this.value;
+            var bedDropdown = document.getElementById("BedID");
+
+            bedDropdown.innerHTML = "<option value=''>-- Select Bed --</option>";
+
+            if (wardId) {
+                fetch(`/Patients/GetBedsByWard?wardId=${wardId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(bed => {
+                            var option = document.createElement("option");
+                            option.value = bed.bedID;
+                            option.text = "Bed #" + bed.bedNumber;
+                            bedDropdown.appendChild(option);
+                        });
+                    });
+            }
+        });
+    </script>
+}

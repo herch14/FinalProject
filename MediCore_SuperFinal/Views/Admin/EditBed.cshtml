@@ -1,0 +1,44 @@
+﻿@model MediCore_SuperFinal.Models.Bed
+
+@{
+    ViewData["Title"] = "Edit Bed";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<a asp-controller="Admin" asp-action="BedsList" class="btn btn-outline-primary mt-3 ms-3">Back to Beds List</a>
+<div class="container mt-4">
+    <h1 class="text-black mb-4">Edit Bed</h1>
+    <form asp-action="EditBed" method="post">
+        <input type="hidden" asp-for="BedID" />
+        <div class="mb-3">
+            <label asp-for="BedNumber" class="form-label">Bed Number</label>
+            <input asp-for="BedNumber" class="form-control" readonly /> <!-- read-only -->
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Room.WardID" class="form-label">Ward</label>
+            <select asp-for="Room.WardID" class="form-select" asp-items="ViewBag.WardID" id="WardSelect">
+                <option value="">-- Select Ward --</option>
+            </select>
+            <span asp-validation-for="Room.WardID" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="RoomID" class="form-label">Room</label>
+            <select asp-for="RoomID" class="form-select" asp-items="ViewBag.RoomID" id="RoomSelect">
+                <option value="">-- Select Room --</option>
+            </select>
+            <span asp-validation-for="RoomID" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-4">
+            <label asp-for="Available" class="form-label">Status</label>
+            <select asp-for="Available" class="form-select">
+                <option value="">-- Select Status --</option>
+                <option value="true">@(Model.Available ? "" : "")Available</option>
+                <option value="false">@(!Model.Available ? "" : "")Occupied</option>
+            </select>
+            <span asp-validation-for="Available" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a asp-controller="Admin" asp-action="BedsList" class="btn btn-outline-danger">Cancel</a>
+    </form>
+</div>
+
+

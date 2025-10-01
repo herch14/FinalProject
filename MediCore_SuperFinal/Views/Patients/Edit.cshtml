@@ -1,0 +1,154 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+
+@{
+    ViewData["Title"] = "Edit Patient";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4"><i class="bi bi-pencil-square"></i> Edit Patient</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="PatientID" />
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Gender" class="form-label"></label>
+                <select asp-for="Gender" class="form-select">
+                    <option value="">Select Gender</option>
+                    <option value="Male" selected="@(Model.Gender == "Male" ? "selected" : null)">Male</option>
+                    <option value="Female" selected="@(Model.Gender == "Female" ? "selected" : null)">Female</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="DateOfBirth" class="form-label"></label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="MedicalAid" class="form-label"></label>
+                <select asp-for="MedicalAid" class="form-select">
+                    <option value="">-- Select Medical Aid --</option>
+                    <option>Discovery Health</option>
+                    <option>Bonitas</option>
+                    <option>Medihelp</option>
+                    <option>Momentum Health</option>
+                    <option>FedHealth</option>
+                    <option>Bestmed</option>
+                    <option>KeyHealth</option>
+                    <option>CompCare</option>
+                    <option>Sizwe Hosmed</option>
+                    <option>Medshield</option>
+                </select>
+                <span asp-validation-for="MedicalAid" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="EmergencyPhoneNumber" class="form-label"></label>
+                <input asp-for="EmergencyPhoneNumber" class="form-control" />
+                <span asp-validation-for="EmergencyPhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="NextOfKin" class="form-label"></label>
+            <input asp-for="NextOfKin" class="form-control" />
+            <span asp-validation-for="NextOfKin" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Allergies" class="form-label"></label>
+            <select asp-for="Allergies" class="form-select">
+                <option value="">-- Select Allergies --</option>
+                <option>None</option>
+                <option>Peanuts</option>
+                <option>Tree nuts (cashews, almonds, walnuts)</option>
+                <option>Milk (dairy)</option>
+                <option>Eggs</option>
+                <option>Wheat (gluten)</option>
+                <option>Soy</option>
+                <option>Fish</option>
+                <option>Shellfish (shrimp, crab, lobster)</option>
+                <option>Pollen (grass, trees, weeds)</option>
+                <option>Dust mites</option>
+                <option>Animal dander (cats, dogs)</option>
+                <option>Mold</option>
+                <option>Penicillin</option>
+                <option>Sulfa drugs</option>
+                <option>Aspirin / NSAIDs</option>
+                <option>Insect stings (bee, wasp)</option>
+                <option>Latex</option>
+            </select>
+            <span asp-validation-for="Allergies" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="UrgencyLevel" class="form-label"></label>
+            <select asp-for="UrgencyLevel" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.UrgencyLevel) ? "selected" : null)">-- Select Urgency --</option>
+                <option value="High" selected="@(Model.UrgencyLevel == "High" ? "selected" : null)">High</option>
+                <option value="Medium" selected="@(Model.UrgencyLevel == "Medium" ? "selected" : null)">Medium</option>
+                <option value="Low" selected="@(Model.UrgencyLevel == "Low" ? "selected" : null)">Low</option>
+                <option value="Critical" selected="@(Model.UrgencyLevel == "Critical" ? "selected" : null)">Critical</option>
+            </select>
+            <span asp-validation-for="UrgencyLevel" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="WardID" class="form-label">Ward Name</label>
+            <select asp-for="WardID" class="form-select" asp-items="ViewBag.WardID" id="WardSelect">
+                <option value="">-- Select Ward --</option>
+            </select>
+            <span asp-validation-for="WardID" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="RoomID" class="form-label">Room Number</label>
+            <select asp-for="RoomID" class="form-select" asp-items="ViewBag.RoomID" id="RoomSelect">
+                <option value="">-- Select Room --</option>
+            </select>
+            <span asp-validation-for="RoomID" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

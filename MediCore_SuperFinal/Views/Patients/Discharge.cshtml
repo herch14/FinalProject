@@ -1,0 +1,30 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+
+@{
+    ViewData["Title"] = "Discharge Patient";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+    var patient = Model;
+}
+
+<form asp-action="Discharge" method="post">
+    <input type="hidden" name="id" value="@patient.PatientID" />
+    <h2 class="text-danger">Discharge Patient: @patient.FullName</h2>
+    <p>Are you sure you want to discharge this patient?</p>
+    <div class="mb-3">
+        <label class="form-label">Ward:</label>
+        <input type="text" class="form-control" value="@patient.Ward?.WardName" readonly />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Room:</label>
+        <input type="text" class="form-control" value="@patient.Room?.RoomNumber" readonly />
+    </div>
+    <div class="mb-3">
+        <label for="reason">Reason for Discharge</label>
+        <textarea name="reason" class="form-control" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-danger">Discharge</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+

@@ -1,0 +1,179 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+
+@{
+    ViewData["Title"] = "Add Patient";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="card shadow rounded-4 p-4 bg-light">
+        <h2 class="mb-4 text-primary">Add Patient</h2>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="FirstName" class="form-label">First Name</label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="LastName" class="form-label">Last Name</label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DateOfBirth" class="form-label">Date Of Birth</label>
+                <input asp-for="DateOfBirth" class="form-control" type="date"
+                       value="@(Model.DateOfBirth != default ? Model.DateOfBirth.ToString("yyyy-MM-dd") : string.Empty)" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Gender" class="form-label"></label>
+                <select asp-for="Gender" class="form-select">
+                    <option value=""> -- Select Gender -- </option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="AdmissionDate" class="form-label">Admission Date</label>
+                <input asp-for="AdmissionDate" class="form-control" type="date"
+                       value="@(Model.AdmissionDate != default ? Model.AdmissionDate.ToString("yyyy-MM-dd") : string.Empty)" />
+                <span asp-validation-for="AdmissionDate" class="text-danger"></span>
+            </div>
+
+            <!-- Has Medical Aid Checkbox -->
+            <div class="form-group mb-3 form-check">
+                <input asp-for="HasMedicalAid" type="checkbox" class="form-check-input" id="HasMedicalAid" onclick="toggleMedicalAid()" />
+                <label class="form-check-label" for="HasMedicalAid">Has Medical Aid</label>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="MedicalAid" class="form-label">Medical Aid</label>
+                <select asp-for="MedicalAid" class="form-control" id="MedicalAidDropdown">
+                    @(Model.HasMedicalAid ? "" : "disabled")
+                    <option value="">-- Select Medical Aid --</option>
+                    <option>Discovery Health</option>
+                    <option>Bonitas</option>
+                    <option>Medihelp</option>
+                    <option>Momentum Health</option>
+                    <option>FedHealth</option>
+                    <option>Bestmed</option>
+                    <option>KeyHealth</option>
+                    <option>CompCare</option>
+                    <option>Sizwe Hosmed</option>
+                    <option>Medshield</option>
+                </select>
+                <span asp-validation-for="MedicalAid" class="text-danger"></span>
+            </div>
+
+            <!-- Other Patient Fields -->
+            <div class="form-group mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Address" class="form-label">Address</label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="EmergencyPhoneNumber" class="form-label">Emergency Phone Number</label>
+                <input asp-for="EmergencyPhoneNumber" class="form-control" />
+                <span asp-validation-for="EmergencyPhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="NextOfKin" class="form-label">Next Of Kin</label>
+                <input asp-for="NextOfKin" class="form-control" />
+                <span asp-validation-for="NextOfKin" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Allergies" class="form-label"></label>
+                <select asp-for="Allergies" class="form-select">
+                    <option value="">-- Select Allergies --</option>
+                    <option>None</option>
+                    <option>Peanuts</option>
+                    <option>Tree nuts (cashews, almonds, walnuts)</option>
+                    <option>Milk (dairy)</option>
+                    <option>Eggs</option>
+                    <option>Wheat (gluten)</option>
+                    <option>Soy</option>
+                    <option>Fish</option>
+                    <option>Shellfish (shrimp, crab, lobster)</option>
+                    <option>Pollen (grass, trees, weeds)</option>
+                    <option>Dust mites</option>
+                    <option>Animal dander (cats, dogs)</option>
+                    <option>Mold</option>
+                    <option>Penicillin</option>
+                    <option>Sulfa drugs</option>
+                    <option>Aspirin / NSAIDs</option>
+                    <option>Insect stings (bee, wasp)</option>
+                    <option>Latex</option>
+                </select>
+                <span asp-validation-for="Allergies" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="UrgencyLevel" class="form-label">Urgency Level</label>
+                <select asp-for="UrgencyLevel" class="form-select">
+                    <option value="">-- Select Urgency Level --</option>
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                    <option>Critical</option>
+                </select>
+                <span asp-validation-for="UrgencyLevel" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="WardID" class="form-label">Ward Name</label>
+                <select asp-for="WardID" class="form-select" asp-items="ViewBag.WardID" id="WardSelect">
+                    <option value="">-- Select Ward --</option>
+                </select>
+                <span asp-validation-for="WardID" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="RoomID" class="form-label">Room Number</label>
+                <select asp-for="RoomID" class="form-select" asp-items="ViewBag.RoomID" id="RoomSelect">
+                    <option value="">-- Select Room --</option>
+                </select>
+                <span asp-validation-for="RoomID" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Patient</button>
+            <a asp-action="Index" class="btn btn-danger">Cancel</a>
+        </form>
+
+        @section Scripts{
+            <script>
+                function toggleMedicalAid() {
+                    const checkbox = document.getElementById('HasMedicalAid');
+                    const dropdown = document.getElementById('MedicalAidDropdown');
+                    dropdown.disabled = !checkbox.checked;
+                    if (!checkbox.checked) {
+                        dropdown.value = ""; // clear selection when unchecked
+                    }
+                }
+            </script>
+
+            @await Html.PartialAsync("_ValidationScriptsPartial")
+        }
+    </div>
+</div>

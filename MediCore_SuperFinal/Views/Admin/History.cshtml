@@ -1,0 +1,55 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.ConsumableHistoryGroupViewModel>
+
+@{
+    ViewData["Title"] = "Consumables History";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Consumables History</h2>
+
+<div class="accordion" id="consumablesHistoryAccordion">
+    @foreach (var group in Model)
+    {
+        var collapseId = $"collapse-{group.ConsumableName.Replace(" ", "-")}";
+        <div class="accordion-item mb-2">
+            <h2 class="accordion-header" id="heading-@group.ConsumableName">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#@collapseId"
+                        aria-expanded="false"
+                        aria-controls="@collapseId">
+                    @group.ConsumableName
+                </button>
+            </h2>
+            <div id="@collapseId" class="accordion-collapse collapse"
+                 aria-labelledby="heading-@group.ConsumableName"
+                 data-bs-parent="#consumablesHistoryAccordion">
+                <div class="accordion-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Action</th>
+                                <th>Quantity</th>
+                                <th>Done By</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in group.History)
+                            {
+                                <tr>
+                                    <td>@h.ActionDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@h.ActionType</td>
+                                    <td>@(h.Quantity ?? 0)</td>
+                                    <td>@h.DoneBy</td>
+                                    <td>@h.Notes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

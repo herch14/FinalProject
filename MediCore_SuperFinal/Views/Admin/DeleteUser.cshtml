@@ -1,0 +1,25 @@
+﻿@model MediCore_SuperFinal.Models.User
+
+@{
+    ViewData["Title"] = "Delete User";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="text-danger">Delete User</h2>
+<a asp-controller="Admin" asp-action="UsersList" class="btn btn-outline-primary mb-3">Back to User Management</a>
+<div class="card p-4 shadow rounded-4 bg-light">
+    <form asp-action="DeleteUser" method="post">
+        <input type="hidden" asp-for="UserID" />
+        <h4>Are you sure you want to delete the following user?</h4>
+        <div class="mb-3">
+            <label class="form-label>">Email:</label>
+            <p class="form-control-plaintext">@Model.Email</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label>">Role:</label>
+            <p class="form-control-plaintext">@Model.Role</p>
+        </div>
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-controller="Admin" asp-action="UsersList" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

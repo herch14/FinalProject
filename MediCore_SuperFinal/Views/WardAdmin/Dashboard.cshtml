@@ -1,0 +1,137 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<h1 class="text-black mb-4">Ward Admin Dashboard</h1>
+
+<!-- Quick Actions -->
+<div class="mb-4">
+    <a asp-controller="Patients" asp-action="Create" class="btn btn-success me-2">
+        <i class="bi bi-person-plus-fill"></i> Add Patient
+    </a>
+    <a asp-controller="Patients" asp-action="Index" class="btn btn-primary me-2">
+        <i class="bi bi-list-check"></i> View Patients
+    </a>
+</div>
+
+<div class="row mb-4">
+    <!-- Total Patients -->
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary h-100 shadow-sm rounded-4">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <i class="bi bi-people-fill fs-1 mb-2"></i>
+                <h5 class="card-title">Total Patients</h5>
+                <p class="card-text fs-4">@ViewBag.TotalPatients</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Beds -->
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning h-100 shadow-sm rounded-4">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <i class="bi bi-hospital-fill fs-1 mb-2"></i>
+                <h5 class="card-title">Available Beds</h5>
+                <p class="card-text fs-4">@ViewBag.AvailableBeds</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Occupied Beds -->
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-danger h-100 shadow-sm rounded-4">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <i class="bi bi-bed-fill fs-1 mb-2"></i>
+                <h5 class="card-title">Occupied Beds</h5>
+                <p class="card-text fs-4">@ViewBag.OccupiedBeds</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Urgent/Critical Patients Table -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-danger text-white fw-bold">
+        <i class="bi bi-exclamation-triangle-fill"></i> High Urgency Patients
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Ward</th>
+                    <th>Bed</th>
+                    <th>Urgency</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.UrgentPatients != null && ViewBag.UrgentPatients.Count > 0)
+                {
+                    foreach (var patient in ViewBag.UrgentPatients)
+                    {
+                        <tr>
+                            <td>@patient.FirstName @patient.LastName</td>
+                            <td>@(patient.Ward?.WardName ?? "N/A")</td>
+                            <td>@(patient.Bed != null ? $"Bed #{patient.Bed.BedNumber}" : "N/A")</td>
+                            <td>@patient.UrgencyLevel</td>
+                            <td>
+                                <a asp-controller="Patients" asp-action="Details" asp-route-id="@patient.PatientID" class="btn btn-sm btn-primary">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center">No urgent patients at the moment.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-info text-white fw-bold">
+        <i class="bi bi-bar-chart-fill"></i> Patient Distribution by Ward
+    </div>
+    <div class="card-body">
+        <canvas id="wardChart" height="150"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Example chart using Chart.js
+        var ctx = document.getElementById('wardChart').getContext('2d');
+        var wardChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(ViewBag.WardNamesJson),
+                datasets: [{
+                    label: 'Number of Patients',
+                    data: @Html.Raw(ViewBag.WardCountsJson),
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0  // <--- This forces whole numbers
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

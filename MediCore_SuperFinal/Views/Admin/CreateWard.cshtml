@@ -1,0 +1,35 @@
+﻿@model MediCore_SuperFinal.Models.Ward
+
+@{
+    ViewData["Title"] = "Add Ward";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-black">Add New Ward</h1>
+
+<a asp-controller="Admin" asp-action="WardsList" class="btn btn-outline-success">Back to Ward List</a>
+
+<div class="container mt-4">
+    <form asp-action="CreateWard" method="post">
+        <div class="form-group mb-3">
+            <label asp-for="WardName" class="form-label">Ward Name</label>
+            <input asp-for="WardName" class="form-control" />
+            <span asp-validation-for="WardName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="AvailableRooms" class="form-label">Available Rooms</label>
+            <input asp-for="AvailableRooms" class="form-control" />
+            <span asp-validation-for="AvailableRooms" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Capacity" class="form-label">Ward Capacity</label>
+            <input asp-for="Capacity" class="form-control" />
+            <span asp-validation-for="Capacity" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create</button>
+        <a asp-controller="Admin" asp-action="WardsList" class="btn btn-outline-danger">Cancel</a>
+    </form>
+</div>

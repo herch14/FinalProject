@@ -1,0 +1,102 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Consumable>
+@{
+    ViewData["Title"] = "Consumables";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Consumables</h2>
+
+    <!-- Filter Form -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <input type="text" name="name" value="@ViewBag.NameFilter" placeholder="Search by name" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <select name="wardId" asp-items="ViewBag.WardList" class="form-control">
+                <option value="">-- Ward --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-control">
+                <option value="active" selected="@("active" == (string)ViewBag.StatusFilter)">Active</option>
+                <option value="inactive" selected="@("inactive" == (string)ViewBag.StatusFilter)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Ward</th>
+                <th>Qty On Hand</th>
+                <th>Status</th>
+                <th>Date Added</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Ward?.WardName</td>
+                    <td>@item.QuantityOnHand</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        <a asp-action="ViewDetails" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info">Details</a>
+                        <a asp-action="Edit" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-warning">Edit</a>
+                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.ConsumableID">
+                            Delete
+                        </button>
+
+                        <!-- Delete Modal -->
+                        <div class="modal fade" id="deleteModal-@item.ConsumableID" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title">Confirm Delete</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Are you sure you want to delete <strong>@item.Name</strong>?
+                                    </div>
+                                    <div class="modal-footer">
+                                        <form asp-action="Delete" asp-route-id="@item.ConsumableID" method="post">
+                                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="Create" class="btn btn-success mt-3">+ Add New Consumable</a>
+</div>

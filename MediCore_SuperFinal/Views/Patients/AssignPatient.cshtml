@@ -1,0 +1,42 @@
+﻿@model MediCore_SuperFinal.ViewModels.AssignPatientViewModel
+
+
+@{
+    ViewData["Title"] = "Assign Patient To Bed";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<a asp-controller="Patients" asp-action="Index" class="btn btn-outline-danger">Back to Patient List</a>
+
+<div class="container mt-4">
+    <div class="card shadow rounded-4 p-4 bg-light">
+        <div class="card p-4 shadow">
+            <h2 class="mb-3 text-primary">Assign Patient to Bed</h2>
+
+            <form asp-action="AssignPatientConfirm" method="post">
+                <input type="hidden" asp-for="BedID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Ward</label>
+                    <input type="text" class="form-control" value="@Model.WardName" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Room</label>
+                    <input type="text" class="form-control" value="@Model.RoomNumber" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Select Patient</label>
+                    <select asp-for="PatientID" asp-items="Model.Patients" class="form-select" required>
+                        <option value="">-- Select Patient --</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success">Assign Patient</button>
+                <a asp-controller="WardAdmin" asp-action="BedsList" class="btn btn-secondary ms-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+

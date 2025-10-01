@@ -19,6 +19,10 @@ namespace MediCore_SuperFinal.Controllers
 
         public IActionResult Dashboard()
         {
+            ViewBag.TotalUsers = _context.Users.Where(u => u.IsActive == true).Count();
+            ViewBag.TotalWards = _context.Wards.Count();
+            ViewBag.TotalRooms = _context.Rooms.Count();
+            ViewBag.TotalBeds = _context.Beds.Count();
             return View();
         }
 

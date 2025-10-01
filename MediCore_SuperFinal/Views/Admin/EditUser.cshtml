@@ -1,0 +1,41 @@
+﻿@model MediCore_SuperFinal.Models.User
+
+@{
+    ViewData["Title"] = "Edit User";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="text-primary">Edit User</h2>
+<a asp-controller="Admin" asp-action="UsersList" class="btn btn-outline-primary mb-3">Back to User Management</a>
+<div class="card p-4 shadow rounded-4 bg-light">
+    <form asp-action="EditUser" method="post">
+        <input type="hidden" asp-for="UserID" />
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" type="text" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" class="form-select">
+                <option value="">-- Select Role --</option>
+                <option value="Admin">@(Model.Role == "Admin" ? "": "")Admin</option>
+                <option value="Doctor">@(Model.Role == "Doctor" ? "" : "")Doctor</option>
+                <option value="Ward-Admin">@(Model.Role == "Ward-Admin" ? "" : "")Ward-Admin</option>
+                <option value="Nurse">@(Model.Role == "Nurse" ? "" : "") Nurse</option>
+                <option value="Nursing-Sister">@(Model.Role == "Nursing-Sister" ? "" : "")Nursing-Sister</option>
+                <option value="Consumable-Manager">@(Model.Role == "Consumable-Manager" ? "" : "")Consumable-Manager</option>
+                <option value="Script-Manager">@(Model.Role == "Script-Manager" ? "" : "")Script-Manager</option>
+            </select>
+            <span asp-validation-for="Role" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-controller="Admin" asp-action="UsersList" class="btn btn-outline-danger">Cancel</a>
+    </form>
+</div>
+
