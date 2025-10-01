@@ -1,0 +1,70 @@
+﻿@model MediCore_SuperFinal.Models.PrescribeViewModel
+
+@{
+    ViewData["Title"] = "Prescribe Medication";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container py-4" style="max-width: 800px;">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-prescription"></i>
+                Prescribe Medication for @Model.PatientName (Age: @Model.Age)
+            </h4>
+            <small>Doctor: @Model.DoctorName</small>
+        </div>
+        <div class="card-body">
+            <form asp-action="Prescribe" method="post">
+                <input type="hidden" asp-for="PatientID" />
+                <input type="hidden" asp-for="DoctorID" />
+
+                <div class="form-group">
+                    <label asp-for="MedicationID">Medication</label>
+                    <select asp-for="MedicationID" asp-items="Model.Medications" class="form-control">
+                        <option value="">-- Select Medication --</option>
+                    </select>
+                    <span asp-validation-for="MedicationID" class="text-danger"></span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Quantity" class="form-label"></label>
+                        <input asp-for="Quantity" type="number" class="form-control" min="1" max="500" />
+                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Dosage" class="form-label"></label>
+                        <input asp-for="Dosage" class="form-control" placeholder="e.g. 500mg" />
+                        <span asp-validation-for="Dosage" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Frequency" class="form-label"></label>
+                        <input asp-for="Frequency" class="form-control" placeholder="e.g. Twice daily" />
+                        <span asp-validation-for="Frequency" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Duration" class="form-label"></label>
+                    <input asp-for="Duration" class="form-control" placeholder="e.g. 7 days" />
+                    <span asp-validation-for="Duration" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AdditionalNotes" class="form-label"></label>
+                    <textarea asp-for="AdditionalNotes" class="form-control" rows="3" placeholder="Optional notes"></textarea>
+                    <span asp-validation-for="AdditionalNotes" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save Prescription</button>
+                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientID" class="btn btn-secondary"><i class="bi bi-x-circle"></i> Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -7,15 +7,15 @@ namespace MediCore_SuperFinal.Models
         [Key]
         public int DoctorID { get; set; }
         [Required]
-        [StringLength(100)]
+        [StringLength(50)]
         public string Name { get; set; }
 
         [Required]
-        [StringLength(100)]
+        [StringLength(50)]
         public string Surname { get; set; }
 
         [Required]
-        [StringLength(100)]
+        [StringLength(50)]
         public string Specialty { get; set; }
         [Required]
         [StringLength(15)]
@@ -24,5 +24,7 @@ namespace MediCore_SuperFinal.Models
         [StringLength(100)]
         public string Email { get; set; }
         public virtual ICollection<Admission> Admissions { get; set; }
+
+        public int UserID { get; set; }
     }
 }

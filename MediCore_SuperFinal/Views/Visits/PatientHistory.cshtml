@@ -1,0 +1,96 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Visit History";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+    var today = DateTime.Now;
+}
+
+<div class="container py-5">
+    <h2 class="mb-4 text-primary"><i class="bi bi-person-lines-fill"></i> Patient Visit History</h2>
+
+    <!-- Patient Info -->
+    <div class="card mb-4 shadow-sm border-primary">
+        <div class="card-body">
+            <h4 class="mb-1">@Model.FirstName @Model.LastName</h4>
+            <p class="mb-1">
+                <strong>Age:</strong>
+                @{
+                    var birthDate = Model.DateOfBirth.ToDateTime(new TimeOnly(0, 0));
+                    int age = today.Year - birthDate.Year;
+                    if (birthDate > today.AddYears(-age)) age--;
+                }
+                @age
+            </p>
+            <p class="mb-0"><strong>Gender:</strong> @Model.Gender</p>
+            <p class="mb-0"><strong>Medical Aid:</strong> @Model.MedicalAid</p>
+            <p class="mb-0">
+                <strong>Urgency Level:</strong>
+                @if (!string.IsNullOrEmpty(Model.UrgencyLevel))
+                {
+                    var urgencyClass = Model.UrgencyLevel.ToLower() switch
+                    {
+                        "high" => "text-danger fw-bold",
+                        "medium" => "text-warning fw-bold",
+                        "low" => "text-success fw-bold",
+                        _ => "text-secondary"
+                    };
+                    <span class="@urgencyClass">@Model.UrgencyLevel</span>
+                }
+                else
+                {
+                    <span class="text-muted">N/A</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Visits != null && Model.Visits.Any())
+    {
+        <!-- Visits List -->
+        @foreach (var visit in Model.Visits.OrderByDescending(v => v.VisitDate))
+        {
+            <div class="card mb-3 shadow-sm border-info">
+                <div class="card-header bg-info text-white fw-semibold d-flex justify-content-between align-items-center">
+                    <span>@visit.VisitDate.ToString("yyyy/MM/dd HH:mm")</span>
+                    @if (!string.IsNullOrEmpty(visit.VisitSchedule))
+                    {
+                        <span class="badge bg-light text-dark">Scheduled: @visit.VisitSchedule</span>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-md-4"><strong>BP:</strong> @(!string.IsNullOrEmpty(visit.BloodPressure) ? visit.BloodPressure : "N/A")</div>
+                        <div class="col-md-4"><strong>HR:</strong> @(!string.IsNullOrEmpty(visit.HeartRate) ? visit.HeartRate : "N/A")</div>
+                        <div class="col-md-4"><strong>Temp:</strong> @(!string.IsNullOrEmpty(visit.Temperature) ? visit.Temperature : "N/A")</div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(visit.Diagnosis))
+                    {
+                        <p class="mb-1"><strong>Diagnosis:</strong> @visit.Diagnosis</p>
+                    }
+                    @if (!string.IsNullOrEmpty(visit.Treatment))
+                    {
+                        <p class="mb-1"><strong>Treatment:</strong> @visit.Treatment</p>
+                    }
+                    @if (!string.IsNullOrEmpty(visit.Instructions))
+                    {
+                        <p class="mb-1"><strong>Instructions:</strong> @visit.Instructions</p>
+                    }
+                    @if (!string.IsNullOrEmpty(visit.Medication))
+                    {
+                        <p class="mb-0"><strong>Medication:</strong> @visit.Medication</p>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">No visits found for this patient.</div>
+    }
+
+    <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientID" class="btn btn-secondary mt-3">
+        <i class="bi bi-arrow-left"></i> Back to Patient
+    </a>
+</div>

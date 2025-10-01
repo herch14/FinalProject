@@ -1,0 +1,91 @@
+﻿@model MediCore_SuperFinal.Models.Visit
+
+@{
+    ViewData["Title"] = "Perform Follow-Up";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container py-4" style="max-width: 800px;">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="bi bi-calendar-check"></i> Follow-Up for @Model.Patient?.FirstName @Model.Patient?.LastName
+            </h4>
+            <a asp-controller="Doctor" asp-action="Schedule" class="btn btn-sm btn-light">
+                <i class="bi bi-arrow-left"></i> Back to Schedule
+            </a>
+        </div>
+        <div class="card-body">
+            <form asp-action="PerformFollowUp" asp-route-id="@Model.VisitID" method="post">
+                @Html.AntiForgeryToken()
+
+                <!-- Patient Information -->
+                <div class="mb-4">
+                    <h5 class="text-primary">Patient Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" value="@Model.Patient?.FirstName @Model.Patient?.LastName" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Urgency Level</label>
+                            <input type="text" class="form-control" value="@Model.Patient?.UrgencyLevel" readonly />
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Previous Diagnosis</label>
+                            <textarea class="form-control" rows="3" readonly>@Model.Diagnosis</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Status Update -->
+                <div class="mb-4">
+                    <h5 class="text-primary">Health Status Update</h5>
+                    <div class="form-group">
+                        <label>Current Condition</label>
+                        <textarea name="CurrentCondition" class="form-control" rows="4" placeholder="Summarize the patient's current symptoms and condition (e.g., improved, stable, new symptoms)." required></textarea>
+                    </div>
+                </div>
+
+                <!-- Medication Review -->
+                <div class="mb-4">
+                    <h5 class="text-primary">Medication Review</h5>
+                    <div class="form-group">
+                        <label>Medication Updates</label>
+                        <textarea name="MedicationUpdates" class="form-control" rows="4" placeholder="Note any changes in medications, adherence issues, or new prescriptions."></textarea>
+                    </div>
+                </div>
+
+                <!-- Patient Instructions -->
+                <div class="mb-4">
+                    <h5 class="text-primary">Patient Instructions</h5>
+                    <div class="form-group">
+                        <label>Instructions and Recommendations</label>
+                        <textarea name="Instructions" class="form-control" rows="4" placeholder="Provide updated instructions (e.g., diet, activity, warning signs to monitor)." required></textarea>
+                    </div>
+                </div>
+
+                <!-- Next Follow-Up -->
+                <div class="mb-4">
+                    <h5 class="text-primary">Schedule Next Follow-Up</h5>
+                    <div class="form-group">
+                        <label>Next Follow-Up Date (Optional)</label>
+                        <input type="datetime-local" name="NextFollowUpDate" class="form-control" />
+                    </div>
+                    <div class="form-check mt-3">
+                        <input type="checkbox" name="IsFollowUpRequired" class="form-check-input" id="followUpRequired" checked />
+                        <label class="form-check-label" for="followUpRequired">Follow-Up Required</label>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success rounded-pill">
+                        <i class="bi bi-save"></i> Save Follow-Up
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

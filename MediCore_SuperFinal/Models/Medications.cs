@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using MediCore_SuperFinal.Models;
 
 namespace MediCore_SuperFinal.Models
 {

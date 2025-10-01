@@ -1,0 +1,32 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.VitalRecord>
+@{
+    ViewData["Title"] = "Vitals";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container py-4">
+    <h3 class="mb-3 text-primary">Patient Vitals</h3>
+    <table class="table table-striped table-bordered shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Date/Time</th>
+                <th>Blood Pressure</th>
+                <th>Temperature</th>
+                <th>Sugar Level</th>
+                <th>Recorded By</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.Timestamp.ToString("g")</td>
+                    <td>@v.BloodPressure</td>
+                    <td>@v.Temperature</td>
+                    <td>@v.SugarLevel</td>
+                    <td>@v.RecordedBy</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

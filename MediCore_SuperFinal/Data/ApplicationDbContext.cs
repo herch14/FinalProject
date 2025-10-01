@@ -56,11 +56,7 @@ namespace MediCore_SuperFinal.Data
                 .HasForeignKey(b => b.RoomID)
                 .OnDelete(DeleteBehavior.Cascade);   // Keep cascade (delete beds if room is deleted)
 
-            modelBuilder.Entity<Bed>()
-                .HasOne(b => b.Ward)
-                .WithMany(w => w.Beds)
-                .HasForeignKey(b => b.WardID)
-                .OnDelete(DeleteBehavior.Restrict);  // Prevent multiple cascade paths
+            
         }
 
     }

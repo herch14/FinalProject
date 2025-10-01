@@ -1,0 +1,28 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+@{
+    ViewData["Title"] = "Discharge Patient";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<h2>Discharge Patient: @Model.FullName</h2>
+
+<form asp-action="DischargePatient" method="post">
+    <input type="hidden" asp-for="PatientID" />
+
+    <div class="mb-3">
+        <label class="form-label">Discharge Date</label>
+        <input asp-for="DischargeDate" type="date" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Discharge Reason</label>
+        <textarea asp-for="DischargeReason" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Discharged By</label>
+        <input asp-for="DischargedBy" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-warning">Discharge</button>
+</form>

@@ -1,0 +1,271 @@
+﻿@model List<MediCore_SuperFinal.Models.Patient>
+
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+
+    var today = DateTime.Now;
+    var currentMonth = ViewData["CurrentMonth"] != null ? (DateTime)ViewData["CurrentMonth"] : new DateTime(today.Year, today.Month, 1);
+    var daysInMonth = DateTime.DaysInMonth(currentMonth.Year, currentMonth.Month);
+    var allVisits = Model.SelectMany(p => p.Visits ?? new List<MediCore_SuperFinal.Models.Visit>()).ToList();
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-speedometer2"></i> Doctor Dashboard
+    </h1>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #f8f9fa;">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill text-primary display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Total Patients</h6>
+                    <p class="display-6 fw-bold text-primary">@Model.Count()</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #f8f9fa;">
+                <div class="card-body text-center">
+                    <i class="bi bi-journal-medical text-success display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Total Visits</h6>
+                    <p class="display-6 fw-bold text-success">@allVisits.Count()</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #f8f9fa;">
+                <div class="card-body text-center">
+                    <i class="bi bi-heart-pulse text-danger display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Active Patients</h6>
+                    <p class="display-6 fw-bold text-danger">@Model.Count(p => p.isActive)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mb-4 shadow-sm border-0 rounded-4" style="background-color: #ffffff;">
+        <div class="card-header bg-primary text-white fw-semibold rounded-top-4">
+            <i class="bi bi-lightning-charge-fill"></i> Quick Actions
+        </div>
+            <a href="/Doctor/PatientList" class="btn btn-outline-secondary rounded-pill">
+                <i class="bi bi-person-lines-fill"></i> View All Patients
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Patients -->
+    <div class="card mb-4 shadow-sm border-0 rounded-4" style="background-color: #ffffff;">
+        <div class="card-header bg-primary text-white fw-semibold rounded-top-4">
+            <i class="bi bi-person-lines-fill"></i> Recent Patients
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var patient in Model
+                                    .OrderByDescending(p => p.Visits?.Select(v => v.VisitDate).DefaultIfEmpty(DateTime.MinValue).Max() ?? DateTime.MinValue)
+                                    .Take(5))
+                    {
+                        var lastVisit = patient.Visits?.Any() == true
+                        ? patient.Visits.Max(v => v.VisitDate).ToString("MMM dd, yyyy HH:mm")
+                        : "No visits yet";
+
+                        <li class="list-group-item d-flex justify-content-between align-items-center border-0 py-3">
+                            <a href="/Doctor/PatientDetails/@patient.PatientID" class="text-decoration-none fw-semibold text-dark">
+                                <i class="bi bi-person-circle text-primary me-2"></i> @patient.FirstName @patient.LastName
+                            </a>
+                            <span class="badge bg-light text-muted rounded-pill">
+                                Visits: @(patient.Visits?.Count() ?? 0) | Last: @lastVisit
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted">No recent patients found.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Upcoming Visits and Follow-Ups Calendar -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4" style="background-color: #ffffff;">
+        <div class="card-header bg-info text-white fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-calendar-event"></i> Upcoming Visits & Follow-Ups - @currentMonth.ToString("MMMM yyyy")</span>
+            <div>
+                <a href="?month=@currentMonth.AddMonths(-1).ToString("yyyy-MM")" class="btn btn-sm btn-outline-light me-1">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+                <a href="?month=@currentMonth.AddMonths(1).ToString("yyyy-MM")" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-2">
+            <div class="row g-1 text-center">
+                <div class="col-12 mb-2">
+                    <div class="row g-0 text-muted fw-semibold">
+                        <div class="col">Sun</div>
+                        <div class="col">Mon</div>
+                        <div class="col">Tue</div>
+                        <div class="col">Wed</div>
+                        <div class="col">Thu</div>
+                        <div class="col">Fri</div>
+                        <div class="col">Sat</div>
+                    </div>
+                </div>
+                @{
+                    var firstDay = currentMonth;
+                    var startDay = firstDay.DayOfWeek == DayOfWeek.Sunday ? 0 : (int)firstDay.DayOfWeek;
+                    var currentDay = 1;
+                    int totalCells = 42;
+
+                    for (int cell = 0; cell < totalCells; cell++)
+                    {
+                        if (cell % 7 == 0)
+                        {
+                            <div class="w-100"></div>
+                        }
+
+                        if (cell < startDay || currentDay > daysInMonth)
+                        {
+                            <div class="col border rounded p-2 bg-light" style="min-height:120px;"></div>
+                        }
+                        else
+                        {
+                            var date = new DateTime(currentMonth.Year, currentMonth.Month, currentDay);
+                            var visits = allVisits.Where(v => v.VisitDate.Date == date).ToList();
+                            var followUps = allVisits.Where(v => v.IsFollowUpRequired && v.FollowUpDate?.Date == date).ToList();
+
+                            string todayClass = date == today.Date
+                            ? "border border-3 border-warning bg-warning-subtle"
+                            : "border bg-white";
+
+                            <div class="col rounded p-2 shadow-sm @todayClass" style="min-height:120px;">
+                                <div class="fw-bold text-primary mb-1">@currentDay</div>
+
+                                @if (visits.Any() || followUps.Any())
+                                {
+                                    <ul class="list-unstyled small mb-0">
+                                        @foreach (var visit in visits.Take(2))
+                                        {
+                                            var urgencyClass = visit.Patient?.UrgencyLevel switch
+                                            {
+                                                "High" => "text-danger fw-semibold",
+                                                "Medium" => "text-warning fw-semibold",
+                                                "Low" => "text-success fw-semibold",
+                                                _ => "text-primary"
+                                            };
+                                            <li>
+                                                <a href="/Doctor/PatientDetails/@visit.PatientID"
+                                                   class="text-decoration-none @urgencyClass"
+                                                   data-bs-toggle="tooltip" data-bs-html="true"
+                                                   title="Visit: @visit.Patient?.FirstName @visit.Patient?.LastName (@visit.VisitDate.ToString("HH:mm"))">
+                                                    <i class="bi bi-calendar-event me-1"></i> @visit.Patient?.FirstName
+                                                </a>
+                                            </li>
+                                        }
+                                        @foreach (var followUp in followUps.Take(2))
+                                        {
+                                            var urgencyClass = followUp.Patient?.UrgencyLevel switch
+                                            {
+                                                "High" => "text-danger fw-semibold",
+                                                "Medium" => "text-warning fw-semibold",
+                                                "Low" => "text-success fw-semibold",
+                                                _ => "text-success"
+                                            };
+                                            <li>
+                                                <a href="/Doctor/PatientDetails/@followUp.PatientID"
+                                                   class="text-decoration-none @urgencyClass"
+                                                   data-bs-toggle="tooltip" data-bs-html="true"
+                                                   title="Follow-Up: @followUp.Patient?.FirstName @followUp.Patient?.LastName (@followUp.FollowUpDate?.ToString("HH:mm"))">
+                                                    <i class="bi bi-calendar-check text-success me-1"></i> @followUp.Patient?.FirstName
+                                                </a>
+                                            </li>
+                                        }
+                                        @if (visits.Count + followUps.Count > 4)
+                                        {
+                                            <li class="text-muted small">+ @((visits.Count + followUps.Count - 4)) more</li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                            currentDay++;
+                        }
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title" id="notificationModalLabel"><i class="bi bi-bell-fill"></i> Today's Follow-Ups</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @{
+                        var todayFollowUps = allVisits
+                        .Where(v => v.IsFollowUpRequired && v.FollowUpDate.HasValue && v.FollowUpDate.Value.Date == today.Date)
+                        .OrderBy(v => v.FollowUpDate)
+                        .Take(5)
+                        .ToList();
+
+                        if (todayFollowUps.Any())
+                        {
+                            <ul class="list-unstyled">
+                                @foreach (var followUp in todayFollowUps)
+                                {
+                                    <li class="mb-2">
+                                        <a href="/Doctor/PatientDetails/@followUp.PatientID" class="text-decoration-none">
+                                            <i class="bi bi-calendar-check text-success"></i>
+                                            Follow-up for @followUp.Patient?.FirstName @followUp.Patient?.LastName at @followUp.FollowUpDate?.ToString("HH:mm")
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No follow-ups scheduled for today.</p>
+                        }
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Show notification modal only on login or if follow-ups exist for today
+            var lastLogin = localStorage.getItem('lastLogin');
+            var now = new Date().getTime();
+            var oneHour = 60 * 60 * 1000;
+            var hasTodayFollowUps = @Json.Serialize(todayFollowUps.Any());
+
+            if (!lastLogin || (now - lastLogin > oneHour) || hasTodayFollowUps) {
+                var myModal = new bootstrap.Modal(document.getElementById('notificationModal'), {});
+                myModal.show();
+                localStorage.setItem('lastLogin', now);
+            }
+        });
+    </script>
+}

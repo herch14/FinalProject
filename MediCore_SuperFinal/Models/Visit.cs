@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using MediCore_SuperFinal.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace MediCore_SuperFinal.Models
 {
@@ -7,19 +7,34 @@ namespace MediCore_SuperFinal.Models
     {
         [Key]
         public int VisitID { get; set; }
-        public DateTime VisitDate { get; set; }
-
-        public string? Diagnosis { get; set; }
-        public string? Treatment { get; set; }
-        public string? Instructions { get; set; }
-        public string? Medication { get; set; }
-        public string? VisitSchedule { get; set; }
-        public string? BloodPressure { get; set; }
-        public string? HeartRate { get; set; }
-        public string? Temperature { get; set; }
-
-        [ForeignKey("PatientID")]
+        [Required]
         public int PatientID { get; set; }
-        public virtual Patient Patient { get; set; }
+        [Required]
+        public DateTime VisitDate { get; set; }
+        [StringLength(100)]
+        public string? VisitSchedule { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string? Diagnosis { get; set; }
+        [StringLength(200)]
+        [Required]
+        public string? Treatment { get; set; }
+        [StringLength(200)]
+        [Required]
+        public string? Medication { get; set; }
+        [StringLength(50)]
+        [Required]
+        public string? BloodPressure { get; set; }
+        [StringLength(50)]
+        [Required]
+        public string? HeartRate { get; set; }
+        [StringLength(50)]
+        [Required]
+        public string? Temperature { get; set; }
+        public bool IsFollowUpRequired { get; set; }
+        [DataType(DataType.DateTime)]
+        public DateTime? FollowUpDate { get; set; }
+        public string? Instructions { get; set; }
+        public virtual Patient? Patient { get; set; } // Nullable navigation property
     }
 }

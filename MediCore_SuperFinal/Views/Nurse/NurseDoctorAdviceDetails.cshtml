@@ -52,7 +52,7 @@
         @if (Model.Status == "Pending")
         {
             <form asp-action="NurseDoctorAdviceMarkCompleted" method="post" class="d-inline me-2">
-                <input type="hidden" name="id" value="@Model.InstructionId" />
+                <input type="hidden" name="id" value="@Model.InstructionID" />
                 <button type="submit" class="btn btn-success">
                     <i class="bi bi-check-circle"></i> Mark as Done
                 </button>
@@ -61,7 +61,7 @@
 
         @* Request clarification button *@
         <form asp-action="NurseDoctorAdviceRequestClarification" method="post" class="d-inline me-2">
-            <input type="hidden" name="id" value="@Model.InstructionId" />
+            <input type="hidden" name="id" value="@Model.InstructionID" />
             <button type="submit" class="btn btn-warning">
                 <i class="bi bi-question-circle"></i> Ask Doctor
             </button>

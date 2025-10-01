@@ -8,9 +8,8 @@ namespace MediCore_SuperFinal.Models
         [Key]
         public int BedID { get; set; }
 
-        [ForeignKey("Ward")]
-        public int WardID { get; set; }
-        public Ward? Ward { get; set; }
+        [Required]
+        public int BedNumber { get; set; }
 
         [ForeignKey("Room")]
         public int RoomID { get; set; }

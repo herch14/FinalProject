@@ -1,0 +1,83 @@
+﻿@model MediCore_SuperFinal.Models.Visit
+
+@{
+    ViewData["Title"] = "Record Visit";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-plus-circle"></i> Record New Visit for @ViewBag.PatientName</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="VisitPatient" method="post">
+                <input type="hidden" asp-for="PatientID" />
+
+                <div class="row">
+                    <!-- Visit Date -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="VisitDate" class="form-label">Visit Date</label>
+                        <input asp-for="VisitDate" type="date" class="form-control"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly />
+                        <span asp-validation-for="VisitDate" class="text-danger"></span>
+                    </div>
+
+                    <!-- Scheduled Date/Time -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="VisitSchedule" class="form-label">Scheduled Date and Time</label>
+                        <input asp-for="VisitSchedule" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="VisitSchedule" class="text-danger"></span>
+                    </div>
+
+                    <!-- Diagnosis -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Diagnosis" class="form-label">Diagnosis</label>
+                        <textarea asp-for="Diagnosis" class="form-control"></textarea>
+                        <span asp-validation-for="Diagnosis" class="text-danger"></span>
+                    </div>
+
+                    <!-- Treatment -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Treatment" class="form-label">Treatment</label>
+                        <textarea asp-for="Treatment" class="form-control"></textarea>
+                        <span asp-validation-for="Treatment" class="text-danger"></span>
+                    </div>
+
+                    <!-- Medication -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Medication" class="form-label">Medication</label>
+                        <input asp-for="Medication" class="form-control" />
+                        <span asp-validation-for="Medication" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save Visit</button>
+                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientID"
+                       class="btn btn-secondary ms-2"><i class="bi bi-x-circle"></i> Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: 'Success!',
+                text: '@TempData["SuccessMessage"]',
+                confirmButtonText: 'OK'
+            }).then(() => {
+                // Redirect to PatientDetails
+                window.location.href = '@Url.Action("PatientDetails", "Doctor", new { id = Model.PatientID })';
+            });
+        </script>
+    }
+}

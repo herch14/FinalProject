@@ -16,6 +16,9 @@ namespace MediCore_SuperFinal.Models
         [StringLength(100, ErrorMessage = "Last Name cannot exceed 100 characters")]
         public string LastName { get; set; } = string.Empty;
 
+        [NotMapped]
+        public string FullName => $"{FirstName} {LastName}";
+
         [Required]
         public string IDNumber { get; set; }
 
@@ -28,11 +31,11 @@ namespace MediCore_SuperFinal.Models
         [Required]
         public DateOnly AdmissionDate { get; set; }
 
-        [Required]
-        public string MedicalAid { get; set; } = string.Empty;
+        public bool HasMedicalAid { get; set; }
+        public string? MedicalAid { get; set; }
 
         [Required]
-        [StringLength(100, ErrorMessage = "Email cannot be exceed 100 characters")]
+        [StringLength(50, ErrorMessage = "Email cannot be exceed 50 characters")]
         [EmailAddress(ErrorMessage = "Invalid Email Address")]
         public string Email { get; set; } = string.Empty;
 
@@ -59,23 +62,42 @@ namespace MediCore_SuperFinal.Models
 
         [ForeignKey("Ward")]
         public int? WardID { get; set; }
+        public virtual Ward? Ward { get; set; }
 
         [ForeignKey("Room")]
         public int? RoomID { get; set; }
+        public virtual Room? Room { get; set; }
 
         [ForeignKey("Bed")]
         public int? BedID { get; set; }
+        public virtual Bed? Bed { get; set; }
 
         public bool isActive { get; set; } = true;
+        public DateTime? DischargeDate { get; set; }
+        public string? DischargeReason { get; set; }
+        public string? DischargedBy { get; set; }
+
+        // Helper properties for display
+        [NotMapped]
+        public string WardName => Ward?.WardName ?? "N/A";
+
+        [NotMapped]
+        public int? BedNumber => Bed?.BedNumber;
+
+        [NotMapped]
+        public string BedNumberDisplay => Bed != null ? Bed.BedNumber.ToString() : "N/A";
+        [NotMapped]
+        public string RoomNumber => Room?.RoomNumber ?? "N/A";
 
         public virtual ICollection<Admission> Admissions { get; set; }
         public virtual ICollection<VitalRecord> Vitals { get; set; }
         public virtual ICollection<Visit> Visits { get; set; }
         public virtual ICollection<Treatment> Treatments { get; set; }
-        public ICollection<MedicationAdministration> MedicationAdministrations { get; set; } = new List<MedicationAdministration>();
-
+        public virtual ICollection<MedicationAdministration> MedicationAdministrations { get; set; } = new List<MedicationAdministration>();
+        public virtual ICollection<Prescription> Prescriptions { get; set; }
         public virtual ICollection<DoctorInstruction> DoctorInstructions { get; set; }
         public virtual ICollection<Allergy> Allergies { get; set; } = new List<Allergy>();
+        
 
         public Patient()
         {
@@ -85,6 +107,8 @@ namespace MediCore_SuperFinal.Models
             Treatments = new List<Treatment>();
             MedicationAdministrations = new List<MedicationAdministration>();
             DoctorInstructions = new List<DoctorInstruction>();
+            Allergies = new List<Allergy>();
+            Prescriptions = new List<Prescription>();
         }
     }
 }

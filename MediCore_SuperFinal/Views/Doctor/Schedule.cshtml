@@ -1,0 +1,187 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Visit>
+
+@{
+    ViewData["Title"] = "Follow-Up Schedule";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container py-4" style="max-width: 1000px;">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="bi bi-calendar-check"></i>
+                Follow-Up Schedule
+            </h4>
+            <div class="d-flex align-items-center">
+                <button id="toggleView" class="btn btn-sm btn-light me-2" title="Toggle View" aria-label="Toggle visit view">
+                    <i class="bi bi-list"></i> Show All
+                </button>
+                <button id="sortButton" class="btn btn-sm btn-light" title="Sort by Follow-Up Date">
+                    <i class="bi bi-sort-down"></i> Sort
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by patient name..." aria-label="Search patients">
+            </div>
+            @if (Model.Any())
+            {
+                <ul id="visitList" class="list-group list-group-flush">
+                    @foreach (var visit in Model)
+                    {
+                        var isCompleted = visit.FollowUpDate.HasValue && visit.FollowUpDate.Value < DateTime.Now;
+                        <li class="list-group-item visit-item @(isCompleted ? "completed" : "upcoming")"
+                            data-follow-up-date="@(visit.FollowUpDate?.ToString("s") ?? "")"
+                            data-patient-name="@($"{visit.Patient?.FirstName} {visit.Patient?.LastName}".ToLower())"
+                            style="background: linear-gradient(to right, @(isCompleted ? "#e9ecef, #d3d6db" : "#f8f9fa, #e9ecef")); transition: transform 0.2s;">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-folder-fill text-primary me-3" style="font-size: 2rem;"></i>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1">
+                                        @($"{visit.Patient?.FirstName} {visit.Patient?.LastName}")
+                                        @if (!string.IsNullOrEmpty(visit.Patient?.UrgencyLevel))
+                                        {
+                                            <span class="badge @(visit.Patient.UrgencyLevel == "High" ? "bg-danger" : visit.Patient.UrgencyLevel == "Medium" ? "bg-warning" : "bg-success") ms-2">
+                                                @visit.Patient.UrgencyLevel
+                                            </span>
+                                        }
+                                    </h5>
+                                    <p class="mb-1 small">
+                                        <strong>Follow-Up:</strong> @(visit.FollowUpDate?.ToString("dd MMM yyyy HH:mm") ?? "N/A")
+                                        @if (isCompleted)
+                                        {
+                                            <span class="badge bg-secondary ms-2">Completed</span>
+                                        }
+                                    </p>
+                                    <p class="mb-1 small">
+                                        <strong>Contact:</strong> @(visit.Patient?.PhoneNumber ?? "N/A")
+                                    </p>
+                                    <p class="mb-1 small">
+                                        <strong>Ward:</strong> @(visit.Patient?.Ward?.WardName ?? "N/A") |
+                                        <strong>Room:</strong> @(visit.Patient?.Room?.RoomNumber ?? "N/A")
+                                    </p>
+                                    <p class="mb-1 small">
+                                        <strong>Diagnosis:</strong> @(visit.Diagnosis?.Length > 50 ? visit.Diagnosis.Substring(0, 50) + "..." : visit.Diagnosis ?? "N/A")
+                                    </p>
+                                    <p class="mb-1 small">
+                                        <strong>Instructions:</strong> @(visit.Instructions?.Length > 50 ? visit.Instructions.Substring(0, 50) + "..." : visit.Instructions ?? "N/A")
+                                    </p>
+                                </div>
+                                <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@visit.PatientID"
+                                   class="btn btn-sm btn-primary ms-3" title="View Patient Details" aria-label="View patient details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-controller="Doctor" asp-action="FollowUp" asp-route-id="@visit.VisitID"
+                                   class="btn btn-sm btn-success ms-2 @(isCompleted ? "disabled" : "")" title="Perform Follow-Up" aria-label="Perform follow-up">
+                                    <i class="bi bi-calendar-check"></i>
+                                </a>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="alert alert-info" role="alert">
+                    <i class="bi bi-info-circle"></i> No follow-up visits scheduled.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const searchTerm = this.value.toLowerCase();
+            const items = document.querySelectorAll('.visit-item');
+            items.forEach(item => {
+                const patientName = item.getAttribute('data-patient-name');
+                const isVisible = patientName.includes(searchTerm);
+                item.classList.toggle('d-none', !isVisible);
+            });
+        });
+
+        // Sort functionality
+        let isAscending = true;
+        document.getElementById('sortButton').addEventListener('click', function () {
+            const visitList = document.getElementById('visitList');
+            const items = Array.from(visitList.querySelectorAll('.visit-item'));
+            items.sort((a, b) => {
+                const dateA = a.getAttribute('data-follow-up-date') ? new Date(a.getAttribute('data-follow-up-date')) : new Date(0);
+                const dateB = b.getAttribute('data-follow-up-date') ? new Date(b.getAttribute('data-follow-up-date')) : new Date(0);
+                return isAscending ? dateA - dateB : dateB - dateA;
+            });
+            isAscending = !isAscending;
+            this.innerHTML = `<i class="bi bi-sort-${isAscending ? 'down' : 'up'}"></i> Sort`;
+            visitList.innerHTML = '';
+            items.forEach(item => visitList.appendChild(item));
+        });
+
+        // Toggle view (All, Upcoming, Completed)
+        let currentView = 'all'; // Possible values: 'all', 'upcoming', 'completed'
+        const toggleButton = document.getElementById('toggleView');
+        toggleButton.addEventListener('click', function () {
+            const items = document.querySelectorAll('.visit-item');
+            const now = new Date();
+
+            // Cycle through views: all -> upcoming -> completed -> all
+            if (currentView === 'all') {
+                currentView = 'upcoming';
+            } else if (currentView === 'upcoming') {
+                currentView = 'completed';
+            } else {
+                currentView = 'all';
+            }
+
+            // Update button text and icon
+            toggleButton.innerHTML = currentView === 'all'
+                ? '<i class="bi bi-list"></i> Show All'
+                : currentView === 'upcoming'
+                ? '<i class="bi bi-calendar-event"></i> Show Upcoming'
+                : '<i class="bi bi-check-circle"></i> Show Completed';
+            toggleButton.setAttribute('aria-label', `Show ${currentView} visits`);
+
+            // Filter items based on view
+            items.forEach(item => {
+                const followUpDateAttr = item.getAttribute('data-follow-up-date');
+                const isCompleted = item.classList.contains('completed');
+                let isVisible = false;
+
+                if (currentView === 'all') {
+                    isVisible = true;
+                } else if (currentView === 'upcoming') {
+                    isVisible = !isCompleted || !followUpDateAttr; // Show upcoming or null dates
+                } else if (currentView === 'completed') {
+                    isVisible = isCompleted && followUpDateAttr; // Show only completed with valid dates
+                }
+
+                item.classList.toggle('d-none', !isVisible);
+            });
+
+            // Reapply search filter if active
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput.value) {
+                searchInput.dispatchEvent(new Event('input'));
+            }
+        });
+
+        // Hover animation
+        document.querySelectorAll('.visit-item').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                item.style.transform = 'scale(1.02)';
+                item.style.background = item.classList.contains('completed')
+                    ? 'linear-gradient(to right, #d3d6db, #c8ccd1)'
+                    : 'linear-gradient(to right, #e9ecef, #dee2e6)';
+            });
+            item.addEventListener('mouseleave', () => {
+                item.style.transform = 'scale(1)';
+                item.style.background = item.classList.contains('completed')
+                    ? 'linear-gradient(to right, #e9ecef, #d3d6db)'
+                    : 'linear-gradient(to right, #f8f9fa, #e9ecef)';
+            });
+        });
+    </script>
+}

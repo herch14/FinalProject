@@ -1,32 +1,38 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
 
 namespace MediCore_SuperFinal.Models
 {
     public class PrescribeViewModel
     {
-        [Required]
-        public int PatientId { get; set; }
-
+        public int PatientID { get; set; }
         public string PatientName { get; set; } = string.Empty;
-
         public int Age { get; set; }
+        public int DoctorID { get; set; }
+        public string DoctorName { get; set; } = string.Empty;
 
-        public int? DoctorId { get; set; }
+        [Required(ErrorMessage = "Please select a medication")]
+        public int MedicationID { get; set; }
 
-        [Required(ErrorMessage = "Medication name is required.")]
-        [StringLength(200, ErrorMessage = "Medication name cannot be longer than 200 characters.")]
-        public string Medication { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Quantity is required")]
+        [Range(1, int.MaxValue, ErrorMessage = "Quantity must be greater than 0")]
+        public int Quantity { get; set; }
 
-        [StringLength(100, ErrorMessage = "Dosage cannot be longer than 100 characters.")]
-        public string? Dosage { get; set; }
+        [Required(ErrorMessage = "Dosage is required")]
+        [StringLength(100, ErrorMessage = "Dosage cannot exceed 100 characters")]
+        public string Dosage { get; set; } = string.Empty;
 
-        [StringLength(100, ErrorMessage = "Frequency cannot be longer than 100 characters.")]
-        public string? Frequency { get; set; }
+        [Required(ErrorMessage = "Frequency is required")]
+        [StringLength(100, ErrorMessage = "Frequency cannot exceed 100 characters")]
+        public string Frequency { get; set; } = string.Empty;
 
-        [StringLength(100, ErrorMessage = "Duration cannot be longer than 100 characters.")]
-        public string? Duration { get; set; }
+        [Required(ErrorMessage = "Duration is required")]
+        [StringLength(100, ErrorMessage = "Duration cannot exceed 100 characters")]
+        public string Duration { get; set; } = string.Empty;
 
-        [StringLength(500, ErrorMessage = "Additional notes cannot be longer than 500 characters.")]
-        public string? AdditionalNotes { get; set; }
+        [StringLength(250, ErrorMessage = "Additional notes cannot exceed 250 characters")]
+        public string AdditionalNotes { get; set; } = string.Empty;
+
+        public List<SelectListItem> Medications { get; set; } = new List<SelectListItem>();
     }
 }

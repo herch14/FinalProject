@@ -194,10 +194,13 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<bool>("Available")
                         .HasColumnType("bit");
 
+                    b.Property<int>("BedNumber")
+                        .HasColumnType("int");
+
                     b.Property<int>("RoomID")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardID")
+                    b.Property<int?>("WardID")
                         .HasColumnType("int");
 
                     b.HasKey("BedID");
@@ -345,44 +348,45 @@ namespace MediCore_SuperFinal.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
-                    b.Property<int?>("PrescriptionId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Specialty")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Surname")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
 
                     b.HasKey("DoctorID");
-
-                    b.HasIndex("PrescriptionId");
 
                     b.ToTable("Doctors");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.DoctorInstruction", b =>
                 {
-                    b.Property<int>("InstructionId")
+                    b.Property<int>("InstructionID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InstructionId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InstructionID"));
 
                     b.Property<DateTime>("DateGiven")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorID")
+                        .HasColumnType("int");
 
                     b.Property<string>("GivenByDoctorId")
                         .IsRequired()
@@ -396,11 +400,14 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFollowUpRequired")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("PatientId")
+                    b.Property<int>("PatientID")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -408,9 +415,17 @@ namespace MediCore_SuperFinal.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.HasKey("InstructionId");
+                    b.Property<string>("TargetAudience")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
-                    b.HasIndex("PatientId");
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("InstructionID");
+
+                    b.HasIndex("PatientID");
 
                     b.ToTable("DoctorInstructions");
                 });
@@ -575,10 +590,19 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<DateOnly>("DateOfBirth")
                         .HasColumnType("date");
 
+                    b.Property<DateTime?>("DischargeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DischargeReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DischargedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("EmergencyPhoneNumber")
                         .IsRequired()
@@ -593,6 +617,9 @@ namespace MediCore_SuperFinal.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("HasMedicalAid")
+                        .HasColumnType("bit");
+
                     b.Property<string>("IDNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -603,7 +630,6 @@ namespace MediCore_SuperFinal.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("MedicalAid")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NextOfKin")
@@ -613,9 +639,6 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("PrescriptionId")
-                        .HasColumnType("int");
 
                     b.Property<int?>("RoomID")
                         .HasColumnType("int");
@@ -634,8 +657,6 @@ namespace MediCore_SuperFinal.Migrations
 
                     b.HasIndex("BedID");
 
-                    b.HasIndex("PrescriptionId");
-
                     b.HasIndex("RoomID");
 
                     b.HasIndex("WardID");
@@ -651,6 +672,10 @@ namespace MediCore_SuperFinal.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PrescriptionId"));
 
+                    b.Property<string>("AdditionalNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime?>("DateForwarded")
                         .HasColumnType("datetime2");
 
@@ -663,18 +688,25 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<DateTime?>("DateVerified")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("DoctorID")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("DoctorID")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Medication")
-                        .IsRequired()
+                    b.Property<string>("Dosage")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("PatientID")
-                        .IsRequired()
+                    b.Property<string>("Duration")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Frequency")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MedicationID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PatientID")
+                        .HasColumnType("int");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
@@ -683,6 +715,12 @@ namespace MediCore_SuperFinal.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("PrescriptionId");
+
+                    b.HasIndex("DoctorID");
+
+                    b.HasIndex("MedicationID");
+
+                    b.HasIndex("PatientID");
 
                     b.ToTable("Prescriptions");
                 });
@@ -818,34 +856,53 @@ namespace MediCore_SuperFinal.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VisitID"));
 
                     b.Property<string>("BloodPressure")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Diagnosis")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("FollowUpDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("HeartRate")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Instructions")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsFollowUpRequired")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Medication")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("PatientID")
                         .HasColumnType("int");
 
                     b.Property<string>("Temperature")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Treatment")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime>("VisitDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VisitSchedule")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("VisitID");
 
@@ -1041,15 +1098,11 @@ namespace MediCore_SuperFinal.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MediCore_SuperFinal.Models.Ward", "Ward")
+                    b.HasOne("MediCore_SuperFinal.Models.Ward", null)
                         .WithMany("Beds")
-                        .HasForeignKey("WardID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("WardID");
 
                     b.Navigation("Room");
-
-                    b.Navigation("Ward");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Consumable", b =>
@@ -1082,18 +1135,11 @@ namespace MediCore_SuperFinal.Migrations
                     b.Navigation("Ward");
                 });
 
-            modelBuilder.Entity("MediCore_SuperFinal.Models.Doctor", b =>
-                {
-                    b.HasOne("MediCore_SuperFinal.Models.Prescription", null)
-                        .WithMany("Doctors")
-                        .HasForeignKey("PrescriptionId");
-                });
-
             modelBuilder.Entity("MediCore_SuperFinal.Models.DoctorInstruction", b =>
                 {
                     b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
                         .WithMany("DoctorInstructions")
-                        .HasForeignKey("PatientId")
+                        .HasForeignKey("PatientID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1132,21 +1178,48 @@ namespace MediCore_SuperFinal.Migrations
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Patient", b =>
                 {
-                    b.HasOne("MediCore_SuperFinal.Models.Bed", null)
+                    b.HasOne("MediCore_SuperFinal.Models.Bed", "Bed")
                         .WithMany("Patients")
                         .HasForeignKey("BedID");
 
-                    b.HasOne("MediCore_SuperFinal.Models.Prescription", null)
-                        .WithMany("Patients")
-                        .HasForeignKey("PrescriptionId");
-
-                    b.HasOne("MediCore_SuperFinal.Models.Room", null)
+                    b.HasOne("MediCore_SuperFinal.Models.Room", "Room")
                         .WithMany("Patients")
                         .HasForeignKey("RoomID");
 
-                    b.HasOne("MediCore_SuperFinal.Models.Ward", null)
+                    b.HasOne("MediCore_SuperFinal.Models.Ward", "Ward")
                         .WithMany("Patients")
                         .HasForeignKey("WardID");
+
+                    b.Navigation("Bed");
+
+                    b.Navigation("Room");
+
+                    b.Navigation("Ward");
+                });
+
+            modelBuilder.Entity("MediCore_SuperFinal.Models.Prescription", b =>
+                {
+                    b.HasOne("MediCore_SuperFinal.Models.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorID");
+
+                    b.HasOne("MediCore_SuperFinal.Models.Medications", "Medication")
+                        .WithMany()
+                        .HasForeignKey("MedicationID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
+                        .WithMany("Prescriptions")
+                        .HasForeignKey("PatientID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Medication");
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Room", b =>
@@ -1223,18 +1296,13 @@ namespace MediCore_SuperFinal.Migrations
 
                     b.Navigation("MedicationAdministrations");
 
+                    b.Navigation("Prescriptions");
+
                     b.Navigation("Treatments");
 
                     b.Navigation("Visits");
 
                     b.Navigation("Vitals");
-                });
-
-            modelBuilder.Entity("MediCore_SuperFinal.Models.Prescription", b =>
-                {
-                    b.Navigation("Doctors");
-
-                    b.Navigation("Patients");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Room", b =>

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MediCore_SuperFinal.Models;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MediCore_SuperFinal.Models
@@ -15,18 +16,31 @@ namespace MediCore_SuperFinal.Models
     {
         public int PrescriptionId { get; set; }
 
-        [ForeignKey("PatientID")]
-        public string PatientID { get; set; } // link to Patient entity 
+        [ForeignKey("Patient")]
+        public int PatientID { get; set; }   // make sure it's int, not string
+        public Patient Patient { get; set; } = null!;
 
-        [Required]
-        [StringLength(100)]
-        public string Medication { get; set; }
+        [ForeignKey("Medication")]
+        public int MedicationID { get; set; }
+        public Medications Medication { get; set; } = null!;
 
         [Required]
         public int Quantity { get; set; }
 
-        [ForeignKey("DoctorID")]
-        public string DoctorID { get; set; }
+        [StringLength(100, ErrorMessage = "Dosage cannot be longer than 100 characters.")]
+        public string? Dosage { get; set; }
+
+        public string? Frequency { get; set; }
+
+        [StringLength(100, ErrorMessage = "Duration cannot be longer than 100 characters.")]
+        public string? Duration { get; set; }
+
+        [StringLength(500, ErrorMessage = "Additional notes cannot be longer than 500 characters.")]
+        public string? AdditionalNotes { get; set; }
+
+        [ForeignKey("Doctor")]
+        public int? DoctorID { get; set; }   // optional
+        public Doctor? Doctor { get; set; }
 
         public DateTime DatePrescribed { get; set; } = DateTime.Now;
 
@@ -35,8 +49,5 @@ namespace MediCore_SuperFinal.Models
         public DateTime? DateForwarded { get; set; }
         public DateTime? DateReceived { get; set; }
         public DateTime? DateVerified { get; set; }
-
-        public ICollection<Doctor> Doctors { get; set; }
-        public ICollection<Patient> Patients { get; set; }
     }
 }

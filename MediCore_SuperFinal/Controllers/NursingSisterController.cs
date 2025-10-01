@@ -459,7 +459,7 @@ namespace MediCore_SuperFinal.Controllers
 
                 if (int.TryParse(searchTerm, out int patientId))
                 {
-                    instructions = instructions.Where(d => d.PatientId == patientId);
+                    instructions = instructions.Where(d => d.PatientID == patientId);
                 }
                 else
                 {
@@ -480,7 +480,7 @@ namespace MediCore_SuperFinal.Controllers
         {
             var instruction = await _context.DoctorInstructions
                 .Include(d => d.Patient)
-                .FirstOrDefaultAsync(d => d.InstructionId == id && !d.IsDeleted);
+                .FirstOrDefaultAsync(d => d.InstructionID == id && !d.IsDeleted);
 
             if (instruction == null) return NotFound();
 

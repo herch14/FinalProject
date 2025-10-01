@@ -1,0 +1,235 @@
+﻿@model MediCore_SuperFinal.Models.Visit
+
+@{
+    ViewData["Title"] = "Record New Visit";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+    var now = DateTime.Now;
+    var today = now.ToString("yyyy-MM-dd");
+    var currentDateTime = now.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="container py-5">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0 h4" aria-label="Record New Visit"><i class="bi bi-plus-circle me-2"></i>Record New Visit for @ViewBag.PatientName</h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="VisitPatient" method="post" id="visitForm" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="PatientID" id="patientID" />
+
+                <div class="row g-3">
+                    <!-- Visit Date (readonly) -->
+                    <div class="col-md-6">
+                        <label asp-for="VisitDate" class="form-label">Visit Date</label>
+                        <input asp-for="VisitDate" type="date" class="form-control" value="@today" readonly aria-describedby="visitDateHelp" />
+                        <span asp-validation-for="VisitDate" class="text-danger"></span>
+                        <small id="visitDateHelp" class="form-text text-muted">Current date is automatically set.</small>
+                    </div>
+
+                    <!-- Diagnosis -->
+                    <div class="col-md-6">
+                        <label asp-for="Diagnosis" class="form-label">Diagnosis</label>
+                        <textarea asp-for="Diagnosis" class="form-control" placeholder="Enter diagnosis" rows="4" data-bs-toggle="tooltip" title="Provide the diagnosis for this visit" aria-describedby="diagnosisHelp"></textarea>
+                        <span asp-validation-for="Diagnosis" class="text-danger"></span>
+                        <small id="diagnosisHelp" class="form-text text-muted">Describe the patient's condition.</small>
+                    </div>
+
+                    <!-- Treatment -->
+                    <div class="col-md-6">
+                        <label asp-for="Treatment" class="form-label">Treatment</label>
+                        <textarea asp-for="Treatment" class="form-control" placeholder="Enter treatment details" rows="4" data-bs-toggle="tooltip" title="Describe the treatment plan" aria-describedby="treatmentHelp"></textarea>
+                        <span asp-validation-for="Treatment" class="text-danger"></span>
+                        <small id="treatmentHelp" class="form-text text-muted">Detail the prescribed treatment plan.</small>
+                    </div>
+
+                    <!-- Medication -->
+                    <div class="col-md-6">
+                        <label asp-for="Medication" class="form-label">Medication</label>
+                        <input asp-for="Medication" class="form-control" placeholder="Prescribed medication" data-bs-toggle="tooltip" title="List any prescribed medications" aria-describedby="medicationHelp" />
+                        <span asp-validation-for="Medication" class="text-danger"></span>
+                        <small id="medicationHelp" class="form-text text-muted">List medications, if any.</small>
+                    </div>
+
+                    <!-- Vitals -->
+                    <div class="col-md-4">
+                        <label asp-for="BloodPressure" class="form-label">Blood Pressure</label>
+                        <input asp-for="BloodPressure" class="form-control" placeholder="e.g. 120/80 mmHg" data-bs-toggle="tooltip" title="Enter blood pressure (e.g., 120/80 mmHg)" aria-describedby="bloodPressureHelp" />
+                        <span asp-validation-for="BloodPressure" class="text-danger"></span>
+                        <small id="bloodPressureHelp" class="form-text text-muted">Format: systolic/diastolic mmHg</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="HeartRate" class="form-label">Heart Rate</label>
+                        <input asp-for="HeartRate" class="form-control" placeholder="e.g. 72 bpm" data-bs-toggle="tooltip" title="Enter heart rate (e.g., 72 bpm)" aria-describedby="heartRateHelp" />
+                        <span asp-validation-for="HeartRate" class="text-danger"></span>
+                        <small id="heartRateHelp" class="form-text text-muted">Format: beats per minute</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Temperature" class="form-label">Temperature</label>
+                        <input asp-for="Temperature" class="form-control" placeholder="e.g. 36.6 °C" data-bs-toggle="tooltip" title="Enter temperature (e.g., 36.6 °C)" aria-describedby="temperatureHelp" />
+                        <span asp-validation-for="Temperature" class="text-danger"></span>
+                        <small id="temperatureHelp" class="form-text text-muted">Format: degrees Celsius</small>
+                    </div>
+
+                    <!-- Follow-Up -->
+                    <div class="col-md-12 form-check mt-3">
+                        <input asp-for="IsFollowUpRequired" class="form-check-input" id="isFollowUpRequired" aria-describedby="followUpRequiredHelp" />
+                        <label asp-for="IsFollowUpRequired" class="form-check-label">Follow-up required?</label>
+                        <small id="followUpRequiredHelp" class="form-text text-muted">Check if a follow-up visit is needed.</small>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="FollowUpDate" class="form-label">Follow-Up Date</label>
+                        <input asp-for="FollowUpDate"
+                               type="date"
+                               class="form-control"
+                               min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="FollowUpDate" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" aria-label="Save visit"><i class="bi bi-save me-1"></i>Save Visit</button>
+                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientID" class="btn btn-secondary" aria-label="Cancel and return to patient details"><i class="bi bi-x-circle me-1"></i>Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript">
+        // Utility function to format date to datetime-local input format
+        function getCurrentDateTime() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset()); // Fix timezone offset
+            return now.toISOString().slice(0, 16); // yyyy-MM-ddTHH:mm
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize tooltips
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            tooltipTriggerList.forEach((el) => new bootstrap.Tooltip(el));
+
+            // Cache DOM elements
+            const visitForm = document.getElementById('visitForm');
+            const isFollowUpRequired = document.getElementById('isFollowUpRequired');
+            const followUpSection = document.getElementById('followUpSection');
+            const followUpDate = document.getElementById('followUpDate');
+            const patientID = document.getElementById('patientID');
+            const followUpDateError = document.getElementById('followUpDateError');
+
+            // Always keep the min updated to "now"
+            const updateFollowUpMin = () => {
+                followUpDate.min = getCurrentDateTime();
+            };
+
+            // Toggle follow-up section visibility
+            isFollowUpRequired.addEventListener('change', () => {
+                followUpSection.style.display = isFollowUpRequired.checked ? 'block' : 'none';
+                if (isFollowUpRequired.checked) {
+                    followUpDate.setAttribute('required', 'required');
+                    updateFollowUpMin();
+                } else {
+                    followUpDate.removeAttribute('required');
+                    followUpDate.value = '';
+                    followUpDate.classList.remove('is-invalid');
+                    followUpDateError.textContent = '';
+                }
+            });
+
+            // Real-time validation for follow-up date
+            followUpDate.addEventListener('input', () => {
+                updateFollowUpMin();
+                const selectedDate = new Date(followUpDate.value);
+                const now = new Date();
+                if (followUpDate.value && selectedDate <= now) {
+                    followUpDate.classList.add('is-invalid');
+                    followUpDateError.textContent = 'Follow-up date must be in the future.';
+                } else {
+                    followUpDate.classList.remove('is-invalid');
+                    followUpDateError.textContent = '';
+                }
+            });
+
+            // Form submission
+            visitForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                // Validate PatientID
+                if (!patientID.value) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validation Error',
+                        text: 'Patient ID is missing.'
+                    });
+                    return;
+                }
+
+                // Validate FollowUpDate if required
+                if (isFollowUpRequired.checked) {
+                    updateFollowUpMin();
+                    if (!followUpDate.value) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            text: 'Please select a follow-up date and time.'
+                        });
+                        return;
+                    }
+
+                    const selectedDate = new Date(followUpDate.value);
+                    const now = new Date();
+                    if (selectedDate <= now) {
+                        followUpDate.classList.add('is-invalid');
+                        followUpDateError.textContent = 'Follow-up date must be in the future.';
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            text: 'Follow-up date must be in the future.'
+                        });
+                        return;
+                    }
+                }
+
+                // Submit form via AJAX
+                fetch(visitForm.action, {
+                    method: visitForm.method,
+                    body: new FormData(visitForm),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Visit Recorded!',
+                            text: 'The patient visit has been saved successfully.',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            window.location.href = `/Doctor/PatientDetails/${data.patientId}`;
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            html: data.errors ? data.errors.join('<br>') : 'Please check the form fields and try again.'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('AJAX error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Something went wrong. Please try again.'
+                    });
+                });
+            });
+        });
+    </script>
+}

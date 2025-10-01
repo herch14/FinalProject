@@ -338,7 +338,7 @@ namespace MediCore_SuperFinal.Controllers
 
         public async Task<IActionResult> BedsList(string? status)
         {
-            var beds = await _context.Beds.Include(p => p.Ward).Include(b => b.Room).ToListAsync();
+            var beds = await _context.Beds.Include(p => p.Room.Ward).Include(b => b.Room).ToListAsync();
             if (!string.IsNullOrEmpty(status))
             {
                 if (status == "Available")
@@ -356,9 +356,9 @@ namespace MediCore_SuperFinal.Controllers
         public async Task<IActionResult> SearchBeds(string query, string status)
         {
             var filteredBeds = await _context.Beds
-                .Include(b => b.Ward)
                 .Include(b => b.Room)
-                .Where(b => b.Ward.WardName.Contains(query) || b.Room.RoomNumber.Contains(query))
+                .ThenInclude(b => b.Ward)
+                .Where(b => b.Room.Ward.WardName.Contains(query) || b.Room.RoomNumber.Contains(query))
                 .ToListAsync();
             if (!string.IsNullOrEmpty(status))
             {
@@ -393,7 +393,7 @@ namespace MediCore_SuperFinal.Controllers
             {
                 ModelState.AddModelError(string.Empty, "An error occurred while creating the bed: " + ex.Message);
             }
-            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", bed.WardID);
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", bed.Room.WardID);
             ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", bed.RoomID);
             return View(bed);
         }
@@ -408,7 +408,7 @@ namespace MediCore_SuperFinal.Controllers
             {
                 return NotFound();
             }
-            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", bed.WardID);
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", bed.Room.WardID);
             ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", bed.RoomID);
             return View(bed);
         }
@@ -445,7 +445,7 @@ namespace MediCore_SuperFinal.Controllers
             {
                 ModelState.AddModelError(string.Empty, "An error occurred while updating the bed: " + ex.Message);
             }
-            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", bed.WardID);
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", bed.Room.WardID);
             ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", bed.RoomID);
             return View(bed);
         }

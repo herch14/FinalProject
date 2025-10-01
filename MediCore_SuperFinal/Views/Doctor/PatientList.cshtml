@@ -1,0 +1,130 @@
+﻿@model List<MediCore_SuperFinal.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patients";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<!-- Header card -->
+<div class="d-inline-flex align-items-center gap-2 bg-light px-3 py-2 rounded-3 shadow-sm mb-3" style="font-size: 0.95rem;">
+    <i class="bi bi-heart-pulse-fill text-danger fs-4"></i>
+    <div>
+        <div class="fw-semibold">My Patients</div>
+        <div class="text-muted">@Model.Count</div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="card p-4 shadow rounded-4 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-primary mb-0">Patient List</h2>
+        </div>
+
+        <!-- Search -->
+        <div class="mb-3">
+            <input type="text" id="patientSearch" class="form-control rounded-3 shadow-sm"
+                   placeholder="Search by name, surname, or email..." />
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="patientTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Gender</th>
+                        <th>Medical Aid</th>
+                        <th>Ward</th>
+                        <th>Room</th>
+                        <th>Urgency</th>
+                        <th>Visits</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var patient in Model)
+                        {
+                            var urgencyClass = patient.UrgencyLevel?.ToLower() switch
+                            {
+                                "high" => "bg-secondary text-white fw-bold",
+                                "medium" => "bg-warning text-dark fw-bold",
+                                "low" => "bg-success text-white fw-bold",
+                                "critical" => "bg-danger text-white fw-bold",
+                                _ => "bg-light text-dark"
+                            };
+
+                            <tr data-urgency="@patient.UrgencyLevel?.ToLower()">
+                                <td>@patient.PatientID</td>
+                                <td>@patient.FirstName</td>
+                                <td>@patient.LastName</td>
+                                <td>@patient.Email</td>
+                                <td>@patient.Gender</td>
+                                <td>@(string.IsNullOrWhiteSpace(patient.MedicalAid) ? "N/A" : patient.MedicalAid)</td>
+                                <td>@(patient.Room?.Ward?.WardName ?? "Unassigned")</td>
+                                <td>@(patient.Room?.RoomNumber ?? "N/A")</td>
+                                <td>
+                                    <span class="px-2 py-1 rounded @urgencyClass">@patient.UrgencyLevel</span>
+                                </td>
+                                <td>@(patient.Visits?.Count ?? 0)</td>
+                                <td class="d-flex flex-column gap-1">
+                                    <a asp-action="PatientDetails" asp-route-id="@patient.PatientID" class="btn btn-sm btn-secondary">Details</a>
+
+                                    <!-- Discharge Button triggers modal -->
+                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#dischargeModal-@patient.PatientID">
+                                        Discharge
+                                    </button>
+
+                                    <!-- Discharge Confirmation Modal -->
+                                    <div class="modal fade" id="dischargeModal-@patient.PatientID" tabindex="-1" aria-labelledby="dischargeModalLabel-@patient.PatientID" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title" id="dischargeModalLabel-@patient.PatientID">Confirm Discharge</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to discharge <strong>@patient.FirstName @patient.LastName</strong>?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <a asp-action="Discharge" asp-route-id="@patient.PatientID" class="btn btn-danger">Yes, Discharge</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center">No patients found.</td>
+                        </tr>
+
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Search functionality
+            $("#patientSearch").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $("#patientTable tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+}

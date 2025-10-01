@@ -1,0 +1,49 @@
+﻿@model MediCore_SuperFinal.Models.WriteInstructionsViewModel
+
+@{
+    ViewData["Title"] = "Write Nursing Instructions";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container py-4" style="max-width: 800px;">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-pencil-square"></i>
+                Write Nursing Instructions for @Model.PatientName (Age: @Model.Age)
+            </h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="WriteInstructions" method="post" novalidate>
+                <input type="hidden" asp-for="PatientId" />
+
+                <div class="mb-3">
+                    <label asp-for="Instructions" class="form-label fw-semibold">
+                        Nursing Instructions <small class="text-muted">(instructions for nurses to follow)</small>
+                    </label>
+                    <textarea asp-for="Instructions" class="form-control" rows="6" placeholder="Enter diagnosis, treatment steps, medications to administer, or any patient-specific instructions for nursing staff..."></textarea>
+                    <span asp-validation-for="Instructions" class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="IsFollowUpRequired" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsFollowUpRequired" class="form-check-label">Follow-up Required by Nurse</label>
+                    <span asp-validation-for="IsFollowUpRequired" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Nursing Instructions
+                    </button>
+                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
