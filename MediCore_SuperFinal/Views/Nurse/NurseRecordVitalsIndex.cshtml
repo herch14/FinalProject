@@ -1,0 +1,52 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Patient>
+@{
+    ViewData["Title"] = "Patients - Record Vitals";
+    Layout = "~/Views/Shared/_NurseLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Patients List</h2>
+
+        <form method="get" class="d-flex">
+            <input type="text" name="searchString" class="form-control me-2 shadow-sm rounded-pill px-3"
+                   placeholder="Search patient by name..." value="@Context.Request.Query["searchString"]" />
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var patient in Model)
+        {
+            <div class="col-md-4 col-sm-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@patient.FirstName @patient.LastName</h5>
+                        <p><strong>ID Number:</strong> @patient.IDNumber</p>
+                        <p class="card-text mb-1 text-muted">
+                            <i class="bi bi-calendar-date"></i> @patient.DateOfBirth.ToString("yyyy-MM-dd")
+                        </p>
+                        <p class="card-text">
+                            <i class="bi bi-gender-ambiguous"></i>
+                            <span class="badge bg-teal text-white">@patient.Gender</span>
+                        </p>
+                    </div>
+                    <div class="card-footer border-0 d-flex justify-content-between">
+                        <a asp-controller="Nurse" asp-action="NurseRecordVitalsRecord" asp-route-patientId="@patient.PatientID"
+                           class="btn btn-sm btn-success">
+                            <i class="bi bi-heart-pulse"></i> Record Vitals
+                        </a>
+
+                        <a asp-controller="Nurse" asp-action="NurseRecordVitalsProfile" asp-route-patientId="@patient.PatientID"
+                           class="btn btn-sm btn-info">
+                            <i class="bi bi-person-badge"></i> View Profile
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

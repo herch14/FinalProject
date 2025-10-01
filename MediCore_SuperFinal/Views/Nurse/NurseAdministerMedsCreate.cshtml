@@ -1,0 +1,110 @@
+﻿@model MediCore_SuperFinal.ViewModels.MedicationAdministrationViewModel
+@{
+    ViewData["Title"] = "Administer Medication";
+    Layout = "~/Views/Shared/_NurseLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Administer Medication</h2>
+
+    <!-- Patient Info Card -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">@Model.Patient?.FirstName @Model.Patient?.LastName</h5>
+            <p class="mb-1"><strong>DOB:</strong> @Model.Patient?.DateOfBirth.ToString("yyyy/MM/dd")</p>
+            <p class="mb-0"><strong>Medical Aid:</strong> @Model.Patient?.MedicalAid</p>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-capsule"></i> Medication Administration</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="NurseAdministerMedsCreate" method="post">
+                <input type="hidden" asp-for="PatientId" />
+
+                <!-- Medication Select -->
+                <div class="mb-3">
+                    <label asp-for="MedicationId" class="form-label fw-bold">Medication</label>
+                    <select asp-for="MedicationId" class="form-select" required>
+                        <option value="">- Select Medication -</option>
+                        @foreach (var med in Model.MedicationList)
+                        {
+                            if (med.Schedule > 0)
+                            {
+                                <option value="@med.Value" disabled>
+                                    @med.Text (Scheduled - Restricted)
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@med.Value" selected="@(med.Selected ? "selected" : null)">
+                                    @med.Text
+                                </option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="MedicationId" class="text-danger"></span>
+                </div>
+
+                <!-- Dosage -->
+                <div class="mb-3">
+                    <label asp-for="Dose" class="form-label fw-bold">Dosage</label>
+                    <input asp-for="Dose" type="number" step="0.01" class="form-control" placeholder="e.g. 500" />
+                    <span asp-validation-for="Dose" class="text-danger"></span>
+                </div>
+
+                <!-- Route -->
+                <div class="mb-3">
+                    <label asp-for="Route" class="form-label fw-bold">Route</label>
+                    <input asp-for="Route" class="form-control" placeholder="e.g. Oral / IV / IM" />
+                    <span asp-validation-for="Route" class="text-danger"></span>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label fw-bold">Observations / Notes</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Any remarks..."></textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Administer
+                    </button>
+
+                    <a asp-action="NurseAdministerMedsDetails"
+                       asp-route-patientId="@Model.PatientId"
+                       class="btn btn-secondary">
+                        <i class="bi bi-arrow-left-circle"></i> Back to Details
+                    </a>
+
+                    @if (!Model.ShowScheduled)
+                    {
+                        <a asp-action="NurseAdministerMedsCreate"
+                           asp-route-patientId="@Model.PatientId"
+                           asp-route-showScheduled="true"
+                           class="btn btn-dark">
+                            <i class="bi bi-eye"></i> Show Scheduled Meds
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="NurseAdministerMedsCreate"
+                           asp-route-patientId="@Model.PatientId"
+                           asp-route-showScheduled="false"
+                           class="btn btn-dark">
+                            <i class="bi bi-eye-slash"></i> Show Non-Scheduled Meds
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

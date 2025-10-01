@@ -1,22 +1,456 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 body {
-  margin-bottom: 60px;
+    background-image: url('/images/hero-bg.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    color: #333;
+    margin: 0;
+    margin-bottom: 50px;
+}
+
+    /* Overlay for body background */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.7);
+        z-index: -1;
+    }
+
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+    header img.logo {
+        max-height: 50px; /* Adjust based on your logo size */
+        width: auto;
+        display: block;
+        margin: 0 auto;
+    }
+
+nav {
+    background-color: #ffffff;
+    padding: 10px 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    nav .nav-links {
+        display: flex;
+        gap: 15px;
+    }
+
+    nav a {
+        text-decoration: none;
+        color: #007bff;
+        font-weight: 700;
+        font-size: 1em;
+        transition: color 0.3s, transform 0.3s;
+    }
+
+        nav a:hover {
+            color: #0056b3;
+            transform: scale(1.1);
+        }
+
+    nav .login-button {
+        background-color: #007bff;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 6px;
+        font-size: 0.9em;
+        transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+
+        nav .login-button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+.hero {
+    background: linear-gradient(rgba(0, 123, 255, 0.7), rgba(0, 123, 255, 0.3)), url('/images/hero-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 2s ease-in;
+}
+
+.hero-content {
+    text-align: center;
+    animation: zoomIn 1.5s ease-out;
+}
+
+.hero h2 {
+    font-size: 3.5em;
+    margin: 0;
+    font-weight: 700;
+}
+
+.hero p {
+    font-size: 1.6em;
+    margin: 10px 0;
+}
+
+.animated-text {
+    font-size: 1.4em;
+    font-weight: 400;
+    animation: textFade 6s infinite;
+}
+
+.cta-button {
+    background-color: #28a745;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    margin-top: 15px;
+}
+
+    .cta-button:hover {
+        background-color: #218838;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+.features {
+    display: flex;
+    justify-content: space-around;
+    padding: 40px 15px;
+    background-color: #ffffff;
+}
+
+.feature {
+    text-align: center;
+    width: 30%;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    animation: slideUp 1s ease-out;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+    .feature:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature i {
+        font-size: 3.2em;
+        color: #007bff;
+        margin-bottom: 12px;
+    }
+
+.container-box {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    max-width: 1000px;
+    margin: 2rem auto;
+    animation: fadeInUp 1s ease-out;
+}
+
+.testimonial {
+    text-align: center;
+    padding: 20px;
+}
+
+    .testimonial blockquote {
+        font-style: italic;
+        font-size: 1.2em;
+        color: #555;
+        margin: 0;
+    }
+
+    .testimonial cite {
+        display: block;
+        margin-top: 10px;
+        font-size: 1em;
+        color: #007bff;
+    }
+
+.login-container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    max-width: 400px;
+    margin: 3rem auto;
+    text-align: center;
+    animation: fadeInUp 1s ease-out;
+}
+
+    .login-container h2 {
+        margin-bottom: 25px;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 700;
+        font-size: 2em;
+        color: #007bff;
+    }
+
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 12px 12px 40px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+    .form-control:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+.form-group i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #007bff;
+    font-size: 1.2em;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.form-check-input {
+    margin-right: 10px;
+}
+
+.form-check-label {
+    font-size: 1em;
+    color: #333;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+.error {
+    color: #dc3545;
+    font-size: 0.9em;
+    margin-top: 5px;
+    display: block;
+    text-align: left;
+}
+
+.login-links {
+    margin-top: 15px;
+}
+
+    .login-links a {
+        color: #007bff;
+        text-decoration: none;
+        margin: 0 10px;
+        font-size: 0.95em;
+    }
+
+        .login-links a:hover {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+
+footer {
+    background-color: #0056b3;
+    color: white;
+    text-align: center;
+    padding: 10px 5px;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.8em;
+}
+
+    footer .contact-info {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+        footer .contact-info a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            transition: color 0.3s;
+        }
+
+            footer .contact-info a i {
+                margin-right: 6px;
+                font-size: 0.9em;
+            }
+
+            footer .contact-info a:hover {
+                color: #e0f7ff;
+            }
+
+    footer .social-icons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+        footer .social-icons a {
+            color: white;
+            font-size: 1em;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s, background-color 0.3s;
+        }
+
+            footer .social-icons a:hover {
+                transform: scale(1.1);
+                background-color: rgba(255, 255, 255, 0.2);
+            }
+
+    footer .cta-button {
+        background-color: #28a745;
+        padding: 6px 15px;
+        font-size: 0.8em;
+        margin: 5px auto;
+        max-width: 120px;
+    }
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes textFade {
+    0%, 100% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    20%, 80% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

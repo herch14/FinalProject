@@ -1,0 +1,102 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.DoctorInstruction>
+
+@{
+    ViewBag.Title = "Doctor Instructions";
+    Layout = "~/Views/Shared/_NurseLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold text-primary">Doctor Instructions</h2>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info shadow-sm">@TempData["Message"]</div>
+    }
+
+    <!-- Search Form -->
+    <form method="get" class="d-flex">
+        <input type="text" name="searchString" class="form-control me-2 shadow-sm rounded-pill px-3"
+               placeholder="Search patient by name..." value="@Context.Request.Query["searchString"]" />
+        <button type="submit" class="btn btn-primary rounded-pill px-4">
+            <i class="bi bi-search"></i> Search
+        </button>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-center">
+            No instructions found.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark text-uppercase small">
+                    <tr>
+                        <th>Patient</th>
+                        <th>ID Number</th>
+                        <th>Doctor</th>
+                        <th>Date Given</th>
+                        <th>Instruction</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var rowClass = item.IsDeleted ? "table-secondary" : "";
+                        <tr class="@rowClass">
+                            <td class="fw-semibold">@item.Patient?.FirstName @item.Patient?.LastName</td>
+                            <td>@item.Patient?.IDNumber ?? "N/A"</td>
+                            <td>@item.GivenByDoctorId</td>
+                            <td>@item.DateGiven.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@(item.InstructionText.Length > 50 ? item.InstructionText.Substring(0, 50) + "..." : item.InstructionText)</td>
+                            <td>
+                                @if (item.IsDeleted)
+                                {
+                                    <span class="badge bg-secondary">Deleted</span>
+                                }
+                                else
+                                {
+                                    var badgeClass = item.Status == "Pending" ? "bg-warning text-dark" : "bg-success";
+                                    <span class="badge @badgeClass">@item.Status</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="NurseDoctorAdviceDetails" asp-route-id="@item.InstructionId" class="btn btn-sm btn-outline-info me-1" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                @if (!item.IsDeleted)
+                                {
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <form asp-action="NurseDoctorAdviceMarkCompleted" asp-route-id="@item.InstructionId" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Mark Completed">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-action="NurseDoctorAdviceRequestClarification" asp-route-id="@item.InstructionId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="Request Clarification">
+                                            <i class="bi bi-question-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-secondary me-1" disabled title="Deleted">Deleted</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

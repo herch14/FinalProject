@@ -1,0 +1,88 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Patient>
+
+@{
+    ViewBag.Title = "Patients - Treatments";
+    Layout = "~/Views/Shared/_NurseLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <!-- Header & Search -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <h2 class="fw-bold text-primary mb-0">
+            <i class="bi bi-hospital"></i> Patients & Treatments
+        </h2>
+
+        <!-- Search -->
+        <form method="get" class="d-flex shadow-sm rounded-pill overflow-hidden" style="max-width: 400px;">
+            <input type="text" name="searchString"
+                   class="form-control border-0 ps-3"
+                   placeholder="Search by name..."
+                   value="@Context.Request.Query["searchString"]" />
+            <button type="submit" class="btn btn-primary rounded-0 px-4">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var patient in Model)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+                    <div class="card shadow-sm border-0 rounded-3 h-100 patient-card">
+                        <div class="card-body d-flex flex-column">
+                            <!-- Patient Info -->
+                            <h5 class="card-title fw-bold text-dark mb-1">
+                                @patient.FirstName @patient.LastName
+                            </h5>
+                            <p><strong>ID Number:</strong> @patient.IDNumber</p>
+                            <p class="text-muted small mb-1">
+                                <i class="bi bi-cake"></i> DOB: @patient.DateOfBirth.ToString("d")
+                            </p>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-person"></i> Gender: @patient.Gender
+                            </p>
+
+                            <!-- Treatments Badge -->
+                            <span class="badge bg-info text-dark align-self-start mb-3">
+                                <i class="bi bi-capsule"></i> Treatments: @(patient.Treatments?.Count ?? 0)
+                            </span>
+
+                            <!-- Actions -->
+                            <div class="mt-auto d-flex gap-2">
+                                <a asp-action="NurseTreatmentDetails"
+                                   asp-route-patientId="@patient.PatientID"
+                                   class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="bi bi-clock-history"></i> History
+                                </a>
+                                <a asp-action="NurseTreatmentAdd"
+                                   asp-route-patientId="@patient.PatientID"
+                                   class="btn btn-success btn-sm flex-fill">
+                                    <i class="bi bi-plus-circle"></i> Add
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center shadow-sm rounded-3 py-4">
+            <i class="bi bi-exclamation-triangle"></i> No patients found.
+        </div>
+    }
+</div>
+
+<!-- Optional: card hover styling -->
+<style>
+    .patient-card {
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .patient-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+</style>
