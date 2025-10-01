@@ -1,8 +1,71 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "MediCore - Hospital Management System";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+   @*  <header>
+        <h1>MediCore Hospital Management System</h1>
+    </header> *@
+
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h2>Welcome to MediCore</h2>
+            <p>Your all-in-one solution for efficient hospital management.</p>
+            <p class="animated-text">Streamline Operations | Enhance Patient Care | Secure Data</p>
+            <button class="cta-button" onclick="window.location.href='/Login/Login'">Get Started</button>
+        </div>
+    </section>
+
+    <section class="container-box" id="why-medicore">
+        <h2>Why Choose MediCore?</h2>
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-rocket"></i>
+                <h3>Efficient Workflows</h3>
+                <p>Automate patient management, scheduling, and billing to save time.</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Secure & Compliant</h3>
+                <p>Protect sensitive data with industry-standard security protocols.</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-users"></i>
+                <h3>User-Friendly Interface</h3>
+                <p>Designed for doctors, nurses, and admins to use with ease.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container-box testimonial">
+        <h2>What Our Users Say</h2>
+        <blockquote>
+            "MediCore has transformed our hospital operations, making patient care more efficient and staff coordination seamless."
+            <cite>- Dr. Jane Smith, Chief Medical Officer</cite>
+        </blockquote>
+    </section>
+
+    <script>
+        // Smooth scroll for nav links (only for # anchors)
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

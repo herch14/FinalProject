@@ -1,0 +1,47 @@
+﻿@model MediCore_SuperFinal.Models.VitalRecord
+@{
+    ViewData["Title"] = "Edit Vital Record";
+    Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Edit Vital Record</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="NurseRecordVitalsEdit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="VitalRecordId" />
+                <input type="hidden" asp-for="PatientId" />
+
+                <div class="mb-3">
+                    <label asp-for="BloodPressure" class="form-label"></label>
+                    <input asp-for="BloodPressure" class="form-control" placeholder="120/80" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Temperature" class="form-label"></label>
+                    <input asp-for="Temperature" class="form-control" type="number" step="0.1" placeholder="36.6" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SugarLevel" class="form-label"></label>
+                    <input asp-for="SugarLevel" class="form-control" type="number" step="0.1" placeholder="5.5" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Recorded By</label>
+                    <input asp-for="RecordedBy" class="form-control" readonly />
+                </div>
+
+                <button type="submit" class="btn btn-warning w-100 mb-2">
+                    <i class="bi bi-save"></i> Save Changes
+                </button>
+                <a asp-action="NurseRecordVitalsRecord" asp-route-patientId="@Model.PatientId" class="btn btn-secondary w-100">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

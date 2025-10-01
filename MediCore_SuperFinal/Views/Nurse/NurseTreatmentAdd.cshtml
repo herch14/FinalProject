@@ -1,0 +1,99 @@
+﻿@model MediCore_SuperFinal.Models.Treatment
+@{
+    ViewBag.Title = "Add Treatment";
+    Layout = "~/Views/Shared/_NurseLayout.cshtml";
+    var patient = ViewBag.Patient as MediCore_SuperFinal.Models.Patient;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Add Treatment for @patient.FirstName @patient.LastName</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="NurseTreatmentAdd" method="post">
+                <input type="hidden" asp-for="PatientID" />
+
+                <!-- Treatment Type -->
+                <div class="mb-3">
+                    <label asp-for="TreatmentType" class="form-label fw-bold">Treatment Type</label>
+                    <select asp-for="TreatmentType" class="form-select" id="treatmentType" required>
+                        <option value="">-- Select Treatment --</option>
+                        <option>Change IV drip</option>
+                        <option>Catheter insertion</option>
+                        <option>Dress wound</option>
+                        <option>Physiotherapy</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <!-- Procedure Details -->
+                <div id="procedureFields" style="display:none;">
+                    <label asp-for="ProcedureDetails" class="form-label fw-bold">Procedure Details</label>
+                    <input asp-for="ProcedureDetails" class="form-control" placeholder="Describe procedure..." />
+                </div>
+
+                <!-- Physiotherapy Details -->
+                <div id="physioFields" style="display:none;">
+                    <label class="form-label fw-bold">Physiotherapy Details</label>
+                    <input class="form-control" name="PhysioDetails" placeholder="Exercises, duration, notes..." />
+                </div>
+
+                <!-- Other Treatments -->
+                <div id="otherFields" style="display:none;">
+                    <label class="form-label fw-bold">Additional Info</label>
+                    <textarea class="form-control" name="OtherDetails" rows="2" placeholder="Additional notes for this treatment"></textarea>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-3 mt-3">
+                    <label asp-for="Notes" class="form-label fw-bold">Nurse Notes</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Additional remarks..."></textarea>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="RequiresFollowUp" class="form-check-input" type="checkbox" />
+                            <label asp-for="RequiresFollowUp" class="form-check-label fw-bold">Requires Follow-up</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FollowUpDate" class="form-label fw-bold">Follow-up Date</label>
+                        <input asp-for="FollowUpDate" type="date" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between">
+                    <a asp-action="NurseTreatmentIndex" asp-route-patientId="@patient.PatientID" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Patients
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save"></i> Save Treatment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const treatmentSelect = document.getElementById("treatmentType");
+        const procedureFields = document.getElementById("procedureFields");
+        const physioFields = document.getElementById("physioFields");
+        const otherFields = document.getElementById("otherFields");
+
+        function toggleFields() {
+            const val = treatmentSelect.value;
+            procedureFields.style.display = ["Change IV drip","Catheter insertion","Dress wound"].includes(val) ? "block" : "none";
+            physioFields.style.display = val === "Physiotherapy" ? "block" : "none";
+            otherFields.style.display = val === "Other" ? "block" : "none";
+        }
+
+        treatmentSelect.addEventListener("change", toggleFields);
+        toggleFields();
+    </script>
+}
