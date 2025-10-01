@@ -1,0 +1,26 @@
+﻿@model MediCore_SuperFinal.Models.Consumable
+
+@{
+    ViewData["Title"] = "Request More Stock";
+    Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
+}
+
+<h2>Request More Stock - @Model.Name</h2>
+
+<form asp-action="SubmitRequestMore" method="post" class="p-3 border rounded">
+    <input type="hidden" name="consumableId" value="@Model.ConsumableID" />
+    <input type="hidden" name="wardId" value="@Model.WardID" />
+
+    <div class="mb-3">
+        <label>Quantity</label>
+        <input name="qty" class="form-control" type="number" value="@Model.ReorderLevel" required />
+    </div>
+
+    <div class="mb-3">
+        <label>Request Date</label>
+        <input name="requestDate" class="form-control" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

@@ -13,6 +13,8 @@ namespace MediCore_SuperFinal.Data
         public DbSet<Admission> Admissions { get; set; }
         public DbSet<Bed> Beds { get; set; }
         public DbSet<Consumable> Consumables { get; set; }
+        public DbSet<ConsumableRequest> ConsumableRequests { get; set; }
+        public DbSet<ConsumableStockHistory> ConsumableStockHistories { get; set; }
         public DbSet<Doctor> Doctors { get; set; }
         public DbSet<DoctorInstruction> DoctorInstructions { get; set; }
         public DbSet<Employee> Employees { get; set; }

@@ -1,0 +1,245 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Prescription>
+
+@{
+    ViewData["Title"] = "Script History";
+    Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
+
+    // Summary counts
+    var total = Model.Count();
+    var forwarded = Model.Count(p => p.Status == ScriptStatus.ForwardedToPharmacy);
+    var received = Model.Count(p => p.Status == ScriptStatus.ReceivedFromPharmacy);
+    var verified = Model.Count(p => p.Status == ScriptStatus.Verified);
+}
+
+<h1 class="mb-4">Script History</h1>
+
+<!-- Option to include summary in print -->
+<div class="form-check mb-3 no-print">
+    <input class="form-check-input" type="checkbox" id="includeSummary" checked />
+    <label class="form-check-label" for="includeSummary">Include Summary in Print</label>
+</div>
+
+<!-- Filters and Print Button -->
+<div class="d-flex gap-2 mb-3 no-print">
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <input type="date" name="startDate" value="@(Context.Request.Query["startDate"])" class="form-control" />
+        <input type="date" name="endDate" value="@(Context.Request.Query["endDate"])" class="form-control" />
+
+        <button type="submit" name="status" value=""
+                class="btn btn-outline-secondary rounded @(string.IsNullOrEmpty(Context.Request.Query["status"]) ? "active" : "")"
+                title="All">
+            All
+        </button>
+        <button type="submit" name="status" value="ForwardedToPharmacy"
+                class="btn btn-outline-primary rounded @(Context.Request.Query["status"] == "ForwardedToPharmacy" ? "active" : "")"
+                title="Forwarded">
+            Forward
+        </button>
+        <button type="submit" name="status" value="ReceivedFromPharmacy"
+                class="btn btn-outline-warning rounded @(Context.Request.Query["status"] == "ReceivedFromPharmacy" ? "active" : "")"
+                title="Received">
+            Received
+        </button>
+        <button type="submit" name="status" value="Verified"
+                class="btn btn-outline-success rounded @(Context.Request.Query["status"] == "Verified" ? "active" : "")"
+                title="Verified">
+            Verified
+        </button>
+    </form>
+    <button class="btn btn-dark ms-auto no-print" onclick="window.print()">Print History</button>
+</div>
+
+<!-- Search box -->
+<div class="mb-3 no-print">
+    <input type="text" id="searchInput" class="form-control" placeholder="Search scripts..." />
+</div>
+
+<!-- Wrap summary + table in printableArea -->
+<div id="printableArea">
+
+    <!-- Summary cards -->
+    <div id="summaryCards" class="row mb-4 summary-cards print-summary">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <p class="display-6 fw-bold">@total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-primary">
+                <div class="card-body text-primary">
+                    <h5 class="card-title">Forwarded</h5>
+                    <p class="display-6 fw-bold">@forwarded</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-warning">
+                <div class="card-body text-warning">
+                    <h5 class="card-title">Received</h5>
+                    <p class="display-6 fw-bold">@received</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-success">
+                <div class="card-body text-success">
+                    <h5 class="card-title">Verified</h5>
+                    <p class="display-6 fw-bold">@verified</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script History Table -->
+    <div class="table-container active">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Prescription ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Medication</th>
+                    <th>Status</th>
+                    <th>Date Prescribed</th>
+                    <th>Date Forwarded</th>
+                    <th>Date Received</th>
+                    <th>Date Verified</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center">No script history found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var script in Model)
+                    {
+                        <tr data-date="@script.DatePrescribed.ToString("yyyy-MM-dd")">
+                            <td>@script.PrescriptionId</td>
+                            <td>@script.Patient?.FullName</td>
+                            <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                            <td>@script.Medication?.GenericName</td>
+                            <td>@script.Status</td>
+                            <td>@script.DatePrescribed.ToString("yyyy-MM-dd")</td>
+                            <td>@(script.DateForwarded?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            <td>@(script.DateReceived?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            <td>@(script.DateVerified?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Toggle summary visibility in print
+            $('#includeSummary').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#summaryCards').addClass('print-summary');
+                } else {
+                    $('#summaryCards').removeClass('print-summary');
+                }
+            });
+
+            // Search filter
+            $("#searchInput").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $(".table-container tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+
+            // Date filter
+            $("input[name='startDate'], input[name='endDate']").on("change", function () {
+                var start = $("input[name='startDate']").val();
+                var end = $("input[name='endDate']").val();
+
+                $(".table-container tbody tr").each(function () {
+                    var rowDate = $(this).data("date");
+                    var show = true;
+                    if (start && rowDate < start) show = false;
+                    if (end && rowDate > end) show = false;
+                    $(this).toggle(show);
+                });
+            });
+        });
+    </script>
+
+    <style>
+        @@media print {
+            body *
+
+        {
+            visibility: hidden;
+        }
+
+        #printableArea, #printableArea * {
+            visibility: visible;
+        }
+
+        #printableArea {
+            position: static;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Summary cards print only if checkbox checked */
+        .summary-cards {
+            display: none;
+        }
+
+            .summary-cards.print-summary {
+                display: flex !important;
+                visibility: visible !important;
+            }
+
+        .no-print {
+            display: none !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            color: #000;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #e6e6e6;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .card, .shadow-sm {
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+        }
+
+        }
+    </style>
+}

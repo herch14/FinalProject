@@ -1,0 +1,237 @@
+﻿@model MediCore_SuperFinal.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Script Dashboard";
+    Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">📊 Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow clickable-card" data-target="total">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-text display-4"></i>
+                    <h3 class="mt-2">@Model.TotalScriptsCount</h3>
+                    <p class="mb-0">Total Scripts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow clickable-card" data-target="processed">
+                <div class="card-body text-center">
+                    <i class="bi bi-send-check display-4"></i>
+                    <h3 class="mt-2">@Model.ProcessedScriptsCount</h3>
+                    <p class="mb-0">Processed Scripts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-dark bg-warning shadow clickable-card" data-target="unverified">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-circle display-4"></i>
+                    <h3 class="mt-2">@Model.UnverifiedScriptsCount</h3>
+                    <p class="mb-0">Unverified Scripts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow clickable-card" data-target="new">
+                <div class="card-body text-center">
+                    <i class="bi bi-plus-circle display-4"></i>
+                    <h3 class="mt-2">@Model.NewScripts.Count()</h3>
+                    <p class="mb-0">New Scripts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Section -->
+    <!-- Total Scripts Table -->
+    <h4 class="mb-3" id="total-header">📋 Total Scripts</h4>
+    <div class="table-responsive shadow-sm rounded mb-5" id="total-table">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Doctor</th>
+                    <th>Patient</th>
+                    <th>Medication</th>
+                    <th>Status</th>
+                    <th>Date Prescribed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var script in Model.NewScripts
+                .Concat(Model.ProcessedScriptsList)
+                .Concat(Model.UnverifiedScriptsList))
+                {
+                <tr>
+                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                    <td>@script.Patient?.FullName</td>
+                    <td>@script.Medication?.GenericName</td>
+                    <td>@script.Status</td>
+                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Processed Scripts Table -->
+    <h4 class="mb-3" id="processed-header">✅ Processed Scripts</h4>
+    <div class="table-responsive shadow-sm rounded mb-5" id="processed-table">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Doctor</th>
+                    <th>Patient</th>
+                    <th>Medication</th>
+                    <th>Date Prescribed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var script in Model.ProcessedScriptsList)
+                {
+                <tr>
+                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                    <td>@script.Patient?.FullName</td>
+                    <td>@script.Medication?.GenericName</td>
+                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Unverified Scripts Table -->
+    <h4 class="mb-3" id="unverified-header">⚠️ Unverified Scripts</h4>
+    <div class="table-responsive shadow-sm rounded mb-5" id="unverified-table">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Doctor</th>
+                    <th>Patient</th>
+                    <th>Medication</th>
+                    <th>Date Prescribed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var script in Model.UnverifiedScriptsList)
+                {
+                <tr>
+                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                    <td>@script.Patient?.FullName</td>
+                    <td>@script.Medication?.GenericName</td>
+                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- New Scripts Table -->
+    <h4 class="mb-3" id="new-header">📩 New Scripts</h4>
+    <div class="table-responsive shadow-sm rounded mb-5" id="new-table">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Doctor</th>
+                    <th>Patient</th>
+                    <th>Medication</th>
+                    <th>Date Prescribed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var script in Model.NewScripts)
+                {
+                <tr>
+                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                    <td>@script.Patient?.FullName</td>
+                    <td>@script.Medication?.GenericName</td>
+                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table-responsive {
+        background-color: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(54, 185, 204, 0.1);
+        transition: background-color 0.2s ease;
+    }
+
+    .clickable-card {
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+        .clickable-card:hover {
+            transform: translateY(-3px);
+        }
+
+    .highlight-row {
+        background-color: rgba(0, 123, 255, 0.2) !important;
+        transition: background-color 1.5s ease;
+    }
+
+    /* Hide all tables by default EXCEPT New Scripts */
+    #total-table, #processed-table, #unverified-table,
+    #total-header, #processed-header, #unverified-header {
+        display: none;
+    }
+
+    #new-table, #new-header {
+        display: block; /* Show New Scripts by default */
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Default: highlight and scroll to New Scripts
+            $('html, body').animate({ scrollTop: $('#new-header').offset().top - 80 }, 600);
+            $('#new-table tbody tr').addClass('highlight-row');
+            setTimeout(() => { $('#new-table tbody tr').removeClass('highlight-row'); }, 1500);
+
+            // Card click handler
+            $('.clickable-card').on('click', function () {
+                var target = $(this).data('target');
+                var headerId = '', tableId = '';
+
+                switch (target) {
+                    case 'total': headerId = '#total-header'; tableId = '#total-table'; break;
+                    case 'processed': headerId = '#processed-header'; tableId = '#processed-table'; break;
+                    case 'unverified': headerId = '#unverified-header'; tableId = '#unverified-table'; break;
+                    case 'new': headerId = '#new-header'; tableId = '#new-table'; break;
+                }
+
+                // Hide all
+                $('#total-table, #processed-table, #unverified-table, #new-table').hide();
+                $('#total-header, #processed-header, #unverified-header, #new-header').hide();
+
+                // Show selected
+                $(headerId).fadeIn();
+                $(tableId).fadeIn();
+
+                // Scroll to it
+                $('html, body').animate({ scrollTop: $(headerId).offset().top - 80 }, 600);
+
+                // Highlight rows
+                $(tableId + ' tbody tr').addClass('highlight-row');
+                setTimeout(() => { $(tableId + ' tbody tr').removeClass('highlight-row'); }, 1500);
+            });
+        });
+    </script>
+}

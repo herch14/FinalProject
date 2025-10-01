@@ -880,7 +880,7 @@ namespace MediCore_SuperFinal.Controllers
 
         //Consumable
         // GET: AdminConsumables
-        public async Task<IActionResult> ConsumableIndex(string? name, DateTime? startDate, DateTime? endDate, int? wardId, string? status)
+        public async Task<IActionResult> Index(string? name, DateTime? startDate, DateTime? endDate, int? wardId, string? status)
         {
             var query = _context.Consumables
                 .Include(c => c.Ward)
@@ -939,9 +939,22 @@ namespace MediCore_SuperFinal.Controllers
             return View(consumables);
         }
 
+        // GET: AdminConsumables/Details/5
+        public async Task<IActionResult> ViewDetails(int id)
+        {
+            var consumable = await _context.Consumables
+                .Include(c => c.Ward)
+                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableRequests)
+                .FirstOrDefaultAsync(m => m.ConsumableID == id);
+
+            if (consumable == null) return NotFound();
+
+            return View(consumable);
+        }
 
         // GET: AdminConsumables/Create
-        public IActionResult CreateConsumable()
+        public IActionResult Create()
         {
             ViewBag.WardList = new SelectList(_context.Wards.ToList(), "WardID", "WardName");
             return View();
@@ -951,47 +964,59 @@ namespace MediCore_SuperFinal.Controllers
         // POST: AdminConsumables/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateConsumable(Consumable consumable)
+        public async Task<IActionResult> Create(Consumable consumable)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(consumable);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Consumable created successfully.";
-                return RedirectToAction(nameof(ConsumableIndex));
+                return RedirectToAction(nameof(Index));
             }
             ViewBag.WardList = new SelectList(_context.Wards.ToList(), "WardID", "WardName");
             return View(consumable);
         }
 
         // GET: AdminConsumables/Edit/5
-        public async Task<IActionResult> EditConsumable(int id)
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable == null) return NotFound();
+
+            ViewBag.WardList = new SelectList(_context.Wards.OrderBy(w => w.WardName).ToList(), "WardID", "WardName", consumable.WardID);
             return View(consumable);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditConsumable(int id, Consumable consumable)
+        public async Task<IActionResult> Edit(int id, Consumable consumable)
         {
             if (id != consumable.ConsumableID) return NotFound();
 
             if (ModelState.IsValid)
             {
-                _context.Update(consumable);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Consumable updated successfully.";
-                return RedirectToAction(nameof(ConsumableIndex));
+                try
+                {
+                    _context.Update(consumable);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Consumable updated successfully.";
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!_context.Consumables.Any(e => e.ConsumableID == id))
+                        return NotFound();
+                    throw;
+                }
+                return RedirectToAction(nameof(Index));
             }
-            ViewBag.WardList = new SelectList(_context.Wards.OrderBy(w => w.WardName).ToList(), "WardID", "WardName", consumable.WardID);
 
+            ViewBag.WardList = new SelectList(_context.Wards.OrderBy(w => w.WardName).ToList(), "WardID", "WardName", consumable.WardID);
             return View(consumable);
         }
 
         // GET: AdminConsumables/Delete/5
-        public async Task<IActionResult> DeleteConsumable(int id)
+        public async Task<IActionResult> Delete(int id)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable == null) return NotFound();
@@ -1000,7 +1025,7 @@ namespace MediCore_SuperFinal.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ConsumableToggleStatus(int id)
+        public async Task<IActionResult> ToggleStatus(int id)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable != null)
@@ -1014,9 +1039,330 @@ namespace MediCore_SuperFinal.Controllers
                     : "Consumable deactivated successfully.";
             }
 
-            return RedirectToAction(nameof(ConsumableIndex));
+            return RedirectToAction(nameof(Index));
         }
-        //END
+
+        // POST: Adjust Stock (with history)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdjustStock(int id, int adjustment, string notes)
+        {
+            var consumable = await _context.Consumables.FindAsync(id);
+            if (consumable == null) return NotFound();
+
+            var history = new ConsumableStockHistory
+            {
+                ConsumableId = consumable.ConsumableID,
+                PreviousQuantityOnHand = consumable.QuantityOnHand,
+                NewQuantityOnHand = consumable.QuantityOnHand + adjustment,
+                Notes = notes
+            };
+
+            consumable.QuantityOnHand += adjustment;
+
+            _context.ConsumableStockHistories.Add(history);
+            _context.Consumables.Update(consumable);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Stock adjusted successfully.";
+            return RedirectToAction(nameof(ViewDetails), new { id = consumable.ConsumableID });
+        }
+
+        // POST: Approve/Receive Consumable Request
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkRequestReceived(int requestId)
+        {
+            var request = await _context.ConsumableRequests.FindAsync(requestId);
+            if (request == null) return NotFound();
+
+            request.IsReceived = true;
+            request.DateReceived = DateTime.Now;
+
+            _context.Update(request);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Request marked as received.";
+            return RedirectToAction(nameof(ViewDetails), new { id = request.ConsumableId });
+        }
+
+        // GET: AdminConsumables/History
+        public async Task<IActionResult> GlobalHistory()
+        {
+            var consumableCreations = _context.Consumables
+                .Select(c => new ConsumableHistoryViewModel
+                {
+                    ActionType = "Created",
+                    ConsumableName = c.Name,
+                    Quantity = c.QuantityOnHand,
+                    Notes = "Consumable created",
+                    DoneBy = User.Identity.Name,
+                    ActionDate = c.DateAdded
+                });
+
+            var consumableRequests = _context.ConsumableRequests
+                .Select(r => new ConsumableHistoryViewModel
+                {
+                    ActionType = "Requested",
+                    ConsumableName = r.Consumable != null ? r.Consumable.Name : "Unknown",
+                    Quantity = r.RequestedQuantity,
+                    Notes = "Consumable requested",
+                    DoneBy = r.RequestedById ?? "Unknown",
+                    ActionDate = r.RequestDate
+                });
+
+            var consumableReceipts = _context.ConsumableRequests
+                .Where(r => r.IsReceived)
+                .Select(r => new ConsumableHistoryViewModel
+                {
+                    ActionType = "Received",
+                    ConsumableName = r.Consumable != null ? r.Consumable.Name : "Unknown",
+                    Quantity = r.RequestedQuantity,
+                    Notes = "Consumable received",
+                    DoneBy = r.RequestedById ?? "Unknown",
+                    ActionDate = r.DateReceived ?? r.RequestDate
+                });
+
+            var stockAdjustments = _context.ConsumableStockHistories
+                .Select(h => new ConsumableHistoryViewModel
+                {
+                    ActionType = "Stock Adjusted",
+                    ConsumableName = h.Consumable != null ? h.Consumable.Name : "Unknown",
+                    Quantity = h.NewQuantityOnHand - h.PreviousQuantityOnHand,
+                    Notes = h.Notes,
+                    DoneBy = h.User ?? "System",
+                    ActionDate = h.ChangeDate
+                });
+
+            // Combine all into one timeline
+            var history = await consumableCreations
+                .Union(consumableRequests)
+                .Union(consumableReceipts)
+                .Union(stockAdjustments)
+                .OrderByDescending(h => h.ActionDate)
+                .ToListAsync();
+
+            return View(history);
+        }
+
+        // GET: AdminConsumables/History
+        public async Task<IActionResult> History()
+        {
+            var consumables = await _context.Consumables
+                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableRequests)
+                .ToListAsync();
+
+            var historyGroups = new List<ConsumableHistoryGroupViewModel>();
+
+            foreach (var c in consumables)
+            {
+                var history = new List<ConsumableHistoryViewModel>();
+
+                // Created
+                history.Add(new ConsumableHistoryViewModel
+                {
+                    ActionType = "Created",
+                    ConsumableName = c.Name,
+                    Quantity = c.QuantityOnHand,
+                    Notes = "Consumable created",
+                    DoneBy = "Admin",
+                    ActionDate = c.DateAdded
+                });
+
+                // Requests
+                foreach (var r in c.ConsumableRequests)
+                {
+                    history.Add(new ConsumableHistoryViewModel
+                    {
+                        ActionType = "Requested",
+                        ConsumableName = c.Name,
+                        Quantity = r.RequestedQuantity,
+                        Notes = "Consumable requested",
+                        DoneBy = r.RequestedById ?? "Unknown",
+                        ActionDate = r.RequestDate
+                    });
+
+                    if (r.IsReceived && r.DateReceived.HasValue)
+                    {
+                        history.Add(new ConsumableHistoryViewModel
+                        {
+                            ActionType = "Received",
+                            ConsumableName = c.Name,
+                            Quantity = r.RequestedQuantity,
+                            Notes = "Consumable received",
+                            DoneBy = r.RequestedById ?? "Unknown",
+                            ActionDate = r.DateReceived.Value
+                        });
+                    }
+                }
+
+                // Stock adjustments
+                var adjustments = await _context.ConsumableStockHistories
+                    .Where(h => h.ConsumableId == c.ConsumableID)
+                    .ToListAsync();
+
+                foreach (var h in adjustments)
+                {
+                    history.Add(new ConsumableHistoryViewModel
+                    {
+                        ActionType = "Stock Adjusted",
+                        ConsumableName = c.Name,
+                        Quantity = h.NewQuantityOnHand - h.PreviousQuantityOnHand,
+                        Notes = h.Notes,
+                        DoneBy = h.User ?? "System",
+                        ActionDate = h.ChangeDate
+                    });
+                }
+
+                historyGroups.Add(new ConsumableHistoryGroupViewModel
+                {
+                    ConsumableName = c.Name,
+                    History = history.OrderByDescending(h => h.ActionDate).ToList()
+                });
+            }
+
+            return View(historyGroups);
+        }
+        //End of Consumable Management
+
+        // GET: Medications
+        public async Task<IActionResult> MedicationIndex(string? search)
+        {
+            var query = _context.Medication.AsQueryable();
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(m => m.Name.Contains(search) || m.GenericName.Contains(search));
+            }
+
+            var medications = await query.OrderBy(m => m.Name).ToListAsync();
+            return View(medications);
+        }
+
+        // GET: Medications/Details/5
+        public async Task<IActionResult> MedicationDetails(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var medication = await _context.Medication.FirstOrDefaultAsync(m => m.MedicationID == id);
+            if (medication == null) return NotFound();
+
+            return View(medication);
+        }
+
+        // GET: Medications/Create
+        public IActionResult CreateMeds()
+        {
+            return View();
+        }
+
+        // POST: Medications/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateMedication(Medications medication)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Add(medication);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Medication added successfully.";
+                return RedirectToAction(nameof(MedicationIndex));
+            }
+            return View(medication);
+        }
+
+        // GET: Medications/Edit/5
+        public async Task<IActionResult> EditMeds(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var medication = await _context.Medication.FindAsync(id);
+            if (medication == null) return NotFound();
+
+            return View(medication);
+        }
+
+        // POST: Medications/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditMeds(int id, Medications medication)
+        {
+            if (id != medication.MedicationID) return NotFound();
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Update(medication);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Medication updated successfully.";
+                    return RedirectToAction(nameof(MedicationIndex));
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!_context.Medication.Any(e => e.MedicationID == medication.MedicationID))
+                        return NotFound();
+                    else
+                        throw;
+                }
+            }
+            return View(medication);
+        }
+
+        // GET: Medications/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var medication = await _context.Medication.FirstOrDefaultAsync(m => m.MedicationID == id);
+            if (medication == null) return NotFound();
+
+            return View(medication);
+        }
+
+        // POST: Medications/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteMedicationConfirmed(int id)
+        {
+            var medication = await _context.Medication.FindAsync(id);
+            if (medication == null) return NotFound();
+
+            _context.Medication.Remove(medication);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Medication deleted successfully.";
+            return RedirectToAction(nameof(MedicationIndex));
+        }
+
+        // POST: Medications/AdjustStock
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdjustMedicationStock(int id, int adjustment, string notes)
+        {
+            var medication = await _context.Medication.FindAsync(id);
+            if (medication == null) return NotFound();
+
+            medication.QuantityOnHand += adjustment;
+            if (!string.IsNullOrEmpty(notes))
+            {
+                medication.Notes = $"{medication.Notes} | Stock adjusted: {notes}";
+            }
+
+            _context.Update(medication);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Stock adjusted successfully.";
+            return RedirectToAction(nameof(MedicationIndex), new { id });
+        }
+        //End of Medication Management
+
+
+
 
         //BusinessInfo
 

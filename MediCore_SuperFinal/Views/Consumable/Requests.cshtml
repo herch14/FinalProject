@@ -1,0 +1,109 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.ConsumableRequest>
+
+@{
+    ViewData["Title"] = "Consumable Requests";
+    Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
+}
+
+<h2 class="mb-4">Consumable Requests</h2>
+
+<form asp-action="Requests" method="get" class="mb-4 p-3 border rounded shadow-sm bg-light">
+    <div class="row gx-3 align-items-end">
+        <div class="col-md-3">
+            <label for="startDate" class="form-label fw-bold">Start Date</label>
+            <input type="date" id="startDate" name="startDate" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="endDate" class="form-label fw-bold">End Date</label>
+            <input type="date" id="endDate" name="endDate" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="isReceived" class="form-label fw-bold">Received?</label>
+            <select id="isReceived" name="isReceived" class="form-select">
+                <option value="">All</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary">🔍 Search</button>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Consumable</th>
+                <th class="text-center">Requested Qty</th>
+                <th>Requested Date</th>
+                <th class="text-center">Received?</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No consumable requests found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Consumable?.Name</td>
+                        <td class="text-center fw-bold">@r.RequestedQuantity</td>
+                        <td>@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                        <td class="text-center">
+                            <span class="badge @(r.IsReceived ? "bg-success" : "bg-danger")">
+                                @(r.IsReceived ? "Yes" : "No")
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            @if (!r.IsReceived)
+                            {
+                                <form asp-action="ReceiveRequest" method="post" class="d-inline">
+                                    <input type="hidden" name="requestId" value="@r.ConsumableRequestId" />
+                                    <button type="submit" class="btn btn-success btn-sm">Mark Received</button>
+                                </form>
+
+                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteRequestModal-@r.ConsumableRequestId">Delete</button>
+
+                                <div class="modal fade" id="deleteRequestModal-@r.ConsumableRequestId" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Delete Request - @r.Consumable?.Name</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete this request for <strong>@r.RequestedQuantity</strong> of <strong>@r.Consumable?.Name</strong>?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <form asp-action="DeleteRequestConfirmed" method="post">
+                                                    <input type="hidden" name="consumableRequestId" value="@r.ConsumableRequestId" />
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                </form>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

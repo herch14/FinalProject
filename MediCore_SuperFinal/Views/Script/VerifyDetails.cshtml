@@ -1,0 +1,64 @@
+﻿@model MediCore_SuperFinal.Models.VerifyViewModel
+
+@{
+    ViewData["Title"] = "Verify Prescription";
+    Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
+}
+
+<h2 class="mb-4">Verify Prescription #@Model.Received.PrescriptionId</h2>
+
+<div class="table-responsive mb-4">
+    <table class="table table-bordered align-middle text-center shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Field</th>
+                <th>Original (Forwarded)</th>
+                <th>Received</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Patient</strong></td>
+                <td>@Model.Original.Patient.FullName</td>
+                <td>@Model.Received.Patient.FullName</td>
+            </tr>
+            <tr>
+                <td><strong>Doctor</strong></td>
+                <td>@(Model.Original.Doctor != null ? $"Dr. {Model.Original.Doctor.Surname}" : "-")</td>
+                <td>@(Model.Received.Doctor != null ? $"Dr. {Model.Received.Doctor.Surname}" : "-")</td>
+            </tr>
+
+            <tr>
+                <td><strong>Medication</strong></td>
+                <td>@Model.Original.Medication?.GenericName</td>
+                <td>@Model.Received.Medication?.GenericName</td>
+            </tr>
+            <tr>
+                <td><strong>Quantity</strong></td>
+                <td>@Model.Original.Quantity</td>
+                <td class="@(Model.Original.Quantity != Model.Received.Quantity ? "table-danger" : "")">
+                    @Model.Received.Quantity
+                </td>
+            </tr>
+
+            <tr>
+                <td><strong>Date Prescribed</strong></td>
+                <td>@Model.Original.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@Model.Received.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+            <tr>
+                <td><strong>Date Forwarded</strong></td>
+                <td>@Model.Original.DateForwarded?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@Model.Received.DateForwarded?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+
+        </tbody>
+    </table>
+</div>
+
+<form asp-action="ConfirmVerify" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Received.PrescriptionId" />
+    <button type="submit" class="btn btn-success">✅ Confirm Verification</button>
+    <a asp-action="Verify" class="btn btn-secondary">⬅ Back</a>
+</form>

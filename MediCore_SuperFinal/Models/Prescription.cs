@@ -50,4 +50,16 @@ namespace MediCore_SuperFinal.Models
         public DateTime? DateReceived { get; set; }
         public DateTime? DateVerified { get; set; }
     }
+    public class DashboardViewModel
+    {
+        public int TotalScriptsCount { get; set; }
+        public int ProcessedScriptsCount { get; set; }
+        public int UnverifiedScriptsCount { get; set; }
+
+        public List<Prescription> NewScripts { get; set; } = new();
+        public List<Prescription> ProcessedScriptsList { get; set; } = new();
+        public List<Prescription> UnverifiedScriptsList { get; set; } = new();
+
+    }
+
 }

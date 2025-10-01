@@ -1,0 +1,52 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Prescription>
+
+@{
+    ViewData["Title"] = "Scripts to Verify";
+    Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
+}
+
+<h2>Receive & Verify</h2>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-primary">
+        <tr>
+            <th>Patient</th>
+            <th>Medication</th>
+            <th>Qty</th>
+            <th>Doctor</th>
+            <th>Date Prescribed</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Patient?.FullName</td>
+                <td>@s.Medication?.GenericName</td>
+                <td>@s.Quantity</td>
+                <td>@(s.Doctor != null ? $"Dr. {s.Doctor.Surname}" : "-")</td>
+                <td>@s.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd")</td>
+
+                <td>
+                    @* Show "Receive" button if forwarded but not yet received *@
+                    @if (s.Status == ScriptStatus.ForwardedToPharmacy)
+                    {
+                        <form asp-action="Receive" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@s.PrescriptionId" />
+                            <button class="btn btn-info btn-sm" title="Mark as Received">📦 Receive</button>
+                        </form>
+                    }
+                    @* Show "Verify" button only if script has been received *@
+                    @if (s.Status == ScriptStatus.ReceivedFromPharmacy)
+                    {
+                        <a asp-action="VerifyDetails" asp-route-id="@s.PrescriptionId"
+                           class="btn btn-sm btn-primary" title="Verify Script">
+                            ✅ Verify
+                        </a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

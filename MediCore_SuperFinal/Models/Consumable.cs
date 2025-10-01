@@ -14,10 +14,11 @@ namespace MediCore_SuperFinal.Models
         public DateTime DateAdded { get; set; } = DateTime.Now;
         public bool IsActive { get; set; } = true;
 
-        public int WardID { get; set; }
+        public int? WardID { get; set; }
         public Ward? Ward { get; set; }
 
         public ICollection<ConsumableRequest> ConsumableRequests { get; set; } = new List<ConsumableRequest>();
+        public ICollection<ConsumableStockHistory> ConsumableStockHistories { get; set; } = new List<ConsumableStockHistory>();
     }
 
     public class ConsumableRequest
@@ -25,7 +26,7 @@ namespace MediCore_SuperFinal.Models
         public int ConsumableRequestId { get; set; }
         public int ConsumableId { get; set; }
         public Consumable? Consumable { get; set; }
-        public int WardID { get; set; }
+        public int? WardID { get; set; }
         public Ward? Ward { get; set; }
 
         public int RequestedQuantity { get; set; }
@@ -34,12 +35,11 @@ namespace MediCore_SuperFinal.Models
         public DateTime? DateReceived { get; set; }
 
         public string? RequestedById { get; set; }
-
     }
 
     public class ConsumableStockHistory
     {
-        internal string? AdjustedBy;
+        internal string? User;
 
         public int ConsumableStockHistoryId { get; set; }
         public int ConsumableId { get; set; }
@@ -49,5 +49,13 @@ namespace MediCore_SuperFinal.Models
         public string Notes { get; set; } = "";
 
         public Consumable? Consumable { get; set; }
+    }
+
+    public class ConsumableDashboardViewModel
+    {
+        public int TotalConsumables { get; set; }
+        public List<Consumable> LowStockItems { get; set; } = new();
+        public List<Consumable>? ConsumablesToTakeStock { get; set; }
+
     }
 }

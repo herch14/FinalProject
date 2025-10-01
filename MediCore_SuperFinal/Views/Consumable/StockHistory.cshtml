@@ -1,0 +1,185 @@
+﻿@model MediCore_SuperFinal.Models.ConsumableStockHistoryViewModel
+@{
+    ViewData["Title"] = "Stock History";
+    Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
+}
+
+<h2>Stock History</h2>
+
+<!-- Filters -->
+<form method="get" asp-action="StockHistory">
+    <label>Filter:</label>
+    <select name="filter">
+        <option value="All" selected="@(Model.Filter=="All")">All</option>
+        <option value="Month" selected="@(Model.Filter=="Month")">Past Month</option>
+        <option value="Year" selected="@(Model.Filter=="Year")">Past Year</option>
+    </select>
+
+    <label>Ward:</label>
+    <select name="wardId">
+        <option value="">All Wards</option>
+        @if (Model.Requests.Any())
+        {
+            foreach (var ward in Model.Requests.Select(r => r.Ward).Where(w => w != null).Distinct())
+            {
+        <option value="@ward.WardID" selected="@(Model.WardId==ward.WardID)">@ward.WardName</option>
+            }
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a asp-action="PrintStockHistory" asp-route-filter="@Model.Filter" asp-route-wardId="@Model.WardId" class="btn btn-secondary" target="_blank">Print</a>
+</form>
+
+<hr />
+
+<!-- Requests Table -->
+<h4>Consumable Requests</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Consumable</th>
+            <th>Quantity</th>
+            <th>Ward</th>
+            <th>Requested By</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.Requests)
+        {
+        <tr>
+            <td>@r.Consumable?.Name</td>
+            <td>@r.RequestedQuantity</td>
+            <td>@r.Ward?.WardName</td>
+            <td>@r.RequestedById</td>
+            <td>@r.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@(r.IsReceived ? "Received" : "Waiting")</td>
+        </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Stock History Table -->
+<h4>Stock Changes</h4>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Consumable</th>
+            <th>Change Date</th>
+            <th>Previous Qty</th>
+            <th>New Qty</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model.StockHistories)
+        {
+        <tr>
+            <td>@s.Consumable?.Name</td>
+            <td>@s.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@s.PreviousQuantityOnHand</td>
+            <td>@s.NewQuantityOnHand</td>
+            <td>@s.Notes</td>
+        </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<!-- Stats -->
+<h4>Statistics</h4>
+<div class="row">
+    <div class="col-md-6">
+        <h5>Requests Per Ward</h5>
+        <ul>
+            @foreach (var kv in Model.RequestsPerWard)
+            {
+            <li>@kv.Key: @kv.Value requests</li>
+            }
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h5>Most Requested Consumables</h5>
+        <ul>
+            @foreach (var kv in Model.TopConsumables)
+            {
+            <li>@kv.Key: @kv.Value units</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<hr />
+
+<h4>Statistics (Charts)</h4>
+<div class="row">
+    <div class="col-md-6">
+        <h5>Requests Per Ward</h5>
+        <canvas id="wardChart"></canvas>
+    </div>
+    <div class="col-md-6">
+        <h5>Most Requested Consumables</h5>
+        <canvas id="consumableChart"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Ward stats
+        const wardLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RequestsPerWard.Keys));
+        const wardData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RequestsPerWard.Values));
+
+        const ctxWard = document.getElementById('wardChart');
+        new Chart(ctxWard, {
+            type: 'bar',
+            data: {
+                labels: wardLabels,
+                datasets: [{
+                    label: 'Requests per Ward',
+                    data: wardData,
+                    borderWidth: 1,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Consumable stats
+        const consumableLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopConsumables.Keys));
+        const consumableData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopConsumables.Values));
+
+        const ctxConsumable = document.getElementById('consumableChart');
+        new Chart(ctxConsumable, {
+            type: 'bar',
+            data: {
+                labels: consumableLabels,
+                datasets: [{
+                    label: 'Requested Quantities',
+                    data: consumableData,
+                    borderWidth: 1,
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)'
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y', // Horizontal bar chart
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+}
+

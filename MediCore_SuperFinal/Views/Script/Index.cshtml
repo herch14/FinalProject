@@ -1,0 +1,77 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Prescription>
+@{
+    ViewData["Title"] = "Script Manager - New Scripts";
+    Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
+}
+
+<h2 class="mb-4">📜 Process Scripts</h2>
+
+<!-- Search Form -->
+<form asp-action="Search" method="get" class="mb-4 p-3 border rounded shadow-sm bg-light">
+    <div class="row gx-3 align-items-end">
+        @* <div class="col-md-3">
+            <label for="status" class="form-label fw-bold">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">-- All Statuses --</option>
+                @foreach (var status in Enum.GetValues(typeof(ScriptStatus)))
+                {
+                    <option value="@status">@status</option>
+                }
+            </select>
+        </div> *@
+        <div class="col-md-3">
+            <label for="startDate" class="form-label fw-bold">Start Date</label>
+            <input type="date" class="form-control" id="startDate" name="startDate" />
+        </div>
+        <div class="col-md-3">
+            <label for="endDate" class="form-label fw-bold">End Date</label>
+            <input type="date" class="form-control" id="endDate" name="endDate" />
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary">
+                🔍 Search
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- Scripts Table -->
+<div class="table-responsive shadow-sm">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-primary">
+            <tr>
+                <th>Patient</th>
+                <th>Medication</th>
+                <th>Qty</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Where(x => x.Status == ScriptStatus.New))
+            {
+                <tr>
+                    <td>@s.Patient?.FullName</td>
+                    <td>@s.Medication?.GenericName</td>
+                    <td>@s.Quantity</td>
+                    <td>@(s.Doctor != null ? $"Dr. {s.Doctor.Surname}" : "-")</td>
+                    <td>@s.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <span class="badge bg-warning text-dark">🆕 New</span>
+                    </td>
+                    <td class="text-center">
+                        <div class="btn-group" role="group">
+                            <form asp-action="Forward" method="post">
+                                <input type="hidden" name="id" value="@s.PrescriptionId" />
+                                <button class="btn btn-warning btn-sm" title="Forward to Pharmacy">📤 Forward</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
