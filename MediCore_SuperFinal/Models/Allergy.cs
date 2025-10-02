@@ -26,7 +26,7 @@ namespace MediCore_SuperFinal.Models
         public string? LastUpdatedBy { get; set; }
 
         // Foreign key
-        public int PatientId { get; set; }
+        public int PatientID { get; set; }
         public Patient? Patient { get; set; }
     }
 }

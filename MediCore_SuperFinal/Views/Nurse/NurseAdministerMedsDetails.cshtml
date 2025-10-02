@@ -18,7 +18,7 @@
             <p><strong>Next of Kin:</strong> @Model.Patient.NextOfKin</p>
             <p>
                 <strong>Urgency Level:</strong>
-                <span class="badge bg-@(Model.Patient.UrgencyLevel.ToLower() == "high" ? "danger" : "secondary")">
+                <span class="badge bg-@(Model.Patient.UrgencyLevel?.ToLower() == "high" ? "danger" : "secondary")">
                     @Model.Patient.UrgencyLevel
                 </span>
             </p>
@@ -31,10 +31,10 @@
             <h5 class="mb-0">Allergies</h5>
         </div>
         <div class="card-body">
-            @if (Model.Allergy.Any())
+            @if (Model.Patient?.Allergies != null && Model.Patient.Allergies.Any())
             {
                 <ul class="list-group list-group-flush">
-                    @foreach (var allergy in Model.Allergy)
+                    @foreach (var allergy in Model.Patient.Allergy)
                     {
                         <li class="list-group-item">@allergy.Description</li>
                     }
@@ -55,7 +55,7 @@
             <h5 class="mb-0">Medication History</h5>
         </div>
         <div class="card-body p-0">
-            @if (Model.AdministrationHistory.Any())
+            @if (Model.AdministrationHistory != null && Model.AdministrationHistory.Any())
             {
                 <table class="table table-striped table-hover mb-0">
                     <thead class="table-light">
@@ -71,7 +71,7 @@
                         @foreach (var admin in Model.AdministrationHistory.OrderByDescending(a => a.DateAdministered))
                         {
                             <tr>
-                                <td>@admin.Medication?.Name ?? "Unknown"</td>
+                                <td>@(admin.Medication?.Name ?? "Unknown")</td>
                                 <td>@admin.Dose</td>
                                 <td>@admin.Route</td>
                                 <td>@admin.DateAdministered.ToString("yyyy/MM/dd HH:mm")</td>

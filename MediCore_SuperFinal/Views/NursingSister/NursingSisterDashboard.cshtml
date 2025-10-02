@@ -2,170 +2,190 @@
 @using Newtonsoft.Json
 @{
     ViewData["Title"] = "NurseSister Dashboard";
-   Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
+    Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
 
     var today = DateTime.Now;
     var currentMonth = new DateTime(today.Year, today.Month, 1);
     var daysInMonth = DateTime.DaysInMonth(today.Year, today.Month);
 
-    // Example: flatten nurse activities/appointments (replace with your real data source)
     var allEvents = Model.CalendarEvents;
-
 }
 
-<div class="row g-3">
-    <!-- KPI Cards -->
-    <div class="col-md-2">
-        <div class="card text-center p-3 shadow-sm">
-            <i class="bi bi-person-check-fill fs-2 text-success"></i>
-            <h6 class="mt-2">Patients Treated</h6>
-            <h4>@Model.PatientsTreatedToday</h4>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-center p-3 shadow-sm">
-            <i class="bi bi-people-fill fs-2 text-warning"></i>
-            <h6 class="mt-2">Patients Waiting</h6>
-            <h4>@Model.PatientsWaiting</h4>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-center p-3 shadow-sm">
-            <i class="bi bi-stopwatch-fill fs-2 text-primary"></i>
-            <h6 class="mt-2">Avg Treatment</h6>
-            <h4>@Model.AvgTreatmentTime mins</h4>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-center p-3 shadow-sm">
-            <i class="bi bi-hourglass-split fs-2 text-info"></i>
-            <h6 class="mt-2">Avg Waiting</h6>
-            <h4>@Model.AvgWaitingTime mins</h4>
-        </div>
-    </div>
-</div>
+<div class="container-fluid mt-4">
 
-<!-- Charts -->
-<div class="row mt-4 g-3">
-    <div class="col-md-6">
-        <div class="card shadow-sm p-3">
-            <h6>Patients Treated Per Hour</h6>
-            <canvas id="patientsPerHourChart"></canvas>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card shadow-sm p-3">
-            <h6>Patients Treated Per Department</h6>
-            <canvas id="patientsPerDeptChart"></canvas>
-        </div>
-    </div>
-</div>
-
-<!-- Quick Actions & Calendar -->
-<div class="row mt-4 g-3">
-    <div class="col-md-4">
-        <div class="card shadow-sm p-3">
-            <h6>Quick Actions</h6>
-            <div class="d-flex flex-column gap-2 mt-2">
-                @foreach (var action in Model.Actions)
-                {
-                    <a href="@action.Url" class="btn btn-outline-primary">
-                        <i class="bi @action.Icon"></i> @action.Name
-                    </a>
-                }
+    <!-- Welcome Toast -->
+    <div class="position-fixed top-10 start-50 translate-middle-x" style="z-index: 1055; width: auto; max-width: 400px;">
+        <div id="welcomeToast" class="toast align-items-center border-0 shadow-lg p-3" role="alert" aria-live="assertive" aria-atomic="true" style="background: linear-gradient(135deg, #0d6efd, #6610f2); color:white; border-radius: 12px; font-size:1.2rem;">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-hand-thumbs-up-fill fs-2 me-3"></i>
+                <div class="toast-body fw-bold">
+                    👋 Welcome back, Sister!
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
         </div>
     </div>
 
-    <div class="col-md-8">
-        <div class="card shadow-sm p-3">
-            <h6 class="mb-2">
-                <i class="bi bi-calendar-event"></i> Calendar - @currentMonth.ToString("MMMM yyyy")
-            </h6>
-            <div class="row g-1 text-center">
-                @{
-                    var firstDay = currentMonth;
-                    var startDay = firstDay.DayOfWeek == DayOfWeek.Sunday ? 0 : (int)firstDay.DayOfWeek;
-                    var currentDay = 1;
-                    int totalCells = 42; // 6 weeks x 7 days
+    <h3 class="mb-4 fw-bold text-primary"><i class="bi bi-speedometer2"></i> Nurse Dashboard</h3>
 
-                    for (int cell = 0; cell < totalCells; cell++)
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm rounded-4 text-center p-3" style="background-color:#f8f9fa;">
+                <i class="bi bi-person-check-fill fs-1 text-success"></i>
+                <h6 class="mt-2 fw-semibold">Patients Treated</h6>
+                <p class="display-6 fw-bold text-success">@Model.PatientsTreatedToday</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm rounded-4 text-center p-3" style="background-color:#f8f9fa;">
+                <i class="bi bi-people-fill fs-1 text-warning"></i>
+                <h6 class="mt-2 fw-semibold">Patients Waiting</h6>
+                <p class="display-6 fw-bold text-warning">@Model.PatientsWaiting</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm rounded-4 text-center p-3" style="background-color:#f8f9fa;">
+                <i class="bi bi-stopwatch-fill fs-1 text-primary"></i>
+                <h6 class="mt-2 fw-semibold">Avg Treatment</h6>
+                <p class="display-6 fw-bold text-primary">@Model.AvgTreatmentTime mins</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm rounded-4 text-center p-3" style="background-color:#f8f9fa;">
+                <i class="bi bi-hourglass-split fs-1 text-info"></i>
+                <h6 class="mt-2 fw-semibold">Avg Waiting</h6>
+                <p class="display-6 fw-bold text-info">@Model.AvgWaitingTime mins</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm rounded-4 p-3">
+                <h6 class="fw-semibold mb-3">Patients Treated Per Hour</h6>
+                <canvas id="patientsPerHourChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm rounded-4 p-3">
+                <h6 class="fw-semibold mb-3">Patients Treated Per Department</h6>
+                <canvas id="patientsPerDeptChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Calendar -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm rounded-4 p-3">
+                <h6 class="fw-semibold mb-3">Quick Actions</h6>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var action in Model.Actions)
                     {
-                        if (cell % 7 == 0)
+                        <a href="@action.Url" class="btn btn-outline-primary rounded-pill text-start">
+                            <i class="bi @action.Icon me-2"></i> @action.Name
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm rounded-4 p-3">
+                <h6 class="fw-semibold mb-2">
+                    <i class="bi bi-calendar-event"></i> Calendar - @currentMonth.ToString("MMMM yyyy")
+                </h6>
+                <div class="row g-1 text-center">
+                    @{
+                        var firstDay = currentMonth;
+                        var startDay = firstDay.DayOfWeek == DayOfWeek.Sunday ? 0 : (int)firstDay.DayOfWeek;
+                        var currentDay = 1;
+                        int totalCells = 42;
+
+                        for (int cell = 0; cell < totalCells; cell++)
                         {
-                            <div class="w-100"></div> <!-- New row -->
-                        }
+                            if (cell % 7 == 0)
+                            {
+                                <div class="w-100"></div>
+                            }
 
-                        if (cell < startDay || currentDay > daysInMonth)
-                        {
-                            <div class="col border rounded p-2 bg-light" style="min-height:100px;"></div>
-                        }
-                        else
-                        {
-                            var date = new DateTime(today.Year, today.Month, currentDay);
-                            var eventsForDay = allEvents.Where(e => e.EventDate.Date == date).ToList();
+                            if (cell < startDay || currentDay > daysInMonth)
+                            {
+                                <div class="col border rounded p-2 bg-light" style="min-height:100px;"></div>
+                            }
+                            else
+                            {
+                                var date = new DateTime(today.Year, today.Month, currentDay);
+                                var eventsForDay = allEvents.Where(e => e.EventDate.Date == date).ToList();
+                                string todayClass = date == today.Date ? "border border-3 border-warning bg-warning-subtle" : "border bg-white";
 
-                            string todayClass = date == today.Date
-                                ? "border border-3 border-warning"
-                                : "border";
-
-                            <div class="col rounded p-2 shadow-sm @todayClass" style="min-height:100px; background-color:#fdfdfd;">
-                                <div class="fw-bold text-primary mb-1">@currentDay</div>
-
-                                @if (eventsForDay.Any())
-                                {
-                                    <ul class="list-unstyled small mb-0">
-                                        @foreach (var evt in eventsForDay.Take(3)) // max 3 per day
-                                        {
-                                            <li class="text-muted small">@evt.Title</li>
-                                        }
-                                        @if (eventsForDay.Count > 3)
-                                        {
-                                            <li class="text-muted small">+ @((eventsForDay.Count - 3)) more</li>
-                                        }
-                                    </ul>
-                                }
-                            </div>
-                            currentDay++;
+                                <div class="col rounded p-2 shadow-sm @todayClass" style="min-height:100px;">
+                                    <div class="fw-bold text-primary mb-1">@currentDay</div>
+                                    @if (eventsForDay.Any())
+                                    {
+                                        <ul class="list-unstyled small mb-0">
+                                            @foreach (var evt in eventsForDay.Take(3))
+                                            {
+                                                <li class="text-muted small">@evt.Title</li>
+                                            }
+                                            @if (eventsForDay.Count > 3)
+                                            {
+                                                <li class="text-muted small">+ @((eventsForDay.Count - 3)) more</li>
+                                            }
+                                        </ul>
+                                    }
+                                </div>
+                                currentDay++;
+                            }
                         }
                     }
-                }
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Scripts -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    // Chart: Patients per hour
-    new Chart(document.getElementById('patientsPerHourChart'), {
-        type: 'line',
-        data: {
-            labels: @Html.Raw(JsonConvert.SerializeObject(Model.HourLabels)),
-            datasets: [{
-                label: 'Patients Served',
-                data: @Html.Raw(JsonConvert.SerializeObject(Model.PatientsTreatedPerHour)),
-                borderColor: 'blue',
-                backgroundColor: 'rgba(0,123,255,0.2)',
-                fill: true,
-                tension: 0.3
-            }]
-        },
-        options: { responsive: true }
-    });
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Show welcome toast for Nursing Sister
+        document.addEventListener("DOMContentLoaded", function () {
+            var toastEl = document.getElementById('welcomeToast');
+            var toast = new bootstrap.Toast(toastEl, { delay: 3000 }); // disappears after 3s
+            toast.show();
+        });
 
-    // Chart: Patients per Department
-    new Chart(document.getElementById('patientsPerDeptChart'), {
-        type: 'bar',
-        data: {
-            labels: ['Dept 1','Dept 2','Dept 3','Dept 4','Dept 5'],
-            datasets: [{
-                label: 'Patients',
-                data: @Html.Raw(JsonConvert.SerializeObject(Model.PatientsTreatedPerDepartment)),
-                backgroundColor: 'rgba(40,167,69,0.6)'
-            }]
-        },
-        options: { responsive: true }
-    });
-</script>
+        // Chart: Patients per hour
+        new Chart(document.getElementById('patientsPerHourChart'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(JsonConvert.SerializeObject(Model.HourLabels)),
+                datasets: [{
+                    label: 'Patients Served',
+                    data: @Html.Raw(JsonConvert.SerializeObject(Model.PatientsTreatedPerHour)),
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13,110,253,0.2)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Chart: Patients per Department
+        new Chart(document.getElementById('patientsPerDeptChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Dept 1','Dept 2','Dept 3','Dept 4','Dept 5'],
+                datasets: [{
+                    label: 'Patients',
+                    data: @Html.Raw(JsonConvert.SerializeObject(Model.PatientsTreatedPerDepartment)),
+                    backgroundColor: 'rgba(40,167,69,0.6)'
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+}

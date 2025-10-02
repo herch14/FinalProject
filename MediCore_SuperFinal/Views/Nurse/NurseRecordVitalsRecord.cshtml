@@ -35,29 +35,54 @@
                 </div>
                 <div class="card-body">
                     <form asp-action="NurseRecordVitalsAdd" method="post" class="row g-3">
-                        <input asp-for="NewRecord.PatientID" type="hidden" />
-                        <input asp-for="NewRecord.Timestamp" type="hidden" value="@DateTime.Now" />
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="PatientID" value="@Model.Patient.PatientID" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
                         <div class="col-12 mb-2">
-                            <label asp-for="NewRecord.BloodPressure"></label>
-                            <input asp-for="NewRecord.BloodPressure" class="form-control" />
+                            <label for="BloodPressure" class="form-label">Blood Pressure</label>
+                            <input name="BloodPressure" class="form-control" />
                         </div>
 
                         <div class="col-md-6 mb-2">
-                            <label asp-for="NewRecord.Temperature"></label>
-                            <input asp-for="NewRecord.Temperature" type="number" step="0.1" class="form-control" />
+                            <label for="Temperature" class="form-label">Temperature (°C)</label>
+                            <input name="Temperature" type="number" step="0.1" class="form-control" />
                         </div>
 
                         <div class="col-md-6 mb-2">
-                            <label asp-for="NewRecord.SugarLevel"></label>
-                            <input asp-for="NewRecord.SugarLevel" type="number" step="0.1" class="form-control" />
+                            <label for="SugarLevel" class="form-label">Sugar Level</label>
+                            <input name="SugarLevel" type="number" step="0.1" class="form-control" />
                         </div>
 
-                        <!-- etc for all other fields -->
+                        <div class="col-md-6 mb-2">
+                            <label for="Pulse" class="form-label">Pulse</label>
+                            <input name="Pulse" type="number" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="RespirationRate" class="form-label">Respiration Rate</label>
+                            <input name="RespirationRate" type="number" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="OxygenSaturation" class="form-label">O₂ Saturation (%)</label>
+                            <input name="OxygenSaturation" type="number" step="0.1" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="Weight" class="form-label">Weight (kg)</label>
+                            <input name="Weight" type="number" step="0.1" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="Height" class="form-label">Height (cm)</label>
+                            <input name="Height" type="number" step="0.1" class="form-control" />
+                        </div>
 
                         <button type="submit" class="btn btn-success w-100 mt-3">Save Record</button>
                     </form>
-
                 </div>
             </div>
         </div>

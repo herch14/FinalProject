@@ -91,8 +91,9 @@ namespace MediCore_SuperFinal.Controllers
         // DETAILS: Full patient details + meds history + allergies
         public async Task<IActionResult> NurseAdministerMedsDetails(int patientId)
         {
+            // Include Allergies so the viewmodel can use its computed Allergy property
             var patient = await _context.Patients
-                .Include(p => p.Allergies)
+                .Include(p => p.Allergy)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.PatientID == patientId);
 
@@ -109,6 +110,7 @@ namespace MediCore_SuperFinal.Controllers
             {
                 Patient = patient,
                 AdministrationHistory = administrations
+                // No need to assign Allergies manually; vm.Allergy will automatically pull from patient.Allergies
             };
 
             return View(vm);
@@ -132,7 +134,7 @@ namespace MediCore_SuperFinal.Controllers
                 .ToListAsync();
 
             var patient = await _context.Patients
-                .Include(p => p.Allergies)
+                .Include(p => p.Allergy) // Include Allergies so the view can access them if needed
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.PatientID == patientId);
 
@@ -142,7 +144,7 @@ namespace MediCore_SuperFinal.Controllers
             {
                 PatientId = patientId,
                 Patient = patient,
-                AdministeredBy = User.Identity?.Name ?? role, // store user name if available
+                AdministeredBy = User.Identity?.Name ?? role,
                 UserRole = role,
                 MedicationList = medications,
                 ShowScheduled = showScheduled
@@ -176,8 +178,6 @@ namespace MediCore_SuperFinal.Controllers
                 return View(model);
             }
 
-            // Restrict nurse from administering schedule 5+ meds
-            // If you have a specific role name for nurses, consider checking role == "Nurse"
             if (role.Equals("Nurse", StringComparison.OrdinalIgnoreCase) && medication.Schedule >= 5)
             {
                 ModelState.AddModelError("MedicationId",
@@ -218,6 +218,8 @@ namespace MediCore_SuperFinal.Controllers
                 })
                 .ToListAsync();
         }
+
+
 
         // ================= LIST ALL PATIENTS =================
         public async Task<IActionResult> NurseRecordVitalsIndex(string searchString)
@@ -363,7 +365,7 @@ namespace MediCore_SuperFinal.Controllers
             return View(patient);
         }
 
-        // ========== LIST PATIENTS ==========
+        // ================= LIST PATIENTS =================
         public async Task<IActionResult> NurseTreatmentIndex(string searchString)
         {
             var patients = _context.Patients.Include(p => p.Treatments).AsQueryable();
@@ -371,13 +373,13 @@ namespace MediCore_SuperFinal.Controllers
             if (!string.IsNullOrEmpty(searchString))
             {
                 patients = patients.Where(p => p.FirstName.Contains(searchString)
-                                             || p.LastName.Contains(searchString));
+                                            || p.LastName.Contains(searchString));
             }
 
             return View(await patients.ToListAsync());
         }
 
-        // ========== ADD TREATMENT ==========
+        // ================= ADD TREATMENT =================
         public async Task<IActionResult> NurseTreatmentAdd(int patientId)
         {
             var patient = await _context.Patients.FindAsync(patientId);
@@ -407,6 +409,9 @@ namespace MediCore_SuperFinal.Controllers
             treatment.Timestamp = DateTime.Now;
             treatment.TreatedBy = User.Identity?.Name ?? "Unknown";
 
+            // Prevent EF from validating the navigation property
+            treatment.Patient = null;
+
             _context.Treatments.Add(treatment);
             await _context.SaveChangesAsync();
 
@@ -414,7 +419,7 @@ namespace MediCore_SuperFinal.Controllers
             return RedirectToAction(nameof(NurseTreatmentDetails), new { patientId = treatment.PatientID });
         }
 
-        // ========== TREATMENT HISTORY ==========
+        // ================= TREATMENT HISTORY =================
         public async Task<IActionResult> NurseTreatmentDetails(int patientId)
         {
             var patient = await _context.Patients
@@ -431,7 +436,7 @@ namespace MediCore_SuperFinal.Controllers
             return View(treatments);
         }
 
-        // ========== EDIT TREATMENT ==========
+        // ================= EDIT TREATMENT =================
         public async Task<IActionResult> NurseTreatmentEdit(int id)
         {
             var treatment = await _context.Treatments.FindAsync(id);
@@ -439,6 +444,7 @@ namespace MediCore_SuperFinal.Controllers
 
             var patient = await _context.Patients.FindAsync(treatment.PatientID);
             ViewBag.Patient = patient;
+
             return View(treatment);
         }
 
@@ -455,8 +461,10 @@ namespace MediCore_SuperFinal.Controllers
 
             try
             {
+                treatment.Patient = null; // Prevent EF validation of navigation property
                 _context.Treatments.Update(treatment);
                 await _context.SaveChangesAsync();
+
                 TempData["Success"] = "✅ Treatment updated successfully!";
             }
             catch (DbUpdateConcurrencyException)

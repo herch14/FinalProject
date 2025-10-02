@@ -14,41 +14,61 @@
             <form asp-action="NursingSisterTreatmentAdd" method="post">
                 <input type="hidden" asp-for="PatientID" />
 
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
                 <!-- Treatment Type -->
                 <div class="mb-3">
-                    <label asp-for="TreatmentType" class="form-label fw-bold">Treatment Type</label>
+                    <label asp-for="TreatmentType" class="form-label fw-bold"></label>
                     <select asp-for="TreatmentType" class="form-select" id="treatmentType" required>
                         <option value="">-- Select Treatment --</option>
-                        <option>Change IV drip</option>
-                        <option>Catheter insertion</option>
-                        <option>Dress wound</option>
-                        <option>Physiotherapy</option>
-                        <option>Other</option>
+                        <option value="Medication administration">Medication administration</option>
+                        <option value="Change IV drip">Change IV drip</option>
+                        <option value="Catheter insertion">Catheter insertion</option>
+                        <option value="Dress wound">Dress wound</option>
+                        <option value="Physiotherapy">Physiotherapy</option>
+                        <option value="Other">Other</option>
                     </select>
+                    <span asp-validation-for="TreatmentType" class="text-danger"></span>
+                </div>
+
+                <!-- Medication Details -->
+                <div id="medicationFields" style="display:none;">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MedicationName" class="form-label fw-bold"></label>
+                            <input asp-for="MedicationName" class="form-control" placeholder="e.g. Paracetamol" />
+                            <span asp-validation-for="MedicationName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="Dosage" class="form-label fw-bold"></label>
+                            <input asp-for="Dosage" type="number" step="0.01" class="form-control" />
+                            <span asp-validation-for="Dosage" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="DosageUnit" class="form-label fw-bold"></label>
+                            <select asp-for="DosageUnit" class="form-select">
+                                <option value="">-- Select --</option>
+                                <option>mg</option>
+                                <option>ml</option>
+                                <option>units</option>
+                            </select>
+                            <span asp-validation-for="DosageUnit" class="text-danger"></span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Procedure Details -->
                 <div id="procedureFields" style="display:none;">
-                    <label asp-for="ProcedureDetails" class="form-label fw-bold">Procedure Details</label>
+                    <label asp-for="ProcedureDetails" class="form-label fw-bold"></label>
                     <input asp-for="ProcedureDetails" class="form-control" placeholder="Describe procedure..." />
-                </div>
-
-                <!-- Physiotherapy Details -->
-                <div id="physioFields" style="display:none;">
-                    <label class="form-label fw-bold">Physiotherapy Details</label>
-                    <input class="form-control" name="PhysioDetails" placeholder="Exercises, duration, notes..." />
-                </div>
-
-                <!-- Other Treatments -->
-                <div id="otherFields" style="display:none;">
-                    <label class="form-label fw-bold">Additional Info</label>
-                    <textarea class="form-control" name="OtherDetails" rows="2" placeholder="Additional notes for this treatment"></textarea>
+                    <span asp-validation-for="ProcedureDetails" class="text-danger"></span>
                 </div>
 
                 <!-- Notes -->
                 <div class="mb-3 mt-3">
-                    <label asp-for="Notes" class="form-label fw-bold">Nurse Notes</label>
-                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Additional remarks..."></textarea>
+                    <label asp-for="Notes" class="form-label fw-bold"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
                 </div>
 
                 <!-- Follow-up -->
@@ -56,18 +76,18 @@
                     <div class="col-md-6">
                         <div class="form-check">
                             <input asp-for="RequiresFollowUp" class="form-check-input" type="checkbox" />
-                            <label asp-for="RequiresFollowUp" class="form-check-label fw-bold">Requires Follow-up</label>
+                            <label asp-for="RequiresFollowUp" class="form-check-label fw-bold"></label>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="FollowUpDate" class="form-label fw-bold">Follow-up Date</label>
+                        <label asp-for="FollowUpDate" class="form-label fw-bold"></label>
                         <input asp-for="FollowUpDate" type="date" class="form-control" />
                     </div>
                 </div>
 
                 <!-- Buttons -->
                 <div class="d-flex justify-content-between">
-                    <a asp-action="NursingSisterTreatmentIndex" asp-route-patientId="@patient.PatientID" class="btn btn-secondary">
+                    <a asp-action="NurseTreatmentIndex" class="btn btn-secondary">
                         <i class="bi bi-arrow-left"></i> Back to Patients
                     </a>
                     <button type="submit" class="btn btn-success">
@@ -80,17 +100,16 @@
 </div>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
         const treatmentSelect = document.getElementById("treatmentType");
-        const procedureFields = document.getElementById("procedureFields");
-        const physioFields = document.getElementById("physioFields");
-        const otherFields = document.getElementById("otherFields");
+        const medFields = document.getElementById("medicationFields");
+        const procFields = document.getElementById("procedureFields");
 
         function toggleFields() {
             const val = treatmentSelect.value;
-            procedureFields.style.display = ["Change IV drip","Catheter insertion","Dress wound"].includes(val) ? "block" : "none";
-            physioFields.style.display = val === "Physiotherapy" ? "block" : "none";
-            otherFields.style.display = val === "Other" ? "block" : "none";
+            medFields.style.display = (val === "Medication administration") ? "block" : "none";
+            procFields.style.display = ["Change IV drip", "Catheter insertion", "Dress wound"].includes(val) ? "block" : "none";
         }
 
         treatmentSelect.addEventListener("change", toggleFields);
