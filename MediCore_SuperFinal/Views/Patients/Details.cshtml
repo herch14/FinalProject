@@ -36,7 +36,7 @@
                     <p><strong>Gender:</strong> @Model.Gender</p>
                     <p><strong>Medical Aid:</strong> @(string.IsNullOrWhiteSpace(Model.MedicalAid) ? "N/A" : Model.MedicalAid)</p>
                     <p><strong>Next of Kin:</strong> @Model.NextOfKin</p>
-                    <p><strong>Allergies:</strong> @Model.Allergies</p>
+                    <p><strong>ID Number:</strong> @Model.IDNumber</p>
                     <p><strong>Urgency Level:</strong> @Model.UrgencyLevel</p>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                     <p>
                         <strong>Ward:</strong>
                         <span class="badge bg-primary">
-                            @(Model.Ward?.WardName ?? "Not Assigned")
+                            @(Model.Bed?.Room.Ward.WardName ?? "Not Assigned")
                         </span>
                     </p>
                 </div>
@@ -61,7 +61,7 @@
                     <p>
                         <strong>Room:</strong>
                         <span class="badge bg-secondary">
-                            @(Model.Room?.RoomNumber ?? "Not Assigned")
+                            @(Model.Bed?.Room.RoomNumber ?? "Not Assigned")
                         </span>
                     </p>
                 </div>

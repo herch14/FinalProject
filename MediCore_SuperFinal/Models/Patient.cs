@@ -54,8 +54,8 @@ namespace MediCore_SuperFinal.Models
         [Required]
         public string NextOfKin { get; set; } = string.Empty;
 
-        //[Required]
-        //public string Allergies { get; set; } = string.Empty;
+        [Required]
+        public string Allergies { get; set; } = string.Empty;
 
         [Required]
         public string UrgencyLevel { get; set; } = string.Empty;
@@ -96,7 +96,7 @@ namespace MediCore_SuperFinal.Models
         public virtual ICollection<MedicationAdministration> MedicationAdministrations { get; set; } = new List<MedicationAdministration>();
         public virtual ICollection<Prescription> Prescriptions { get; set; }
         public virtual ICollection<DoctorInstruction> DoctorInstructions { get; set; }
-        public virtual ICollection<Allergy> Allergies { get; set; } = new List<Allergy>();
+        public virtual ICollection<Allergy> Allergy { get; set; } = new List<Allergy>();
         
 
         public Patient()
@@ -107,7 +107,7 @@ namespace MediCore_SuperFinal.Models
             Treatments = new List<Treatment>();
             MedicationAdministrations = new List<MedicationAdministration>();
             DoctorInstructions = new List<DoctorInstruction>();
-            Allergies = new List<Allergy>();
+            Allergy = new List<Allergy>();
             Prescriptions = new List<Prescription>();
         }
     }

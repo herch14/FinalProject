@@ -34,9 +34,9 @@
             </p>
             <p>
                 <strong>Allergies:</strong>
-                @if (Model.Allergies != null && Model.Allergies.Any())
+                @if (Model.Allergy != null && Model.Allergy.Any())
                 {
-                    @string.Join(", ", Model.Allergies.Select(a => a.Name))
+                    @string.Join(", ", Model.Allergy.Select(a => a.Name))
                 }
                 else
                 {

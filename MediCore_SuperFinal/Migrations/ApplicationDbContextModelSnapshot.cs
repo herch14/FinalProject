@@ -698,6 +698,51 @@ namespace MediCore_SuperFinal.Migrations
                     b.ToTable("Patients");
                 });
 
+            modelBuilder.Entity("MediCore_SuperFinal.Models.PatientTransfer", b =>
+                {
+                    b.Property<int>("TransferID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransferID"));
+
+                    b.Property<int?>("FromBedID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FromWardID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PatientID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ToBedID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ToWardID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TransferDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("TransferID");
+
+                    b.HasIndex("FromBedID");
+
+                    b.HasIndex("FromWardID");
+
+                    b.HasIndex("PatientID");
+
+                    b.HasIndex("ToBedID");
+
+                    b.HasIndex("ToWardID");
+
+                    b.ToTable("PatientTransfers");
+                });
+
             modelBuilder.Entity("MediCore_SuperFinal.Models.Prescription", b =>
                 {
                     b.Property<int>("PrescriptionId")
@@ -1237,6 +1282,41 @@ namespace MediCore_SuperFinal.Migrations
                     b.Navigation("Room");
 
                     b.Navigation("Ward");
+                });
+
+            modelBuilder.Entity("MediCore_SuperFinal.Models.PatientTransfer", b =>
+                {
+                    b.HasOne("MediCore_SuperFinal.Models.Bed", "FromBed")
+                        .WithMany()
+                        .HasForeignKey("FromBedID");
+
+                    b.HasOne("MediCore_SuperFinal.Models.Ward", "FromWard")
+                        .WithMany()
+                        .HasForeignKey("FromWardID");
+
+                    b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediCore_SuperFinal.Models.Bed", "ToBed")
+                        .WithMany()
+                        .HasForeignKey("ToBedID");
+
+                    b.HasOne("MediCore_SuperFinal.Models.Ward", "ToWard")
+                        .WithMany()
+                        .HasForeignKey("ToWardID");
+
+                    b.Navigation("FromBed");
+
+                    b.Navigation("FromWard");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("ToBed");
+
+                    b.Navigation("ToWard");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Prescription", b =>

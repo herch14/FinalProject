@@ -22,10 +22,10 @@
 </div>
 
 <h3>Allergies</h3>
-@if (Model.Allergies.Any())
+@if (Model.Allergy.Any())
 {
     <ul>
-        @foreach (var allergy in Model.Allergies)
+        @foreach (var allergy in Model.Allergy)
         {
             <li>@allergy.Description</li>
         }

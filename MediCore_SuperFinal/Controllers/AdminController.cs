@@ -28,7 +28,7 @@ namespace MediCore_SuperFinal.Controllers
 
         public async Task<IActionResult> UsersList()
         {
-            var users = await _context.Users.ToListAsync();
+            var users = await _context.Users.Where(u => u.IsActive == true).ToListAsync();
             return View(users);
         }
 
