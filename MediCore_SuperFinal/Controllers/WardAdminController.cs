@@ -31,13 +31,36 @@ namespace medicore1.Controllers
             var newRequests = _context.DischargeRequests
                                       .Include(r => r.Patient)
                                       .Where(r => !r.IsApproved)
-                                      .Select(r => $"Dr. {r.RequestedBy} requested discharge for {r.Patient.FullName}")
                                       .ToList();
 
-            ViewBag.DischargeNotifications = newRequests;
+            ViewBag.DischargeRequests = newRequests;
 
             // Total patients in the system
             ViewBag.TotalPatients = _context.Patients.Count();
+
+            // Patients in this ward (assuming WardID=1 for demo; replace with actual logic)
+            ViewBag.PatientsInWard = _context.Patients
+                .Include(p => p.Ward)
+                .Where(p => p.WardID == 1) // Replace 1 with actual WardID logic
+                .Count();
+
+            // Patients admitted in the last 7 days
+            var oneWeekAgo = DateOnly.FromDateTime(DateTime.Now.AddDays(-7));
+            ViewBag.RecentAdmissions = _context.Patients
+                .Where(p => p.AdmissionDate >= oneWeekAgo)
+                .Count();
+
+            // Total wards in the system
+            ViewBag.TotalWards = _context.Wards.Count();
+
+            // Total rooms in the system
+            ViewBag.TotalRooms = _context.Rooms.Count();
+
+            // Rooms in this ward (assuming WardID=1 for demo; replace with actual logic)
+            ViewBag.RoomsInWard = _context.Rooms
+                .Include(r => r.Ward)
+                .Where(r => r.WardID == 1) // Replace 1 with actual WardID logic
+                .Count();
 
 
             // Available beds (not assigned)
@@ -50,8 +73,9 @@ namespace medicore1.Controllers
 
             // Optional: populate urgent patients for table
             ViewBag.UrgentPatients = _context.Patients
-                .Include(p => p.Ward)
                 .Include(p => p.Bed)
+                .ThenInclude(p => p.Room)
+                .ThenInclude(r => r.Ward)
                 .Where(p => p.UrgencyLevel == "High")
                 .ToList();
 
