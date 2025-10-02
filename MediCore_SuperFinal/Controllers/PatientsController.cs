@@ -173,9 +173,9 @@ namespace MediCore_SuperFinal.Controllers
             if (id == null) return NotFound();
 
             var patient = await _context.Patients
-                .Include(p => p.Ward)
-                .Include(p => p.Room)
                 .Include(p => p.Bed)
+                .ThenInclude(p => p.Room)
+                .ThenInclude(p => p.Ward)
                 .FirstOrDefaultAsync(m => m.PatientID == id);
 
             if (patient == null) return NotFound();

@@ -12,11 +12,11 @@
     <p>Are you sure you want to discharge this patient?</p>
     <div class="mb-3">
         <label class="form-label">Ward:</label>
-        <input type="text" class="form-control" value="@patient.Ward?.WardName" readonly />
+        <input type="text" class="form-control" value="@patient.Bed?.Room.Ward.WardName" readonly />
     </div>
     <div class="mb-3">
         <label class="form-label">Room:</label>
-        <input type="text" class="form-control" value="@patient.Room?.RoomNumber" readonly />
+        <input type="text" class="form-control" value="@patient.Bed?.Room?.RoomNumber" readonly />
     </div>
     <div class="mb-3">
         <label for="reason">Reason for Discharge</label>

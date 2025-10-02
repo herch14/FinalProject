@@ -618,6 +618,10 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<DateOnly>("AdmissionDate")
                         .HasColumnType("date");
 
+                    b.Property<string>("Allergies")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BedID")
                         .HasColumnType("int");
 
@@ -1161,7 +1165,7 @@ namespace MediCore_SuperFinal.Migrations
             modelBuilder.Entity("MediCore_SuperFinal.Models.Allergy", b =>
                 {
                     b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
-                        .WithMany("Allergies")
+                        .WithMany("Allergy")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1414,7 +1418,7 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     b.Navigation("Admissions");
 
-                    b.Navigation("Allergies");
+                    b.Navigation("Allergy");
 
                     b.Navigation("DoctorInstructions");
 
