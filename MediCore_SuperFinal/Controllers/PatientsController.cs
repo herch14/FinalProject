@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using MediCore_SuperFinal.Data;
 
-namespace medicore1.Controllers
+namespace MediCore_SuperFinal.Controllers
 {
     [Authorize(Roles ="Ward-Admin")]
     public class PatientsController : Controller
