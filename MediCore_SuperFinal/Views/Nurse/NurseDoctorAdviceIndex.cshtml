@@ -51,7 +51,7 @@
                         var rowClass = item.IsDeleted ? "table-secondary" : "";
                         <tr class="@rowClass">
                             <td class="fw-semibold">@item.Patient?.FirstName @item.Patient?.LastName</td>
-                            <td>@item.Patient?.IDNumber ?? "N/A"</td>
+                            <td>@(item.Patient?.IDNumber ?? "N/A")</td>
                             <td>@item.GivenByDoctorId</td>
                             <td>@item.DateGiven.ToString("yyyy-MM-dd HH:mm")</td>
                             <td>@(item.InstructionText.Length > 50 ? item.InstructionText.Substring(0, 50) + "..." : item.InstructionText)</td>

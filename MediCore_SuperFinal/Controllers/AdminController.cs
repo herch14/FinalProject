@@ -1364,17 +1364,13 @@ namespace MediCore_SuperFinal.Controllers
             return RedirectToAction(nameof(MedicationIndex), new { id });
         }
         //End of Medication Management
-
-
-
-
-        //BusinessInfo
-
+        // BusinessInfo
         public IActionResult BusinessInfoIndex()
         {
-            return View();
+            var viewModel = new BusinessInfoViewModel();
+            return View(viewModel); // <-- MUST pass the model
         }
-        //END
+        // END
 
         //Medication
         public IActionResult MedicationIndex()
