@@ -41,10 +41,13 @@
                         <span asp-validation-for="Treatment" class="text-danger"></span>
                     </div>
 
-                    <!-- Medication -->
+                    <!-- Medication Dropdown -->
                     <div class="col-md-6">
                         <label asp-for="Medication" class="form-label fw-bold">Medication</label>
-                        <input asp-for="Medication" class="form-control" placeholder="Prescribed medication" />
+                        <select asp-for="Medication" class="form-select"
+                                asp-items="@(new SelectList(ViewBag.Medications, "DisplayName", "DisplayName"))">
+                            <option value="">-- Select Medication --</option>
+                        </select>
                         <span asp-validation-for="Medication" class="text-danger"></span>
                     </div>
                 </div>

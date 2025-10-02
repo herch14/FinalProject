@@ -1,0 +1,159 @@
+﻿@model MediCore_SuperFinal.Models.BusinessInfoViewModel
+
+@{
+    ViewData["Title"] = "Business Information";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container py-5" style="max-width: 1100px;">
+    <!-- Header Card -->
+    <div class="card shadow-lg rounded-4 border-0 mb-4">
+        <div class="card-header bg-gradient bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4 py-3 px-4">
+            <h4 class="mb-0">
+                <i class="bi bi-hospital me-2"></i> Hospital Information
+            </h4>
+            <a asp-action="EditBusinessInfo" class="btn btn-light btn-sm shadow-sm rounded-pill">
+                <i class="bi bi-pencil-square"></i> Edit Info
+            </a>
+        </div>
+        <div class="card-body bg-light p-4">
+            <div class="row g-4">
+                <!-- Details -->
+                <div class="col-md-8">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Hospital Name:</dt>
+                        <dd class="col-sm-8">@(Model.HospitalName ?? "N/A")</dd>
+
+                        <dt class="col-sm-4">Address:</dt>
+                        <dd class="col-sm-8">@(Model.Address ?? "N/A")</dd>
+
+                        <dt class="col-sm-4">Phone:</dt>
+                        <dd class="col-sm-8">@(Model.Phone ?? "N/A")</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">
+                            <a href="mailto:@Model.Email">@(Model.Email ?? "N/A")</a>
+                        </dd>
+
+                        <dt class="col-sm-4">Website:</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.Website))
+                            {
+                                <a href="https://@Model.Website" target="_blank">@Model.Website</a>
+                            }
+                            else
+                            {
+
+                                <span>N/A</span>
+                                ;
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Established:</dt>
+                        <dd class="col-sm-8">
+                            @(Model.EstablishedDate != DateTime.MinValue ?
+                                                        Model.EstablishedDate.ToString("MMMM dd, yyyy") : "N/A")
+                        </dd>
+
+                        <dt class="col-sm-4">Beds:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                @Model.NumberOfBeds Beds
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-4">Specialties:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info text-dark px-3 py-2">@Model.Specialties</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mt-4">
+                <h5 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-info-circle me-2"></i> About
+                </h5>
+                <p class="text-muted">@(!string.IsNullOrWhiteSpace(Model.Description) ? Model.Description : "No description available.")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm rounded-4 border-0">
+                <div class="card-header bg-success text-white rounded-top-4 fw-semibold">
+                    <i class="bi bi-bar-chart me-2"></i> Bed Occupancy
+                </div>
+                <div class="card-body">
+                    <canvas id="bedOccupancyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm rounded-4 border-0">
+                <div class="card-header bg-info text-white rounded-top-4 fw-semibold">
+                    <i class="bi bi-pie-chart me-2"></i> Specialties Distribution
+                </div>
+                <div class="card-body">
+                    <canvas id="specialtiesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Bed Occupancy
+        const ctx1 = document.getElementById('bedOccupancyChart');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['Available Beds', 'Occupied Beds'],
+                datasets: [{
+                    label: 'Beds',
+                    data: [350, 150], // Replace with dynamic data if available
+                    backgroundColor: ['#28a745', '#dc3545'],
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Specialties Distribution
+        const ctx2 = document.getElementById('specialtiesChart');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Cardiology', 'Oncology', 'Pediatrics', 'Orthopedics'],
+                datasets: [{
+                    data: [25, 20, 30, 25],
+                    backgroundColor: ['#007bff', '#ffc107', '#17a2b8', '#6f42c1'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 15 }
+                    }
+                }
+            }
+        });
+    </script>
+}

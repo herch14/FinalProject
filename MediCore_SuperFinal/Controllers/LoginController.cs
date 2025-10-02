@@ -43,10 +43,10 @@ namespace MediCore_SuperFinal.Controllers
                 return View(model);
             }
 
-            // Build claims
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, user.Email),
+                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()), // 👈 This is the fix
                 new Claim(ClaimTypes.Role, user.Role ?? "User")
             };
 

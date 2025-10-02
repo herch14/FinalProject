@@ -3,41 +3,181 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<h1 class="text-black">Admin Dashboard</h1>
-<p>Welcome, @User.Identity.Name!</p>
+<div class="container py-5">
+    <h1 class="text-primary mb-3 animate-title" aria-label="Admin Dashboard">Admin Dashboard</h1>
+    <p class="lead mb-5" aria-live="polite">
+        Welcome, <span class="fw-bold">@(User.Identity?.Name ?? "Admin")</span>!
+    </p>
 
-<div class="row">
-    <div class="col-md-4 mb-4">
-        <div class="card text-white bg-primary h-100">
-            <div class="card-body">
-                <h5 class="card-title">Total Users</h5>
-                <p class="card-text display-4">@ViewBag.TotalUsers</p>
+    <!-- Quick Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-12 col-md-4">
+            <div class="card text-white bg-primary shadow rounded-stat p-4 text-center">
+                <h5 class="card-title"><i class="bi bi-people-fill me-2"></i>Total Users</h5>
+                <p class="display-4 mb-0">@(ViewBag.TotalUsers ?? "No data")</p>
             </div>
-            <div class="card-footer">
-                <a href="/Admin/UsersList" class="text-white">View Details <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card text-white bg-success shadow rounded-stat p-4 text-center">
+                <h5 class="card-title"><i class="bi bi-hospital-fill me-2"></i>Total Wards</h5>
+                <p class="display-4 mb-0">@(ViewBag.TotalWards ?? "No data")</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card text-white bg-warning shadow rounded-stat p-4 text-center">
+                <h5 class="card-title"><i class="bi bi-door-closed-fill me-2"></i>Total Rooms</h5>
+                <p class="display-4 mb-0">@(ViewBag.TotalRooms ?? "No data")</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4 mb-4">
-        <div class="card text-white bg-success h-100">
-            <div class="card-body">
-                <h5 class="card-title>">Total Wards</h5>
-                <p class="card-text display-4">@ViewBag.TotalWards</p>
-            </div>
-            <div class="card-footer">
-                <a href="/Admin/WardsList" class="text-white">View Details <i class="bi bi-arrow-right"></i></a>
-            </div>
+
+    <!-- Quick Action Cards -->
+    <h2 class="mb-4 text-primary">Quick Actions</h2>
+    <div class="row g-4">
+        <!-- Manage Users -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/UsersList" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-person-plus display-4 mb-3 text-primary"></i>
+                <h5 class="card-title">Manage Users</h5>
+            </a>
         </div>
-    </div>
-    <div class="col-md-4 mb-4">
-        <div class="card text-white bg-warning h-100">
-            <div class="card-body">
-                <h5 class="card-title">Total Rooms</h5>
-                <p class="card-text display-4">@ViewBag.TotalRooms</p>
-            </div>
-            <div class="card-footer">
-                <a href="/Admin/RoomsList" class="text-white">View Details <i class="bi bi-arrow-right"></i></a>
-            </div>
+
+        <!-- Manage Wards -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/WardsList" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-hospital-fill display-4 mb-3 text-success"></i>
+                <h5 class="card-title">Manage Wards</h5>
+            </a>
+        </div>
+
+        <!-- Manage Rooms -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/RoomsList" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-door-closed-fill display-4 mb-3 text-warning"></i>
+                <h5 class="card-title">Manage Rooms</h5>
+            </a>
+        </div>
+
+        <!-- Manage Beds -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/BedsList" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-hospital-bed display-4 mb-3 text-info"></i>
+                <h5 class="card-title">Manage Beds</h5>
+            </a>
+        </div>
+
+        <!-- Manage Employees -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/EmployeeIndex" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-people-fill display-4 mb-3 text-secondary"></i>
+                <h5 class="card-title">Manage Employees</h5>
+            </a>
+        </div>
+
+        <!-- Manage Consumables -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/ConsumablesIndex" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-capsule display-4 mb-3 text-danger"></i>
+                <h5 class="card-title">Manage Consumables</h5>
+            </a>
+        </div>
+
+        <!-- Manage Medication -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/MedicationIndex" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-heart-pulse display-4 mb-3 text-danger"></i>
+                <h5 class="card-title">Manage Medication</h5>
+            </a>
+        </div>
+
+        <!-- Manage Allergies -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/AllergiesIndex" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-clipboard2-heart-fill display-4 mb-3 text-warning"></i>
+                <h5 class="card-title">Manage Allergies</h5>
+            </a>
+        </div>
+
+        <!-- Manage Conditions -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/ConditionsIndex" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-file-medical-fill display-4 mb-3 text-info"></i>
+                <h5 class="card-title">Manage Conditions</h5>
+            </a>
+        </div>
+
+        <!-- Manage Business Info -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="/Admin/BusinessInfoIndex" class="card card-action text-center shadow-sm text-decoration-none text-dark">
+                <i class="bi bi-building display-4 mb-3 text-primary"></i>
+                <h5 class="card-title">Manage Business Info</h5>
+            </a>
         </div>
     </div>
 </div>
+
+@section Styles {
+    <style>
+        /* Title Animation */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-title {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        /* Quick Stats Cards */
+        .rounded-stat {
+            border-radius: 2rem; /* Smooth corners */
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .rounded-stat:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+            }
+
+        /* Action Cards */
+        .card-action {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: #fff;
+            border-radius: 2rem; /* Smooth corners */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+        }
+
+            .card-action:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+            }
+
+            .card-action i {
+                transition: transform 0.3s ease;
+            }
+
+            .card-action:hover i {
+                transform: scale(1.2);
+            }
+
+        .card-title {
+            font-weight: 600;
+        }
+
+        /* Responsive Adjustments */
+        @@media (max-width: 576px) {
+            .card-action {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+}

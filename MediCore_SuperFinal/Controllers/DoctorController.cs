@@ -113,7 +113,9 @@ namespace MediCore_SuperFinal.Controllers
                 Console.WriteLine($"Patient with ID {id} not found.");
                 return NotFound();
             }
-
+            ViewBag.Medications = _context.Medication
+                .Select(m => new { m.MedicationID, DisplayName = m.Name + " (" + m.Strength + ")" })
+                .ToList();
             ViewBag.PatientName = $"{patient.FirstName} {patient.LastName}";
 
             var visit = new Visit
