@@ -10,7 +10,7 @@ namespace MediCore_SuperFinal.Models
 
         [ForeignKey("Patient")]
         public int PatientID { get; set; }
-        public Patient Patient { get; set; }
+        public Patient? Patient { get; set; }
 
         [Required]
         [StringLength(100)]

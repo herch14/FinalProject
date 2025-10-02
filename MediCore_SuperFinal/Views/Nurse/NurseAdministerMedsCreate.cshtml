@@ -12,7 +12,22 @@
         <div class="card-body">
             <h5 class="card-title">@Model.Patient?.FirstName @Model.Patient?.LastName</h5>
             <p class="mb-1"><strong>DOB:</strong> @Model.Patient?.DateOfBirth.ToString("yyyy/MM/dd")</p>
-            <p class="mb-0"><strong>Medical Aid:</strong> @Model.Patient?.MedicalAid</p>
+            <p class="mb-1"><strong>Medical Aid:</strong> @Model.Patient?.MedicalAid</p>
+
+            @if (Model.Patient?.Allergy != null && Model.Patient.Allergy.Any())
+            {
+                <p class="mb-0">
+                    <strong>Allergies:</strong>
+                    @foreach (var allergy in Model.Patient.Allergy)
+                    {
+                        <span class="badge bg-danger me-1">@allergy.Name</span>
+                    }
+                </p>
+            }
+            else
+            {
+                <p class="mb-0"><strong>Allergies:</strong> None reported</p>
+            }
         </div>
     </div>
 
@@ -32,18 +47,9 @@
                         <option value="">- Select Medication -</option>
                         @foreach (var med in Model.MedicationList)
                         {
-                            if (med.Schedule > 0)
-                            {
-                                <option value="@med.Value" disabled>
-                                    @med.Text (Scheduled - Restricted)
-                                </option>
-                            }
-                            else
-                            {
-                                <option value="@med.Value" selected="@(med.Selected ? "selected" : null)">
-                                    @med.Text
-                                </option>
-                            }
+                            <option value="@med.Value" @@(med.Selected ? "selected" : "")>
+                                @med.Text @(med.Schedule >= 5 ? "(Scheduled - Restricted)" : "")
+                            </option>
                         }
                     </select>
                     <span asp-validation-for="MedicationId" class="text-danger"></span>

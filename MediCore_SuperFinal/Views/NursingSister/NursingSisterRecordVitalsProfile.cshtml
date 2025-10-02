@@ -1,7 +1,7 @@
 ﻿@model MediCore_SuperFinal.Models.Patient
 @{
     ViewData["Title"] = "Patient Profile";
-    Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
+    Layout = "~/Views/Shared/_NurseLayout.cshtml";
 }
 
 <div class="container mt-4">
@@ -14,7 +14,7 @@
     </div>
 
     <!-- Patient Details -->
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm mb-4 print-card">
         <div class="card-body">
             <h3>@Model.FirstName @Model.LastName</h3>
             <p><strong>DOB:</strong> @Model.DateOfBirth.ToString("yyyy-MM-dd")</p>
@@ -47,7 +47,7 @@
     </div>
 
     <!-- Vitals History -->
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm mb-4 print-card">
         <div class="card-header bg-info text-white">
             <h5>Vitals History</h5>
         </div>
@@ -86,88 +86,76 @@
     </div>
 
     <!-- Treatments Section -->
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm mb-4 print-card">
         <div class="card-header bg-primary text-white">
-            <h5>
-                <a class="text-white" data-bs-toggle="collapse" href="#treatmentsCollapse" role="button" aria-expanded="false" aria-controls="treatmentsCollapse">
-                    Treatments History
-                </a>
-            </h5>
+            <h5>Treatments History</h5>
         </div>
-        <div class="collapse" id="treatmentsCollapse">
-            <div class="card-body p-0">
-                @if (Model.Treatments != null && Model.Treatments.Any())
-                {
-                    <table class="table table-striped table-hover mb-0">
-                        <thead class="table-light">
+        <div class="card-body p-0">
+            @if (Model.Treatments != null && Model.Treatments.Any())
+            {
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Medication Name</th>
+                            <th>Treated By</th>
+                            <th>Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.Treatments.OrderByDescending(t => t.Timestamp))
+                        {
                             <tr>
-                                <th>Medication Name</th>
-                                <th>Treated By</th>
-                                <th>Date / Time</th>
+                                <td>@t.MedicationName</td>
+                                <td>@t.TreatedBy</td>
+                                <td>@t.Timestamp.ToString("g")</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var t in Model.Treatments.OrderByDescending(t => t.Timestamp))
-                            {
-                                <tr>
-                                    <td>@t.MedicationName</td>
-                                    <td>@t.TreatedBy</td>
-                                    <td>@t.Timestamp.ToString("g")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-                else
-                {
-                    <p class="text-muted p-3">No treatments recorded yet.</p>
-                }
-            </div>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted p-3">No treatments recorded yet.</p>
+            }
         </div>
     </div>
 
     <!-- Medications Section -->
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm mb-4 print-card">
         <div class="card-header bg-success text-white">
-            <h5>
-                <a class="text-white" data-bs-toggle="collapse" href="#medicationsCollapse" role="button" aria-expanded="false" aria-controls="medicationsCollapse">
-                    Medication Administration History
-                </a>
-            </h5>
+            <h5>Medication Administration History</h5>
         </div>
-        <div class="collapse" id="medicationsCollapse">
-            <div class="card-body p-0">
-                @if (Model.MedicationAdministrations != null && Model.MedicationAdministrations.Any())
-                {
-                    <table class="table table-striped table-hover mb-0">
-                        <thead class="table-light">
+        <div class="card-body p-0">
+            @if (Model.MedicationAdministrations != null && Model.MedicationAdministrations.Any())
+            {
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Medication</th>
+                            <th>Dose</th>
+                            <th>Route</th>
+                            <th>Administered By</th>
+                            <th>Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var med in Model.MedicationAdministrations.OrderByDescending(m => m.DateAdministered))
+                        {
                             <tr>
-                                <th>Medication</th>
-                                <th>Dose</th>
-                                <th>Route</th>
-                                <th>Administered By</th>
-                                <th>Date / Time</th>
+                                <td>@med.Medication.Name</td>
+                                <td>@med.Dose</td>
+                                <td>@med.Route</td>
+                                <td>@med.AdministeredBy</td>
+                                <td>@med.DateAdministered.ToString("g")</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var med in Model.MedicationAdministrations.OrderByDescending(m => m.DateAdministered))
-                            {
-                                <tr>
-                                    <td>@med.Medication.Name</td>
-                                    <td>@med.Dose</td>
-                                    <td>@med.Route</td>
-                                    <td>@med.AdministeredBy</td>
-                                    <td>@med.DateAdministered.ToString("g")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-                else
-                {
-                    <p class="text-muted p-3">No medications administered yet.</p>
-                }
-            </div>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted p-3">No medications administered yet.</p>
+            }
         </div>
     </div>
 </div>
@@ -181,28 +169,63 @@
 }
 
 <style>
+    /* Print Styles */
     @@media print {
-        body * {
-            visibility: hidden;
+        body
+
+    {
+        font-family: Arial, sans-serif;
+        color: #000;
+        background: #fff;
+    }
+
+    button, .btn {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .card-header {
+        background-color: #eee !important;
+        color: #000 !important;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        page-break-inside: auto;
+    }
+
+        table th, table td {
+            border: 1px solid #000;
+            padding: 6px;
+            font-size: 12pt;
         }
 
-        .container, .container * {
-            visibility: visible;
+        table thead {
+            background-color: #ddd !important;
         }
 
-        .container {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-        }
+    h2, h3, h5 {
+        margin: 0.3rem 0;
+    }
 
-        .collapse {
-            display: block !important;
-        }
+    .collapse {
+        display: block !important;
+    }
 
-        button {
-            display: none;
-        }
+    .container {
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .print-card {
+        page-break-inside: avoid;
+    }
+
     }
 </style>

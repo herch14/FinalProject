@@ -15,7 +15,10 @@
         body {
             font-family: 'Nunito', sans-serif;
             margin: 0;
-            background-color: #f8f9fa;
+            background: #f4f7fa;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
         }
 
         /* Sidebar */
@@ -31,6 +34,8 @@
             transition: all 0.3s ease;
             overflow-x: hidden;
             z-index: 1040;
+            border-right: 1px solid #495057;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
             .sidebar.collapsed {
@@ -52,7 +57,14 @@
                 color: white;
                 text-align: center;
                 margin-bottom: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
+
+                .sidebar h4 i {
+                    margin-right: 8px;
+                }
 
             .sidebar a {
                 color: white;
@@ -60,11 +72,13 @@
                 display: flex;
                 align-items: center;
                 text-decoration: none;
-                transition: background-color 0.2s;
+                transition: background-color 0.2s, padding-left 0.2s;
+                border-radius: 0 20px 20px 0;
             }
 
                 .sidebar a:hover {
                     background-color: #495057;
+                    padding-left: 25px;
                 }
 
             .sidebar.collapsed .link-text {
@@ -84,18 +98,21 @@
             margin-left: 220px;
             padding: 20px;
             transition: all 0.3s ease;
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
 
             .main-content.collapsed {
                 margin-left: 60px;
             }
 
-        /* Top Navbar */
+        /* Navbar */
         nav.navbar {
             z-index: 1050;
         }
 
-        /* Responsive: Collapse sidebar on small screens */
+        /* Responsive */
         @@media (max-width: 992px) {
             .sidebar {
                 left: -220px;
@@ -105,15 +122,26 @@
                     left: 0;
                 }
 
-            .main-content {
+            .main-content, .main-content.collapsed {
                 margin-left: 0;
             }
-
-                .main-content.collapsed {
-                    margin-left: 0;
-                }
         }
+
+        .notification-item {
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+        }
+
+            .notification-item:hover {
+                background-color: #f8f9fa;
+            }
     </style>
+
+    @RenderSection("Styles", required: false)
 </head>
 <body>
     <!-- Sidebar -->
@@ -121,8 +149,9 @@
         <button class="toggle-btn" onclick="toggleSidebar()">
             <i class="bi bi-list" id="toggle-icon"></i>
         </button>
-        <h4 class="sidebar-header">PatientCare</h4>
-        <a href="/NursingSister/NursingSisterDashboard" title="NursingSisterDashboard">
+        <h4 class="sidebar-header"><i class="bi bi-hospital"></i> <span class="link-text">Pieter T(Nursing Sister)</span></h4>
+
+        <a href="/NursingSister/NursingSisterDashboard" title="Dashboard">
             <i class="bi bi-speedometer2"></i>
             <span class="link-text">Dashboard</span>
         </a>
@@ -147,7 +176,7 @@
     <!-- Main Content -->
     <div class="main-content" id="main-content">
         <!-- Top Navbar -->
-        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 py-2 mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 py-2 mb-3 rounded-3">
             <div class="d-flex align-items-center">
                 <button class="btn btn-outline-secondary d-lg-none me-2" onclick="toggleSidebarMobile()">
                     <i class="bi bi-list"></i>
@@ -156,28 +185,23 @@
             </div>
 
             <div class="d-flex align-items-center gap-3 ms-auto">
-                <!-- Notification Icon -->
+                <!-- Notifications -->
                 <div class="dropdown">
-                    <button class="btn btn-light position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn btn-light position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-label="Notifications">
                         <i class="bi bi-bell-fill"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                            3
-                        </span>
+                        <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-3" aria-labelledby="notificationDropdown" id="notificationList">
                         <li><h6 class="dropdown-header">Notifications</h6></li>
-                        <li><a class="dropdown-item" href="#">New patient admitted</a></li>
-                        <li><a class="dropdown-item" href="#">Vitals alert</a></li>
-                        <li><a class="dropdown-item" href="#">Discharge request</a></li>
+                        <li class="text-center text-muted py-2" id="noNotifications">No new notifications</li>
                     </ul>
                 </div>
 
-                <!-- Logout Button -->
-                <form asp-controller="Login" asp-action="Logout" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-danger">Logout</button>
+                <!-- Logout -->
+                <form method="post" asp-controller="Login" asp-action="Logout" class="m-0" onsubmit="return confirmLogout();">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill">Logout</button>
                 </form>
-
-
             </div>
         </nav>
 
@@ -209,6 +233,8 @@
             const sidebar = document.getElementById('sidebar');
             sidebar.classList.toggle('show');
         }
+
+        function confirmLogout() { return confirm("Are you sure you want to logout?"); }
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
