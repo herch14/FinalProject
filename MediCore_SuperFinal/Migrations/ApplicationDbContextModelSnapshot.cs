@@ -947,11 +947,11 @@ namespace MediCore_SuperFinal.Migrations
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.VitalRecord", b =>
                 {
-                    b.Property<int>("VitalRecordId")
+                    b.Property<int>("VitalRecordID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VitalRecordId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VitalRecordID"));
 
                     b.Property<string>("BloodPressure")
                         .HasColumnType("nvarchar(max)");
@@ -965,7 +965,7 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<double?>("OxygenSaturation")
                         .HasColumnType("float");
 
-                    b.Property<int>("PatientId")
+                    b.Property<int>("PatientID")
                         .HasColumnType("int");
 
                     b.Property<int?>("Pulse")
@@ -989,9 +989,9 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<double?>("Weight")
                         .HasColumnType("float");
 
-                    b.HasKey("VitalRecordId");
+                    b.HasKey("VitalRecordID");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("PatientID");
 
                     b.ToTable("VitalRecords");
                 });
@@ -1301,7 +1301,7 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
                         .WithMany("Vitals")
-                        .HasForeignKey("PatientId")
+                        .HasForeignKey("PatientID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
