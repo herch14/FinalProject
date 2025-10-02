@@ -105,6 +105,7 @@ namespace medicore1.Controllers
             {
                 BedID = bed.BedID,
                 BedNumber = bed.BedNumber,
+                WardName = bed.Room?.Ward?.WardName ?? "Unknown",
                 RoomNumber = bed.Room?.RoomNumber ?? "Unknown",
                 AvailabilityStatus = bed.Available,
                 AssignedPatient = patient
