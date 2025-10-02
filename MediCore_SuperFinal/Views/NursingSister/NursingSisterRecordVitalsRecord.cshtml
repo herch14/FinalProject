@@ -35,7 +35,7 @@
                 </div>
                 <div class="card-body">
                     <form asp-action="Add" method="post">
-                        <input type="hidden" name="PatientId" value="@newRecord.PatientId" />
+                        <input type="hidden" name="PatientId" value="@newRecord.PatientID" />
 
                         <div class="mb-3">
                             <label class="form-label">Blood Pressure</label>
@@ -83,17 +83,17 @@
                             <tbody>
                                 @foreach (var record in Model.OrderByDescending(r => r.Timestamp))
                                 {
-                                    <tr id="recordRow_@record.VitalRecordId">
+                                    <tr id="recordRow_@record.VitalRecordID">
                                         <td>@record.BloodPressure</td>
                                         <td>@record.Temperature</td>
                                         <td>@record.SugarLevel</td>
                                         <td>@record.RecordedBy</td>
                                         <td>@record.Timestamp.ToString("g")</td>
                                         <td>
-                                            <a asp-action="NursingSisterRecordVitalsEdit" asp-route-id="@record.VitalRecordId" class="btn btn-sm btn-warning me-1">
+                                            <a asp-action="NursingSisterRecordVitalsEdit" asp-route-id="@record.VitalRecordID" class="btn btn-sm btn-warning me-1">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
-                                            <button class="btn btn-sm btn-danger" onclick="deleteRecord(@record.VitalRecordId)">
+                                            <button class="btn btn-sm btn-danger" onclick="deleteRecord(@record.VitalRecordID)">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </td>
