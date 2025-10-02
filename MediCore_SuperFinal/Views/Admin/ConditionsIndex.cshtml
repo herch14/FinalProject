@@ -1,0 +1,82 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Condition>
+
+@{
+    ViewData["Title"] = "Manage Conditions";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-3">Manage Conditions</h2>
+<form method="get" class="d-flex">
+    <input type="text" name="searchString"
+           class="form-control me-2 shadow-sm rounded-pill px-3"
+           placeholder="Search condition by name..."
+           value="@Context.Request.Query["searchString"]" />
+    <button type="submit" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-search"></i> Search
+    </button>
+</form>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<p>
+    <a asp-action="ConditionsCreate" class="btn btn-primary">➕ Add New Condition</a>
+</p>
+
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Severity</th>
+            <th>ICD-10</th>
+            <th>Status</th>
+            <th>Last Updated</th>
+            <th>Last Updated By</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Category</td>
+                <td>@item.Severity</td>
+                <td>@item.ICD10Code</td>
+                <td>@item.Status</td>
+                <td>@item.LastUpdated.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@item.LastUpdatedBy</td>
+                <td>
+                    <a asp-action="ConditionsEdit" asp-route-id="@item.ConditionId" class="btn btn-sm btn-warning">Edit</a> |
+                    <a asp-action="ConditionsDetails" asp-route-id="@item.ConditionId" class="btn btn-sm btn-info">Details</a> |
+
+                    @if (item.Status == "Active")
+                    {
+                        <a asp-action="ConditionsDelete" asp-route-id="@item.ConditionId" class="btn btn-sm btn-danger">
+                            Deactivate
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="ConditionsActivate" asp-route-id="@item.ConditionId" class="btn btn-sm btn-success">
+                            Activate
+                        </a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

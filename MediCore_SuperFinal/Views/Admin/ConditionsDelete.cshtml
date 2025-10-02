@@ -1,0 +1,24 @@
+﻿@model MediCore_SuperFinal.Models.Condition
+
+@{
+    ViewData["Title"] = "Deactivate Condition";
+}
+
+<h2>Deactivate Condition</h2>
+
+<div class="alert alert-danger">
+    <strong>Are you sure you want to deactivate this condition?</strong>
+</div>
+
+<div class="card p-3">
+    <p><strong>Name:</strong> @Model.Name</p>
+    <p><strong>Category:</strong> @Model.Category</p>
+    <p><strong>Severity:</strong> @Model.Severity</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+</div>
+
+<form asp-action="ConditionsDelete" method="post">
+    <input type="hidden" asp-for="ConditionId" />
+    <button type="submit" class="btn btn-danger">Yes, Deactivate</button>
+    <a asp-action="ConditionsIndex" class="btn btn-secondary">Cancel</a>
+</form>
