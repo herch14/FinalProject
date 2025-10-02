@@ -53,7 +53,7 @@
                     <p>
                         <strong>Ward:</strong>
                         <span class="badge bg-primary">
-                            @(Model.Ward?.WardName ?? "Not Assigned")
+                            @(Model.Bed?.Room.Ward.WardName ?? "Not Assigned")
                         </span>
                     </p>
                 </div>
@@ -61,7 +61,7 @@
                     <p>
                         <strong>Room:</strong>
                         <span class="badge bg-secondary">
-                            @(Model.Room?.RoomNumber ?? "Not Assigned")
+                            @(Model.Bed?.Room.RoomNumber ?? "Not Assigned")
                         </span>
                     </p>
                 </div>

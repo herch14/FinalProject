@@ -27,17 +27,17 @@
         </div>
         <!-- Search Input -->
         <form asp-action="Search" method="get" class="d-flex mb-4">
-            <input class="form-control me-2" type="text" name="query" id="patientSearch" placeholder="Search for Patients by First Name, Last Name, Email or Ward" />
+            <input class="form-control me-2" type="text" name="searchString" id="patientSearch" placeholder="Search for Patients by First Name, Last Name or Ward" />
             <button type="submit" class="btn btn-primary">Search</button>
         </form>
 
         <!-- Urgency Filter Buttons -->
         <div class="mb-3">
             <span class="fw-semibold me-2">Filter by Urgency:</span>
-            <button class="btn btn-sm btn-secondary urgency-filter" data-urgency="high">High</button>
+            <button class="btn btn-sm btn-danger urgency-filter" data-urgency="high">High</button>
             <button class="btn btn-sm btn-warning text-dark urgency-filter" data-urgency="medium">Medium</button>
             <button class="btn btn-sm btn-success urgency-filter" data-urgency="low">Low</button>
-            <button class="btn btn-sm btn-danger urgency-filter" data-urgency="critical">Critical</button>
+            <button class="btn btn-sm btn-outline-danger urgency-filter" data-urgency="critical">Critical</button>
             <button class="btn btn-sm btn-info text-dark urgency-filter" data-urgency="all">All</button>
         </div>
 
@@ -64,10 +64,10 @@
                         {
                             var urgencyClass = patient.UrgencyLevel?.ToLower() switch
                             {
-                                "high" => "bg-secondary text-white fw-bold",
+                                "high" => "bg-danger text-white fw-bold",
                                 "medium" => "bg-warning text-dark fw-bold",
                                 "low" => "bg-success text-white fw-bold",
-                                "critical" => "bg-danger text-white fw-bold"
+                                "critical" => "bg-outline-danger text-white fw-bold"
                             };
 
                             <tr data-urgency="@patient.UrgencyLevel?.ToLower()">
@@ -75,8 +75,8 @@
                                 <td>@patient.LastName</td>
                                 <td>@patient.Gender</td>
                                 <td>@(string.IsNullOrWhiteSpace(patient.MedicalAid) ? "N/A" : patient.MedicalAid)</td>
-                                <td>@patient.Ward?.WardName</td>
-                                <td>@patient.Room?.RoomNumber</td>
+                                <td>@(patient.Bed?.Room.Ward.WardName ?? "N/A")</td>
+                                <td>@(patient.Bed?.Room.RoomNumber ?? "N/A")</td>
                                 <td>@patient.IDNumber</td>
                                 <td>
                                     <span class="px-2 py-1 rounded @urgencyClass">@patient.UrgencyLevel</span>

@@ -10,9 +10,9 @@ namespace MediCore_SuperFinal.ViewModels
         public List<MedicationAdministration> AdministrationHistory { get; set; } = new List<MedicationAdministration>();
 
         // Extra convenience: Patient allergies (if you want to render them quickly)
-        public List<Allergy> Allergies
+        public List<Allergy> Allergy
         {
-            get => Patient?.Allergies?.ToList() ?? new List<Allergy>();
+            get => Patient?.Allergy?.ToList() ?? new List<Allergy>();
         }
     }
 }

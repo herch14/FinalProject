@@ -24,7 +24,11 @@ namespace MediCore_SuperFinal.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string searchString)
         {
-            var patients = _context.Patients.Include(p => p.Visits).AsQueryable();
+            var patients = _context.Patients
+                .Include(p => p.Bed)
+                .ThenInclude(p => p.Room)
+                .ThenInclude(p => p.Ward)
+                .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchString))
             {
@@ -44,25 +48,14 @@ namespace MediCore_SuperFinal.Controllers
             if (id == null) return NotFound();
 
             var patient = await _context.Patients
-                .Include(p => p.Ward)
-                .Include(p => p.Room)
                 .Include(p => p.Bed)
+                .ThenInclude(p => p.Room)
+                .ThenInclude(p => p.Ward)
                 .FirstOrDefaultAsync(m => m.PatientID == id);
 
             if (patient == null) return NotFound();
 
             return View(patient);
-        }
-
-        public async Task<IActionResult> Search(string query)
-        {
-            var filteredPatients = await _context.Patients
-                .Include(p => p.Ward)
-                .Include(p => p.Room)
-                .Include(p => p.Bed)
-                .Include(p => p.Email)
-                .Where(p => p.FirstName.Contains(query) || p.LastName.Contains(query) || p.Email.Contains(query)).ToListAsync();
-            return View("Index", filteredPatients);
         }
 
         // GET: Patients/Create

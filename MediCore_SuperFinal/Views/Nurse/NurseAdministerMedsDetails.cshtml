@@ -31,10 +31,10 @@
             <h5 class="mb-0">Allergies</h5>
         </div>
         <div class="card-body">
-            @if (Model.Allergies.Any())
+            @if (Model.Allergy.Any())
             {
                 <ul class="list-group list-group-flush">
-                    @foreach (var allergy in Model.Allergies)
+                    @foreach (var allergy in Model.Allergy)
                     {
                         <li class="list-group-item">@allergy.Description</li>
                     }
