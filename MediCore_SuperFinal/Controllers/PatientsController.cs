@@ -39,25 +39,46 @@ namespace MediCore_SuperFinal.Controllers
 
         // GET: Patients/Details/5
         [HttpGet]
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int? id)
         {
-            var patient = await _context.Patients
-                .Include(p => p.Visits)
-                .FirstOrDefaultAsync(p => p.PatientID == id);
+            if (id == null) return NotFound();
 
-            if (patient == null)
-            {
-                return NotFound();
-            }
+            var patient = await _context.Patients
+                .Include(p => p.Ward)
+                .Include(p => p.Room)
+                .Include(p => p.Bed)
+                .FirstOrDefaultAsync(m => m.PatientID == id);
+
+            if (patient == null) return NotFound();
 
             return View(patient);
         }
 
+        public async Task<IActionResult> Search(string query)
+        {
+            var filteredPatients = await _context.Patients
+                .Include(p => p.Ward)
+                .Include(p => p.Room)
+                .Include(p => p.Bed)
+                .Include(p => p.Email)
+                .Where(p => p.FirstName.Contains(query) || p.LastName.Contains(query) || p.Email.Contains(query)).ToListAsync();
+            return View("Index", filteredPatients);
+        }
+
         // GET: Patients/Create
-        [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            var patient = new Patient
+            {
+                HasMedicalAid = false,
+                MedicalAid = null
+            };
+
+            // Pass the patient to the view
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName");
+            ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber");
+
+            return View(patient);
         }
 
         // POST: Patients/Create
@@ -65,45 +86,91 @@ namespace MediCore_SuperFinal.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Patient patient)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
+            {
+                ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", patient.WardID);
+                ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", patient.RoomID);
+                return View(patient);
+            }
+
+            if (!patient.HasMedicalAid)
+            {
+                patient.MedicalAid = null;
+            }
+
+            try
             {
                 _context.Add(patient);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+            catch (DbUpdateException ex)
+            {
+                ModelState.AddModelError("", "An error occurred while saving the patient: " + ex.Message);
+            }
 
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", patient.WardID);
+            ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", patient.RoomID);
             return View(patient);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
+        // GET: Patients/Edit/5
+        public async Task<IActionResult> Edit(int? id)
         {
+            if (id == null) return NotFound();
+
             var patient = await _context.Patients.FindAsync(id);
             if (patient == null) return NotFound();
+
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", patient.WardID);
+            ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", patient.RoomID);
+
             return View(patient);
         }
 
+        // POST: Patients/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Patient patient)
         {
             if (id != patient.PatientID) return NotFound();
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                try
+                ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", patient.WardID);
+                ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", patient.RoomID);
+                return View(patient);
+            }
+
+            try
+            {
+                if (!patient.HasMedicalAid)
                 {
-                    _context.Update(patient);
-                    await _context.SaveChangesAsync();
-                    return RedirectToAction(nameof(Index));
+                    patient.MedicalAid = null;
                 }
-                catch (DbUpdateConcurrencyException)
+
+                _context.Update(patient);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.Patients.Any(e => e.PatientID == patient.PatientID))
                 {
-                    if (!_context.Patients.Any(p => p.PatientID == id))
-                        return NotFound();
-                    throw;
+                    return NotFound();
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Unable to save changes due to concurrency issues.");
                 }
             }
+            catch (DbUpdateException ex)
+            {
+                ModelState.AddModelError("", "An error occurred while updating the patient: " + ex.Message);
+            }
+
+            ViewData["WardID"] = new SelectList(_context.Wards, "WardID", "WardName", patient.WardID);
+            ViewData["RoomID"] = new SelectList(_context.Rooms, "RoomID", "RoomNumber", patient.RoomID);
 
             return View(patient);
         }
