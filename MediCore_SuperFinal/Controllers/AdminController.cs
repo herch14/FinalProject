@@ -608,7 +608,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Conditions/Create
-        public IActionResult CreateConditions()
+        public IActionResult ConditionsCreate()
         {
             return View();
         }
@@ -617,7 +617,7 @@ namespace MediCore_SuperFinal.Controllers
         // POST: Conditions/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateConditions(Condition condition)
+        public async Task<IActionResult> ConditionsCreate(Condition condition)
         {
             try
             {
@@ -646,7 +646,7 @@ namespace MediCore_SuperFinal.Controllers
 
 
         // GET: Conditions/Edit/5
-        public async Task<IActionResult> EditConditions(int? id)
+        public async Task<IActionResult> ConditionsEdit(int? id)
         {
             if (id == null) return NotFound();
 
@@ -659,7 +659,7 @@ namespace MediCore_SuperFinal.Controllers
         // POST: Conditions/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditConditions(int id, Condition condition)
+        public async Task<IActionResult> ConditionsEdit(int id, Condition condition)
         {
             if (id != condition.ConditionId) return NotFound();
 
@@ -699,7 +699,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Conditions/Delete/5
-        public async Task<IActionResult> DeleteConditions(int? id)
+        public async Task<IActionResult> ConditionsDelete(int? id)
         {
             if (id == null) return NotFound();
 
@@ -749,12 +749,12 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Allergies/Create
-        public IActionResult CreateAllergies() => View();
+        public IActionResult AllergiesCreate() => View();
 
         // POST: Allergies/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateAllergies(Allergy allergy)
+        public async Task<IActionResult> AllergiesCreate(Allergy allergy)
         {
             if (!ModelState.IsValid)
             {
@@ -782,7 +782,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Allergies/Edit/5
-        public async Task<IActionResult> EditAllergies(int? id)
+        public async Task<IActionResult> AllergiesEdit(int? id)
         {
             if (id == null) return NotFound();
 
@@ -795,7 +795,7 @@ namespace MediCore_SuperFinal.Controllers
         // POST: Allergies/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditAllergies(int id, Allergy allergy)
+        public async Task<IActionResult> AllergiesEdit(int id, Allergy allergy)
         {
             if (id != allergy.AllergyId) return NotFound();
 
@@ -822,7 +822,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Allergies/Delete/5
-        public async Task<IActionResult> DeleteAllergies(int? id)
+        public async Task<IActionResult> AllergiesDelete(int? id)
         {
             if (id == null) return NotFound();
 
@@ -865,7 +865,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Allergies/Activate/5
-        public async Task<IActionResult> ActivateAllergies(int id)
+        public async Task<IActionResult> AllergiesActivate(int id)
         {
             var allergy = await _context.Allergies.FindAsync(id);
             if (allergy == null) return NotFound();

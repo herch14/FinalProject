@@ -1,0 +1,76 @@
+﻿@model MediCore_SuperFinal.Models.DoctorInstruction
+
+@{
+    ViewBag.Title = "Instruction Details";
+    Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
+}
+
+<h2>Instruction Details</h2>
+
+@if (Model.IsDeleted)
+{
+    <div class="alert alert-secondary">
+        This instruction has been deleted (soft delete) and cannot be edited.
+    </div>
+}
+
+<div class="card p-3 mb-3 @(Model.IsDeleted ? "bg-light" : "")">
+    <dl class="row">
+        <dt class="col-sm-3">Patient</dt>
+        <dd class="col-sm-9">@Model.Patient?.FirstName </dd>
+
+        <dt class="col-sm-3">Doctor</dt>
+        <dd class="col-sm-9">@Model.GivenByDoctorId</dd>
+
+        <dt class="col-sm-3">Date Given</dt>
+        <dd class="col-sm-9">@Model.DateGiven.ToString("yyyy-MM-dd HH:mm")</dd>
+
+        <dt class="col-sm-3">Instruction</dt>
+        <dd class="col-sm-9">@Model.InstructionText</dd>
+
+        <dt class="col-sm-3">Notes</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">
+            @if (Model.IsDeleted)
+            {
+                <span class="badge bg-secondary">Deleted</span>
+            }
+            else
+            {
+                <span class="badge @(Model.Status == "Pending" ? "bg-warning" : "bg-success")">@Model.Status</span>
+            }
+        </dd>
+    </dl>
+</div>
+
+<div class="mt-3">
+    @if (!Model.IsDeleted)
+    {
+        @* Show "Mark as Done" if pending *@
+        @if (Model.Status == "Pending")
+        {
+            <form asp-action="NursingSisterDoctorAdviceMarkCompleted" method="post" class="d-inline me-2">
+                <input type="hidden" name="id" value="@Model.InstructionID" />
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i> Mark as Done
+                </button>
+            </form>
+        }
+
+        @* Request clarification button *@
+        <form asp-action="NursingSisterDoctorAdviceRequestClarification" method="post" class="d-inline me-2">
+            <input type="hidden" name="id" value="@Model.InstructionID" />
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-question-circle"></i> Ask Doctor
+            </button>
+        </form>
+    }
+    else
+    {
+        <button class="btn btn-secondary me-2" disabled>Deleted</button>
+    }
+
+    <a asp-action="NursingSisterDoctorAdviceIndex" class="btn btn-secondary">Back to List</a>
+</div>

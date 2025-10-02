@@ -1,0 +1,117 @@
+﻿@model MediCore_SuperFinal.Models.Treatment
+@{
+    ViewBag.Title = "Edit Treatment";
+    Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
+    var patient = ViewBag.Patient as MediCore_SuperFinal.Models.Patient;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-header bg-warning text-dark">
+            <h4 class="mb-0">
+                <i class="bi bi-pencil-square"></i> Edit Treatment for @patient.FirstName @patient.LastName
+            </h4>
+        </div>
+        <div class="card-body">
+            <!-- Validation summary -->
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <form asp-action="NursingSisterTreatmentEdit" method="post">
+                <input type="hidden" asp-for="TreatmentID" />
+                <input type="hidden" asp-for="PatientID" />
+
+                <!-- Treatment Type -->
+                <div class="mb-3">
+                    <label asp-for="TreatmentType" class="form-label fw-bold">Treatment Type</label>
+                    <select asp-for="TreatmentType" class="form-select" required>
+                        <option value="">-- Select Treatment --</option>
+                        <option>Medication administration</option>
+                        <option>Change IV drip</option>
+                        <option>Catheter insertion</option>
+                        <option>Dress wound</option>
+                        <option>Physiotherapy</option>
+                        <option>Other</option>
+                    </select>
+                    <span asp-validation-for="TreatmentType" class="text-danger"></span>
+                </div>
+
+                <!-- Medication Details -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MedicationName" class="form-label fw-bold">Medication</label>
+                        <input asp-for="MedicationName" class="form-control" />
+                        <span asp-validation-for="MedicationName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label asp-for="Dosage" class="form-label fw-bold">Dosage</label>
+                        <input asp-for="Dosage" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="Dosage" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label asp-for="DosageUnit" class="form-label fw-bold">Unit</label>
+                        <select asp-for="DosageUnit" class="form-select">
+                            <option value="">-- Select --</option>
+                            <option>mg</option>
+                            <option>ml</option>
+                            <option>units</option>
+                        </select>
+                        <span asp-validation-for="DosageUnit" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Procedure Details -->
+                <div class="mb-3">
+                    <label asp-for="ProcedureDetails" class="form-label fw-bold">Procedure Details</label>
+                    <input asp-for="ProcedureDetails" class="form-control" />
+                    <span asp-validation-for="ProcedureDetails" class="text-danger"></span>
+                </div>
+
+                <!-- Vitals -->
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="BloodPressure" class="form-label fw-bold">Blood Pressure</label>
+                        <input asp-for="BloodPressure" class="form-control" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Temperature" class="form-label fw-bold">Temperature (°C)</label>
+                        <input asp-for="Temperature" type="number" step="0.1" class="form-control" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="SugarLevel" class="form-label fw-bold">Sugar Level (mmol/L)</label>
+                        <input asp-for="SugarLevel" type="number" step="0.1" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label fw-bold">Notes</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="RequiresFollowUp" class="form-check-input" type="checkbox" />
+                            <label asp-for="RequiresFollowUp" class="form-check-label fw-bold">Requires Follow-up</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FollowUpDate" class="form-label fw-bold">Follow-up Date</label>
+                        <input asp-for="FollowUpDate" type="date" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between">
+                    <a asp-action="NursingSisterTreatmentDetails" asp-route-patientId="@patient.PatientID" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-save"></i> Update Treatment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

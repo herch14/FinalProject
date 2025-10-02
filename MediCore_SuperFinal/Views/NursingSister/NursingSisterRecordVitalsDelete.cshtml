@@ -1,0 +1,36 @@
+﻿@model MediCore_SuperFinal.Models.VitalRecord
+@{
+    ViewData["Title"] = "Delete Vital Record";
+    Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">Delete Vital Record</h5>
+        </div>
+        <div class="card-body">
+            <p>Are you sure you want to delete this record?</p>
+
+            <ul class="list-group mb-3">
+                <li class="list-group-item"><strong>Blood Pressure:</strong> @Model.BloodPressure</li>
+                <li class="list-group-item"><strong>Temperature:</strong> @Model.Temperature</li>
+                <li class="list-group-item"><strong>Sugar Level:</strong> @Model.SugarLevel</li>
+                <li class="list-group-item"><strong>Recorded By:</strong> @Model.RecordedBy</li>
+                <li class="list-group-item"><strong>Date:</strong> @Model.Timestamp.ToString("yyyy-MM-dd HH:mm")</li>
+            </ul>
+
+            <div class="d-flex justify-content-between">
+                <form asp-action="NursingSisterRecordVitalsSoftDelete" method="post">
+                    <input type="hidden" asp-for="VitalRecordID" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Confirm Delete
+                    </button>
+                </form>
+                <a asp-action="NursingSisterRecordVitalsIndex" asp-route-patientId="@Model.PatientID" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

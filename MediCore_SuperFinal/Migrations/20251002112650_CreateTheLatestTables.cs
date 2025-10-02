@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MediCore_SuperFinal.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateTables : Migration
+    public partial class CreateTheLatestTables : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -62,6 +62,24 @@ namespace MediCore_SuperFinal.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Doctors",
+                columns: table => new
+                {
+                    DoctorID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Surname = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Specialty = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    UserID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Doctors", x => x.DoctorID);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Medication",
                 columns: table => new
                 {
@@ -83,27 +101,6 @@ namespace MediCore_SuperFinal.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Medication", x => x.MedicationID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Prescriptions",
-                columns: table => new
-                {
-                    PrescriptionId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientID = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Medication = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    DoctorID = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DatePrescribed = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    DateForwarded = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DateReceived = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DateVerified = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Prescriptions", x => x.PrescriptionId);
                 });
 
             migrationBuilder.CreateTable(
@@ -153,29 +150,6 @@ namespace MediCore_SuperFinal.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Doctors",
-                columns: table => new
-                {
-                    DoctorID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Surname = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Specialty = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    PrescriptionId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Doctors", x => x.DoctorID);
-                    table.ForeignKey(
-                        name: "FK_Doctors_Prescriptions_PrescriptionId",
-                        column: x => x.PrescriptionId,
-                        principalTable: "Prescriptions",
-                        principalColumn: "PrescriptionId");
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AdministratorUser",
                 columns: table => new
                 {
@@ -210,7 +184,7 @@ namespace MediCore_SuperFinal.Migrations
                     ReorderLevel = table.Column<int>(type: "int", nullable: false),
                     DateAdded = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    WardID = table.Column<int>(type: "int", nullable: false)
+                    WardID = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -219,8 +193,7 @@ namespace MediCore_SuperFinal.Migrations
                         name: "FK_Consumables_Wards_WardID",
                         column: x => x.WardID,
                         principalTable: "Wards",
-                        principalColumn: "WardID",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "WardID");
                 });
 
             migrationBuilder.CreateTable(
@@ -232,6 +205,7 @@ namespace MediCore_SuperFinal.Migrations
                     FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Role = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    HireDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     isActive = table.Column<bool>(type: "bit", nullable: false),
                     WardID = table.Column<int>(type: "int", nullable: false)
                 },
@@ -269,13 +243,13 @@ namespace MediCore_SuperFinal.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ConsumableRequest",
+                name: "ConsumableRequests",
                 columns: table => new
                 {
                     ConsumableRequestId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ConsumableId = table.Column<int>(type: "int", nullable: false),
-                    WardID = table.Column<int>(type: "int", nullable: false),
+                    WardID = table.Column<int>(type: "int", nullable: true),
                     RequestedQuantity = table.Column<int>(type: "int", nullable: false),
                     RequestDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsReceived = table.Column<bool>(type: "bit", nullable: false),
@@ -284,19 +258,42 @@ namespace MediCore_SuperFinal.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ConsumableRequest", x => x.ConsumableRequestId);
+                    table.PrimaryKey("PK_ConsumableRequests", x => x.ConsumableRequestId);
                     table.ForeignKey(
-                        name: "FK_ConsumableRequest_Consumables_ConsumableId",
+                        name: "FK_ConsumableRequests_Consumables_ConsumableId",
                         column: x => x.ConsumableId,
                         principalTable: "Consumables",
                         principalColumn: "ConsumableID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ConsumableRequest_Wards_WardID",
+                        name: "FK_ConsumableRequests_Wards_WardID",
                         column: x => x.WardID,
                         principalTable: "Wards",
                         principalColumn: "WardID",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConsumableStockHistories",
+                columns: table => new
+                {
+                    ConsumableStockHistoryId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ConsumableId = table.Column<int>(type: "int", nullable: false),
+                    ChangeDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PreviousQuantityOnHand = table.Column<int>(type: "int", nullable: false),
+                    NewQuantityOnHand = table.Column<int>(type: "int", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConsumableStockHistories", x => x.ConsumableStockHistoryId);
+                    table.ForeignKey(
+                        name: "FK_ConsumableStockHistories_Consumables_ConsumableId",
+                        column: x => x.ConsumableId,
+                        principalTable: "Consumables",
+                        principalColumn: "ConsumableID",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -329,9 +326,10 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     BedID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    WardID = table.Column<int>(type: "int", nullable: false),
+                    BedNumber = table.Column<int>(type: "int", nullable: false),
                     RoomID = table.Column<int>(type: "int", nullable: false),
-                    Available = table.Column<bool>(type: "bit", nullable: false)
+                    Available = table.Column<bool>(type: "bit", nullable: false),
+                    WardID = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -346,8 +344,7 @@ namespace MediCore_SuperFinal.Migrations
                         name: "FK_Beds_Wards_WardID",
                         column: x => x.WardID,
                         principalTable: "Wards",
-                        principalColumn: "WardID",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "WardID");
                 });
 
             migrationBuilder.CreateTable(
@@ -362,8 +359,9 @@ namespace MediCore_SuperFinal.Migrations
                     DateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
                     Gender = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     AdmissionDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    MedicalAid = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    HasMedicalAid = table.Column<bool>(type: "bit", nullable: false),
+                    MedicalAid = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     EmergencyPhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -373,7 +371,9 @@ namespace MediCore_SuperFinal.Migrations
                     RoomID = table.Column<int>(type: "int", nullable: true),
                     BedID = table.Column<int>(type: "int", nullable: true),
                     isActive = table.Column<bool>(type: "bit", nullable: false),
-                    PrescriptionId = table.Column<int>(type: "int", nullable: true)
+                    DischargeDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DischargeReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DischargedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -383,11 +383,6 @@ namespace MediCore_SuperFinal.Migrations
                         column: x => x.BedID,
                         principalTable: "Beds",
                         principalColumn: "BedID");
-                    table.ForeignKey(
-                        name: "FK_Patients_Prescriptions_PrescriptionId",
-                        column: x => x.PrescriptionId,
-                        principalTable: "Prescriptions",
-                        principalColumn: "PrescriptionId");
                     table.ForeignKey(
                         name: "FK_Patients_Rooms_RoomID",
                         column: x => x.RoomID,
@@ -471,22 +466,26 @@ namespace MediCore_SuperFinal.Migrations
                 name: "DoctorInstructions",
                 columns: table => new
                 {
-                    InstructionId = table.Column<int>(type: "int", nullable: false)
+                    InstructionID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    PatientID = table.Column<int>(type: "int", nullable: false),
                     GivenByDoctorId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DoctorID = table.Column<int>(type: "int", nullable: false),
                     DateGiven = table.Column<DateTime>(type: "datetime2", nullable: false),
                     InstructionText = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
+                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsFollowUpRequired = table.Column<bool>(type: "bit", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    TargetAudience = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_DoctorInstructions", x => x.InstructionId);
+                    table.PrimaryKey("PK_DoctorInstructions", x => x.InstructionID);
                     table.ForeignKey(
-                        name: "FK_DoctorInstructions_Patients_PatientId",
-                        column: x => x.PatientId,
+                        name: "FK_DoctorInstructions_Patients_PatientID",
+                        column: x => x.PatientID,
                         principalTable: "Patients",
                         principalColumn: "PatientID",
                         onDelete: ReferentialAction.Cascade);
@@ -519,6 +518,48 @@ namespace MediCore_SuperFinal.Migrations
                     table.ForeignKey(
                         name: "FK_MedicationAdministrations_Patients_PatientId",
                         column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "PatientID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Prescriptions",
+                columns: table => new
+                {
+                    PrescriptionId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientID = table.Column<int>(type: "int", nullable: false),
+                    MedicationID = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    Dosage = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Frequency = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Duration = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    AdditionalNotes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    DoctorID = table.Column<int>(type: "int", nullable: true),
+                    DatePrescribed = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    DateForwarded = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DateReceived = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DateVerified = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Prescriptions", x => x.PrescriptionId);
+                    table.ForeignKey(
+                        name: "FK_Prescriptions_Doctors_DoctorID",
+                        column: x => x.DoctorID,
+                        principalTable: "Doctors",
+                        principalColumn: "DoctorID");
+                    table.ForeignKey(
+                        name: "FK_Prescriptions_Medication_MedicationID",
+                        column: x => x.MedicationID,
+                        principalTable: "Medication",
+                        principalColumn: "MedicationID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Prescriptions_Patients_PatientID",
+                        column: x => x.PatientID,
                         principalTable: "Patients",
                         principalColumn: "PatientID",
                         onDelete: ReferentialAction.Cascade);
@@ -562,16 +603,18 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     VisitID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientID = table.Column<int>(type: "int", nullable: false),
                     VisitDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Diagnosis = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Treatment = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Instructions = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Medication = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    VisitSchedule = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    BloodPressure = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    HeartRate = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Temperature = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PatientID = table.Column<int>(type: "int", nullable: false)
+                    VisitSchedule = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Diagnosis = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Treatment = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Medication = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    BloodPressure = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    HeartRate = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Temperature = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsFollowUpRequired = table.Column<bool>(type: "bit", nullable: false),
+                    FollowUpDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Instructions = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -588,9 +631,9 @@ namespace MediCore_SuperFinal.Migrations
                 name: "VitalRecords",
                 columns: table => new
                 {
-                    VitalRecordId = table.Column<int>(type: "int", nullable: false)
+                    VitalRecordID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    PatientID = table.Column<int>(type: "int", nullable: false),
                     Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
                     BloodPressure = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Temperature = table.Column<double>(type: "float", nullable: true),
@@ -605,10 +648,10 @@ namespace MediCore_SuperFinal.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_VitalRecords", x => x.VitalRecordId);
+                    table.PrimaryKey("PK_VitalRecords", x => x.VitalRecordID);
                     table.ForeignKey(
-                        name: "FK_VitalRecords_Patients_PatientId",
-                        column: x => x.PatientId,
+                        name: "FK_VitalRecords_Patients_PatientID",
+                        column: x => x.PatientID,
                         principalTable: "Patients",
                         principalColumn: "PatientID",
                         onDelete: ReferentialAction.Cascade);
@@ -655,13 +698,13 @@ namespace MediCore_SuperFinal.Migrations
                 column: "WardID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConsumableRequest_ConsumableId",
-                table: "ConsumableRequest",
+                name: "IX_ConsumableRequests_ConsumableId",
+                table: "ConsumableRequests",
                 column: "ConsumableId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConsumableRequest_WardID",
-                table: "ConsumableRequest",
+                name: "IX_ConsumableRequests_WardID",
+                table: "ConsumableRequests",
                 column: "WardID");
 
             migrationBuilder.CreateIndex(
@@ -670,14 +713,14 @@ namespace MediCore_SuperFinal.Migrations
                 column: "WardID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorInstructions_PatientId",
-                table: "DoctorInstructions",
-                column: "PatientId");
+                name: "IX_ConsumableStockHistories_ConsumableId",
+                table: "ConsumableStockHistories",
+                column: "ConsumableId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Doctors_PrescriptionId",
-                table: "Doctors",
-                column: "PrescriptionId");
+                name: "IX_DoctorInstructions_PatientID",
+                table: "DoctorInstructions",
+                column: "PatientID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Employees_WardID",
@@ -705,11 +748,6 @@ namespace MediCore_SuperFinal.Migrations
                 column: "BedID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Patients_PrescriptionId",
-                table: "Patients",
-                column: "PrescriptionId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Patients_RoomID",
                 table: "Patients",
                 column: "RoomID");
@@ -718,6 +756,21 @@ namespace MediCore_SuperFinal.Migrations
                 name: "IX_Patients_WardID",
                 table: "Patients",
                 column: "WardID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Prescriptions_DoctorID",
+                table: "Prescriptions",
+                column: "DoctorID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Prescriptions_MedicationID",
+                table: "Prescriptions",
+                column: "MedicationID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Prescriptions_PatientID",
+                table: "Prescriptions",
+                column: "PatientID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Rooms_WardID",
@@ -735,9 +788,9 @@ namespace MediCore_SuperFinal.Migrations
                 column: "PatientID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_VitalRecords_PatientId",
+                name: "IX_VitalRecords_PatientID",
                 table: "VitalRecords",
-                column: "PatientId");
+                column: "PatientID");
         }
 
         /// <inheritdoc />
@@ -759,7 +812,10 @@ namespace MediCore_SuperFinal.Migrations
                 name: "Conditions");
 
             migrationBuilder.DropTable(
-                name: "ConsumableRequest");
+                name: "ConsumableRequests");
+
+            migrationBuilder.DropTable(
+                name: "ConsumableStockHistories");
 
             migrationBuilder.DropTable(
                 name: "DoctorInstructions");
@@ -769,6 +825,9 @@ namespace MediCore_SuperFinal.Migrations
 
             migrationBuilder.DropTable(
                 name: "MedicationAdministrations");
+
+            migrationBuilder.DropTable(
+                name: "Prescriptions");
 
             migrationBuilder.DropTable(
                 name: "Treatments");
@@ -783,9 +842,6 @@ namespace MediCore_SuperFinal.Migrations
                 name: "Admins");
 
             migrationBuilder.DropTable(
-                name: "Doctors");
-
-            migrationBuilder.DropTable(
                 name: "WardAdmins");
 
             migrationBuilder.DropTable(
@@ -798,6 +854,9 @@ namespace MediCore_SuperFinal.Migrations
                 name: "Users");
 
             migrationBuilder.DropTable(
+                name: "Doctors");
+
+            migrationBuilder.DropTable(
                 name: "Medication");
 
             migrationBuilder.DropTable(
@@ -805,9 +864,6 @@ namespace MediCore_SuperFinal.Migrations
 
             migrationBuilder.DropTable(
                 name: "Beds");
-
-            migrationBuilder.DropTable(
-                name: "Prescriptions");
 
             migrationBuilder.DropTable(
                 name: "Rooms");

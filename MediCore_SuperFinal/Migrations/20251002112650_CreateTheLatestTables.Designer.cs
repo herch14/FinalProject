@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MediCore_SuperFinal.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251001141745_newest")]
-    partial class newest
+    [Migration("20251002112650_CreateTheLatestTables")]
+    partial class CreateTheLatestTables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -288,7 +288,7 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<int>("ReorderLevel")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardID")
+                    b.Property<int?>("WardID")
                         .HasColumnType("int");
 
                     b.HasKey("ConsumableID");
@@ -324,7 +324,7 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<int>("RequestedQuantity")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardID")
+                    b.Property<int?>("WardID")
                         .HasColumnType("int");
 
                     b.HasKey("ConsumableRequestId");
@@ -333,7 +333,38 @@ namespace MediCore_SuperFinal.Migrations
 
                     b.HasIndex("WardID");
 
-                    b.ToTable("ConsumableRequest");
+                    b.ToTable("ConsumableRequests");
+                });
+
+            modelBuilder.Entity("MediCore_SuperFinal.Models.ConsumableStockHistory", b =>
+                {
+                    b.Property<int>("ConsumableStockHistoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ConsumableStockHistoryId"));
+
+                    b.Property<DateTime>("ChangeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ConsumableId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NewQuantityOnHand")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PreviousQuantityOnHand")
+                        .HasColumnType("int");
+
+                    b.HasKey("ConsumableStockHistoryId");
+
+                    b.HasIndex("ConsumableId");
+
+                    b.ToTable("ConsumableStockHistories");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Doctor", b =>
@@ -445,6 +476,9 @@ namespace MediCore_SuperFinal.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("HireDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -916,11 +950,11 @@ namespace MediCore_SuperFinal.Migrations
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.VitalRecord", b =>
                 {
-                    b.Property<int>("VitalRecordId")
+                    b.Property<int>("VitalRecordID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VitalRecordId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VitalRecordID"));
 
                     b.Property<string>("BloodPressure")
                         .HasColumnType("nvarchar(max)");
@@ -934,7 +968,7 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<double?>("OxygenSaturation")
                         .HasColumnType("float");
 
-                    b.Property<int>("PatientId")
+                    b.Property<int>("PatientID")
                         .HasColumnType("int");
 
                     b.Property<int?>("Pulse")
@@ -958,9 +992,9 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<double?>("Weight")
                         .HasColumnType("float");
 
-                    b.HasKey("VitalRecordId");
+                    b.HasKey("VitalRecordID");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("PatientID");
 
                     b.ToTable("VitalRecords");
                 });
@@ -1112,9 +1146,7 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     b.HasOne("MediCore_SuperFinal.Models.Ward", "Ward")
                         .WithMany("Consumables")
-                        .HasForeignKey("WardID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WardID");
 
                     b.Navigation("Ward");
                 });
@@ -1130,12 +1162,22 @@ namespace MediCore_SuperFinal.Migrations
                     b.HasOne("MediCore_SuperFinal.Models.Ward", "Ward")
                         .WithMany("ConsumableRequests")
                         .HasForeignKey("WardID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Consumable");
 
                     b.Navigation("Ward");
+                });
+
+            modelBuilder.Entity("MediCore_SuperFinal.Models.ConsumableStockHistory", b =>
+                {
+                    b.HasOne("MediCore_SuperFinal.Models.Consumable", "Consumable")
+                        .WithMany("ConsumableStockHistories")
+                        .HasForeignKey("ConsumableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Consumable");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.DoctorInstruction", b =>
@@ -1262,7 +1304,7 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
                         .WithMany("Vitals")
-                        .HasForeignKey("PatientId")
+                        .HasForeignKey("PatientID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1277,6 +1319,8 @@ namespace MediCore_SuperFinal.Migrations
             modelBuilder.Entity("MediCore_SuperFinal.Models.Consumable", b =>
                 {
                     b.Navigation("ConsumableRequests");
+
+                    b.Navigation("ConsumableStockHistories");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.Doctor", b =>
