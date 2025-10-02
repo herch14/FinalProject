@@ -22,6 +22,7 @@ namespace MediCore_SuperFinal.Data
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<Patient> Patients { get; set; }
         public DbSet<DischargeRequest> DischargeRequests { get; set; }
+
         public DbSet<PatientTransfer> PatientTransfers { get; set; }
         public DbSet<Prescription> Prescriptions { get; set; }
         public DbSet<Room> Rooms { get; set; }

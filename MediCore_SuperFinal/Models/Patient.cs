@@ -10,14 +10,14 @@ namespace MediCore_SuperFinal.Models
 
         [Required]
         [StringLength(100, ErrorMessage = "First Name cannot exceed 100 characters")]
-        public string FirstName { get; set; } = string.Empty;
+        public string? FirstName { get; set; } = string.Empty;
 
         [Required]
         [StringLength(100, ErrorMessage = "Last Name cannot exceed 100 characters")]
-        public string LastName { get; set; } = string.Empty;
+        public string? LastName { get; set; } = string.Empty;
 
         [NotMapped]
-        public string FullName => $"{FirstName} {LastName}";
+        public string? FullName => $"{FirstName} {LastName}";
 
         [Required]
         public string IDNumber { get; set; }

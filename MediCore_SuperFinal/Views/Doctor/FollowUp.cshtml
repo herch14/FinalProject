@@ -1,4 +1,4 @@
-﻿@model MediCore_SuperFinal.Models.Visit
+﻿@model MediCore_SuperFinal.Models.FollowUpViewModel
 
 @{
     ViewData["Title"] = "Perform Follow-Up";
@@ -9,14 +9,22 @@
     <div class="card shadow-sm rounded-4 border-0">
         <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
             <h4 class="mb-0">
-                <i class="bi bi-calendar-check"></i> Follow-Up for @Model.Patient?.FirstName @Model.Patient?.LastName
+                <i class="bi bi-calendar-check"></i> Follow-Up for @Model.PatientName
             </h4>
             <a asp-controller="Doctor" asp-action="Schedule" class="btn btn-sm btn-light">
                 <i class="bi bi-arrow-left"></i> Back to Schedule
             </a>
         </div>
         <div class="card-body">
-            <form asp-action="PerformFollowUp" asp-route-id="@Model.VisitID" method="post">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill"></i>
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <form asp-action="FollowUp" asp-route-id="@Model.VisitID" method="post">
                 @Html.AntiForgeryToken()
 
                 <!-- Patient Information -->
@@ -25,17 +33,17 @@
                     <div class="row">
                         <div class="col-md-6">
                             <label class="form-label">Name</label>
-                            <input type="text" class="form-control" value="@Model.Patient?.FirstName @Model.Patient?.LastName" readonly />
+                            <input type="text" class="form-control" value="@Model.PatientName" readonly />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Urgency Level</label>
-                            <input type="text" class="form-control" value="@Model.Patient?.UrgencyLevel" readonly />
+                            <input type="text" class="form-control" value="@Model.UrgencyLevel" readonly />
                         </div>
                     </div>
                     <div class="row mt-3">
                         <div class="col-md-12">
                             <label class="form-label">Previous Diagnosis</label>
-                            <textarea class="form-control" rows="3" readonly>@Model.Diagnosis</textarea>
+                            <textarea class="form-control" rows="3" readonly>@Model.PreviousDiagnosis</textarea>
                         </div>
                     </div>
                 </div>
@@ -44,8 +52,9 @@
                 <div class="mb-4">
                     <h5 class="text-primary">Health Status Update</h5>
                     <div class="form-group">
-                        <label>Current Condition</label>
-                        <textarea name="CurrentCondition" class="form-control" rows="4" placeholder="Summarize the patient's current symptoms and condition (e.g., improved, stable, new symptoms)." required></textarea>
+                        <label asp-for="CurrentCondition"></label>
+                        <textarea asp-for="CurrentCondition" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="CurrentCondition" class="text-danger"></span>
                     </div>
                 </div>
 
@@ -53,8 +62,9 @@
                 <div class="mb-4">
                     <h5 class="text-primary">Medication Review</h5>
                     <div class="form-group">
-                        <label>Medication Updates</label>
-                        <textarea name="MedicationUpdates" class="form-control" rows="4" placeholder="Note any changes in medications, adherence issues, or new prescriptions."></textarea>
+                        <label asp-for="MedicationUpdates"></label>
+                        <textarea asp-for="MedicationUpdates" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="MedicationUpdates" class="text-danger"></span>
                     </div>
                 </div>
 
@@ -62,23 +72,12 @@
                 <div class="mb-4">
                     <h5 class="text-primary">Patient Instructions</h5>
                     <div class="form-group">
-                        <label>Instructions and Recommendations</label>
-                        <textarea name="Instructions" class="form-control" rows="4" placeholder="Provide updated instructions (e.g., diet, activity, warning signs to monitor)." required></textarea>
+                        <label asp-for="Instructions"></label>
+                        <textarea asp-for="Instructions" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Instructions" class="text-danger"></span>
                     </div>
                 </div>
 
-                <!-- Next Follow-Up -->
-                <div class="mb-4">
-                    <h5 class="text-primary">Schedule Next Follow-Up</h5>
-                    <div class="form-group">
-                        <label>Next Follow-Up Date (Optional)</label>
-                        <input type="datetime-local" name="NextFollowUpDate" class="form-control" />
-                    </div>
-                    <div class="form-check mt-3">
-                        <input type="checkbox" name="IsFollowUpRequired" class="form-check-input" id="followUpRequired" checked />
-                        <label class="form-check-label" for="followUpRequired">Follow-Up Required</label>
-                    </div>
-                </div>
 
                 <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-success rounded-pill">
@@ -89,3 +88,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

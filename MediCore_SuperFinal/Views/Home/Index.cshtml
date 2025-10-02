@@ -11,12 +11,178 @@
     <link rel="stylesheet" href="~/css/site.css" />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7fafd;
+            color: #333;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            background: url('/images/hospital-hero.jpg') no-repeat center center/cover;
+            color: white;
+            text-align: center;
+            padding: 120px 20px 80px;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top:0; left:0; right:0; bottom:0;
+            background-color: rgba(0, 123, 255, 0.5);
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+        }
+
+        .animated-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 25px;
+        }
+
+        .cta-button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: #fff;
+            color: #0d6efd;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+
+        /* FEATURES SECTION */
+        .container-box {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 40px 20px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .container-box h2 {
+            text-align: center;
+            color: #0d6efd;
+            margin-bottom: 40px;
+        }
+
+        .features {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .feature {
+            flex: 1 1 300px;
+            background-color: #f1f8ff;
+            padding: 25px 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .feature i {
+            font-size: 2.5rem;
+            color: #0d6efd;
+            margin-bottom: 15px;
+        }
+
+        .feature h3 {
+            margin-bottom: 10px;
+            color: #0d6efd;
+        }
+
+        .feature p {
+            font-size: 0.95rem;
+        }
+
+        /* TESTIMONIAL */
+        .testimonial {
+            background-color: #f1f8ff;
+            text-align: center;
+            padding: 50px 20px;
+            margin-top: 40px;
+            border-radius: 15px;
+        }
+
+        .testimonial blockquote {
+            font-style: italic;
+            font-size: 1.1rem;
+            margin: 0 auto 15px;
+            max-width: 700px;
+            position: relative;
+        }
+
+        .testimonial blockquote::before {
+            content: "\f10d";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            left: -30px;
+            top: -10px;
+            font-size: 2rem;
+            color: #0d6efd;
+        }
+
+        .testimonial cite {
+            display: block;
+            margin-top: 10px;
+            font-weight: 700;
+            color: #0d6efd;
+        }
+
+        /* RESPONSIVE */
+        @@media(max-width:768px) {
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+
+            .animated-text {
+                font-size: 1rem;
+            }
+
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
 </head>
 <body>
-   @*  <header>
-        <h1>MediCore Hospital Management System</h1>
-    </header> *@
-
 
     <section class="hero" id="home">
         <div class="hero-content">
@@ -56,16 +222,5 @@
         </blockquote>
     </section>
 
-    <script>
-        // Smooth scroll for nav links (only for # anchors)
-        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
-            });
-        });
-    </script>
 </body>
 </html>
