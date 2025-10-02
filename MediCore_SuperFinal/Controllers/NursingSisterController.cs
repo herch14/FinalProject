@@ -212,14 +212,14 @@ namespace MediCore_SuperFinal.Controllers
             if (patient == null) return NotFound();
 
             var vitals = _context.VitalRecords
-                .Where(v => v.PatientId == patientId && !v.IsDeleted)
+                .Where(v => v.PatientID == patientId && !v.IsDeleted)
                 .OrderByDescending(v => v.Timestamp)
                 .ToList();
 
             ViewBag.Patient = patient;
             ViewBag.NewRecord = new VitalRecord
             {
-                PatientId = patientId,
+                PatientID = patientId,
                 RecordedBy = User.Identity?.Name
             };
 
@@ -240,11 +240,11 @@ namespace MediCore_SuperFinal.Controllers
                 _context.SaveChanges();
 
                 TempData["SuccessMessage"] = "✅ Vital record added successfully.";
-                return RedirectToAction("NursingSisterRecordVitals", new { patientId = record.PatientId });
+                return RedirectToAction("NursingSisterRecordVitals", new { patientId = record.PatientID });
             }
 
             TempData["ErrorMessage"] = "⚠️ Failed to add vital record.";
-            return RedirectToAction("NursingSisterRecordVitals", new { patientId = record.PatientId });
+            return RedirectToAction("NursingSisterRecordVitals", new { patientId = record.PatientID });
         }
 
         // ========== VIEW VITAL HISTORY ==========
@@ -254,7 +254,7 @@ namespace MediCore_SuperFinal.Controllers
             if (patient == null) return NotFound();
 
             var vitals = _context.VitalRecords
-                .Where(v => v.PatientId == patientId && !v.IsDeleted)
+                .Where(v => v.PatientID == patientId && !v.IsDeleted)
                 .OrderByDescending(v => v.Timestamp)
                 .ToList();
 
@@ -282,7 +282,7 @@ namespace MediCore_SuperFinal.Controllers
                 _context.SaveChanges();
 
                 TempData["SuccessMessage"] = "✅ Vital record updated.";
-                return RedirectToAction("NursingSisterRecordVitals", new { patientId = record.PatientId });
+                return RedirectToAction("NursingSisterRecordVitals", new { patientId = record.PatientID });
             }
 
             TempData["ErrorMessage"] = "⚠️ Failed to update vital record.";
@@ -303,7 +303,7 @@ namespace MediCore_SuperFinal.Controllers
         [HttpPost]
         public IActionResult NursingSisterRecordVitalsSoftDeleteAjax(int id)
         {
-            var record = _context.VitalRecords.FirstOrDefault(r => r.VitalRecordId == id);
+            var record = _context.VitalRecords.FirstOrDefault(r => r.VitalRecordID == id);
 
             if (record == null)
             {

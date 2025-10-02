@@ -7,10 +7,10 @@ namespace MediCore_SuperFinal.Models
     public class VitalRecord
     {
         [Key]
-        public int VitalRecordId { get; set; }
+        public int VitalRecordID { get; set; }
 
         [ForeignKey("Patient")]
-        public int PatientId { get; set; }
+        public int PatientID { get; set; }
 
         public DateTime Timestamp { get; set; } = DateTime.Now;
 

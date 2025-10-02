@@ -238,40 +238,51 @@ namespace MediCore_SuperFinal.Controllers
             if (patient == null) return NotFound();
 
             var vitals = await _context.VitalRecords
-                .Where(v => v.PatientId == patientId && !v.IsDeleted)
+                .Where(v => v.PatientID == patientId && !v.IsDeleted)
                 .OrderByDescending(v => v.Timestamp)
                 .ToListAsync();
 
-            ViewBag.Patient = patient;
-            ViewBag.NewRecord = new VitalRecord
+            var vm = new VitalsViewModel
             {
-                PatientId = patientId,
-                RecordedBy = User.Identity?.Name
+                Patient = patient,
+                NewRecord = new VitalRecord
+                {
+                    PatientID = patientId,
+                    RecordedBy = User.Identity?.Name
+                },
+                Records = vitals
             };
 
-            return View(vitals);
+            return View(vm);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> NurseRecordVitalsAdd(VitalRecord record)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                record.Timestamp = DateTime.Now;
-                record.RecordedBy ??= User.Identity?.Name;
-                record.IsDeleted = false;
+                var errors = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .ToList();
+                Console.WriteLine("ModelState Errors: " + string.Join(" | ", errors));
 
-                _context.VitalRecords.Add(record);
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = "✅ Vital record added successfully.";
-                return RedirectToAction(nameof(NurseRecordVitalsRecord), new { patientId = record.PatientId });
+                TempData["ErrorMessage"] = "⚠️ Failed to add vital record. Please check your inputs.";
+                return RedirectToAction("NurseRecordVitalsRecord", new { patientId = record.PatientID });
             }
 
-            TempData["ErrorMessage"] = "⚠️ Failed to add vital record.";
-            return RedirectToAction(nameof(NurseRecordVitalsRecord), new { patientId = record.PatientId });
+            record.Timestamp = DateTime.Now;
+            record.RecordedBy ??= User.Identity?.Name;
+            record.IsDeleted = false;
+
+            _context.VitalRecords.Add(record);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "✅ Vital record added successfully.";
+            return RedirectToAction("NurseRecordVitalsRecord", new { patientId = record.PatientID });
         }
+
 
         // ================= VITALS DETAILS =================
         public async Task<IActionResult> NurseRecordVitalsDetails(int patientId)
@@ -280,7 +291,7 @@ namespace MediCore_SuperFinal.Controllers
             if (patient == null) return NotFound();
 
             var vitals = await _context.VitalRecords
-                .Where(v => v.PatientId == patientId && !v.IsDeleted)
+                .Where(v => v.PatientID == patientId && !v.IsDeleted)
                 .OrderByDescending(v => v.Timestamp)
                 .ToListAsync();
 
@@ -294,7 +305,7 @@ namespace MediCore_SuperFinal.Controllers
             var record = await _context.VitalRecords.FindAsync(id);
             if (record == null || record.IsDeleted) return NotFound();
 
-            var patient = await _context.Patients.FindAsync(record.PatientId);
+            var patient = await _context.Patients.FindAsync(record.PatientID);
             ViewBag.Patient = patient;
             return View(record);
         }
@@ -310,11 +321,11 @@ namespace MediCore_SuperFinal.Controllers
                 await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] = "✅ Vital record updated successfully.";
-                return RedirectToAction(nameof(NurseRecordVitalsRecord), new { patientId = record.PatientId });
+                return RedirectToAction(nameof(NurseRecordVitalsRecord), new { patientId = record.PatientID });
             }
 
             TempData["ErrorMessage"] = "⚠️ Failed to update vital record.";
-            var patient = await _context.Patients.FindAsync(record.PatientId);
+            var patient = await _context.Patients.FindAsync(record. PatientID  );
             ViewBag.Patient = patient;
             return View(record);
         }
@@ -331,7 +342,7 @@ namespace MediCore_SuperFinal.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> NurseRecordVitalsSoftDeleteAjax(int id)
         {
-            var record = await _context.VitalRecords.FirstOrDefaultAsync(r => r.VitalRecordId == id);
+            var record = await _context.VitalRecords.FirstOrDefaultAsync(r => r.VitalRecordID == id);
             if (record == null)
                 return Json(new { success = false, message = "Record not found." });
 
