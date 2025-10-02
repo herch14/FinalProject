@@ -9,7 +9,17 @@
     <h2 class="text-primary mb-4"><i class="bi bi-pencil-square"></i> Edit Patient</h2>
 
     <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
         <input type="hidden" asp-for="PatientID" />
+        <input type="hidden" asp-for="AdmissionDate" />
+        <input type="hidden" asp-for="isActive" />
+        <input type="hidden" asp-for="WardID" />
+        <input type="hidden" asp-for="RoomID" />
+        <input type="hidden" asp-for="BedID" />
+        <input type="hidden" asp-for="HasMedicalAid" />
+        <input type="hidden" asp-for="DischargeDate" />
+        <input type="hidden" asp-for="DischargeReason" />
+        <input type="hidden" asp-for="DischargedBy" />
 
         <div class="row">
             <div class="col-md-6 mb-3">
@@ -26,13 +36,9 @@
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label asp-for="Gender" class="form-label"></label>
-                <select asp-for="Gender" class="form-select">
-                    <option value="">Select Gender</option>
-                    <option value="Male" selected="@(Model.Gender == "M" ? "selected" : null)">Male</option>
-                    <option value="Female" selected="@(Model.Gender == "F" ? "selected" : null)">Female</option>
-                </select>
-                <span asp-validation-for="Gender" class="text-danger"></span>
+                <label asp-for="IDNumber" class="form-label"></label>
+                <input asp-for="IDNumber" class="form-control" />
+                <span asp-validation-for="IDNumber" class="text-danger"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="DateOfBirth" class="form-label"></label>
@@ -42,6 +48,15 @@
         </div>
 
         <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Gender" class="form-label"></label>
+                <select asp-for="Gender" class="form-select">
+                    <option value="">Select Gender</option>
+                    <option value="Male" selected="@(Model.Gender == "M" ? "selected" : null)">Male</option>
+                    <option value="Female" selected="@(Model.Gender == "F" ? "selected" : null)">Female</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="MedicalAid" class="form-label"></label>
                 <select asp-for="MedicalAid" class="form-select">
@@ -59,23 +74,31 @@
                 </select>
                 <span asp-validation-for="MedicalAid" class="text-danger"></span>
             </div>
+        </div>
+
+        <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="Email" class="form-label"></label>
                 <input asp-for="Email" type="email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-        </div>
-
-        <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="PhoneNumber" class="form-label"></label>
                 <input asp-for="PhoneNumber" class="form-control" />
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
+        </div>
+
+        <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="EmergencyPhoneNumber" class="form-label"></label>
                 <input asp-for="EmergencyPhoneNumber" class="form-control" />
                 <span asp-validation-for="EmergencyPhoneNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="NextOfKin" class="form-label"></label>
+                <input asp-for="NextOfKin" class="form-control" />
+                <span asp-validation-for="NextOfKin" class="text-danger"></span>
             </div>
         </div>
 
@@ -85,11 +108,6 @@
             <span asp-validation-for="Address" class="text-danger"></span>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="NextOfKin" class="form-label"></label>
-            <input asp-for="NextOfKin" class="form-control" />
-            <span asp-validation-for="NextOfKin" class="text-danger"></span>
-        </div>
         <div class="mb-3">
             <label asp-for="Allergies" class="form-label"></label>
             <select asp-for="Allergies" class="form-select">
@@ -127,8 +145,16 @@
             </select>
             <span asp-validation-for="UrgencyLevel" class="text-danger"></span>
         </div>
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Save Changes
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+        </div>
     </form>
 </div>
 
