@@ -74,7 +74,7 @@
                                 <td class="d-flex flex-column gap-1">
                                     <a asp-action="PatientDetails" asp-route-id="@patient.PatientID" class="btn btn-sm btn-secondary">Details</a>
 
-                                    <!-- Discharge Button triggers modal -->
+                                    <!-- Discharge Request Button triggers modal -->
                                     <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#dischargeModal-@patient.PatientID">
                                         Discharge
                                     </button>
@@ -88,11 +88,14 @@
                                                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    Are you sure you want to discharge <strong>@patient.FirstName @patient.LastName</strong>?
+                                                    Are you sure you want to send discharge instruction for <strong>@patient.FirstName @patient.LastName</strong>?
                                                 </div>
                                                 <div class="modal-footer">
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                    <a asp-action="Discharge" asp-route-id="@patient.PatientID" class="btn btn-danger">Yes, Discharge</a>
+                                                    <button type="button" class="btn btn-danger request-discharge-btn"
+                                                            data-patient-id="@patient.PatientID">
+                                                        Request Discharge
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -104,9 +107,8 @@
                     else
                     {
                         <tr>
-                            <td colspan="10" class="text-center">No patients found.</td>
+                            <td colspan="11" class="text-center">No patients found.</td>
                         </tr>
-
                     }
                 </tbody>
             </table>
@@ -123,6 +125,25 @@
                 var value = $(this).val().toLowerCase();
                 $("#patientTable tbody tr").filter(function () {
                     $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+
+            // Handle discharge request via AJAX
+            $(".request-discharge-btn").click(function () {
+                var patientId = $(this).data("patient-id");
+                var token = $('input[name="__RequestVerificationToken"]').val(); // Anti-forgery token
+
+                $.ajax({
+                    url: '/Doctor/RequestDischarge',
+                    type: 'POST',
+                    data: { id: patientId, __RequestVerificationToken: token },
+                    success: function () {
+                        alert("Discharge instruction sent to Ward Admin successfully!");
+                        window.location.href = '/Doctor/PatientList'; // Redirect to patient list
+                    },
+                    error: function () {
+                        alert("Failed to send discharge instruction. Try again.");
+                    }
                 });
             });
         });

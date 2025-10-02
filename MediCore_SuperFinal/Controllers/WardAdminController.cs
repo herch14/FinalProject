@@ -1,6 +1,7 @@
 ﻿using MediCore_SuperFinal.Data;
 using MediCore_SuperFinal.Models;
 using MediCore_SuperFinal.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using System.Text.Json;
 
 namespace medicore1.Controllers
 {
+    [Authorize(Roles = "Ward-Admin")]
     public class WardAdminController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -24,6 +26,16 @@ namespace medicore1.Controllers
 
         public IActionResult Dashboard()
         {
+
+            // Get new discharge requests
+            var newRequests = _context.DischargeRequests
+                                      .Include(r => r.Patient)
+                                      .Where(r => !r.IsApproved)
+                                      .Select(r => $"Dr. {r.RequestedBy} requested discharge for {r.Patient.FullName}")
+                                      .ToList();
+
+            ViewBag.DischargeNotifications = newRequests;
+
             // Total patients in the system
             ViewBag.TotalPatients = _context.Patients.Count();
 
@@ -113,5 +125,42 @@ namespace medicore1.Controllers
 
             return View(model);
         }
+        public IActionResult RequestDischarge()
+        {
+            // Get all pending discharge requests
+            var requests = _context.DischargeRequests
+                                   .Include(r => r.Patient)
+                                   .Where(r => !r.IsApproved) // show only pending requests
+                                   .OrderByDescending(r => r.RequestDate)
+                                   .ToList();
+
+            return View(requests);
+        }
+
+
+        [HttpPost]
+        public IActionResult ApproveDischarge(int id)
+        {
+            var request = _context.DischargeRequests
+                                  .Include(r => r.Patient)
+                                  .FirstOrDefault(r => r.RequestID == id);
+
+            if (request == null) return NotFound();
+
+            request.IsApproved = true;
+            request.ApprovedDate = DateTime.Now;
+            request.ApprovedBy = User.Identity.Name;
+
+            request.Patient.isActive = false;
+            request.Patient.DischargeDate = DateTime.Now;
+            request.Patient.DischargedBy = request.ApprovedBy;
+            request.Patient.DischargeReason = "Approved by Ward Admin";
+
+            _context.SaveChanges();
+
+            // No redirect here because AJAX handles it
+            return Ok();
+        }
+
     }
 }

@@ -364,6 +364,40 @@ namespace MediCore_SuperFinal.Migrations
                     b.ToTable("ConsumableStockHistories");
                 });
 
+            modelBuilder.Entity("MediCore_SuperFinal.Models.DischargeRequest", b =>
+                {
+                    b.Property<int>("RequestID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestID"));
+
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PatientID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("RequestID");
+
+                    b.HasIndex("PatientID");
+
+                    b.ToTable("DischargeRequests");
+                });
+
             modelBuilder.Entity("MediCore_SuperFinal.Models.Doctor", b =>
                 {
                     b.Property<int>("DoctorID")
@@ -1224,6 +1258,17 @@ namespace MediCore_SuperFinal.Migrations
                         .IsRequired();
 
                     b.Navigation("Consumable");
+                });
+
+            modelBuilder.Entity("MediCore_SuperFinal.Models.DischargeRequest", b =>
+                {
+                    b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.DoctorInstruction", b =>

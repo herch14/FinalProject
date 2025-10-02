@@ -1,0 +1,110 @@
+﻿@model List<MediCore_SuperFinal.Models.DischargeRequest>
+@{
+    ViewData["Title"] = "Pending Discharge Requests";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-capsule me-2"></i>
+        Pending Discharge Requests
+    </h2>
+
+    @if (Model.Any(r => !r.IsApproved))
+    {
+        <div class="table-responsive shadow-sm rounded-4 bg-white p-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Patient</th>
+                        <th>Requested By</th>
+                        <th>Request Date</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var req in Model.Where(r => !r.IsApproved))
+                    {
+                        <tr id="request-row-@req.RequestID">
+                            <td>
+                                <strong>@req.Patient.FullName</strong>
+                                <br />
+                                <small class="text-muted">Ward: @req.Patient.Room?.Ward?.WardName ?? "N/A"</small>
+                            </td>
+                            <td>@req.RequestedBy</td>
+                            <td>@req.RequestDate.ToString("dd MMM yyyy, HH:mm")</td>
+                            <td class="text-center">
+                                <button class="btn btn-success btn-sm approve-btn" data-request-id="@req.RequestID">
+                                    <i class="bi bi-check-circle me-1"></i> Approve
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info rounded-4 shadow-sm" role="alert">
+            <i class="bi bi-info-circle me-2"></i> There are no pending discharge requests at the moment.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            $(".approve-btn").click(function () {
+                var requestId = $(this).data("request-id");
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You are about to discharge this patient.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: '<i class="bi bi-check-circle me-1"></i> Yes, approve!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/WardAdmin/ApproveDischarge',
+                            type: 'POST',
+                            data: { id: requestId },
+                            success: function () {
+                                Swal.fire(
+                                    'Discharged!',
+                                    'The patient has been discharged successfully.',
+                                    'success'
+                                ).then(() => {
+                                    $("#request-row-" + requestId).fadeOut(300, function () {
+                                        $(this).remove();
+
+                                        // If table is empty after removing, show info message
+                                        if ($("tbody tr").length == 0) {
+                                            $(".table-responsive").html(
+                                                '<div class="alert alert-info rounded-4 shadow-sm">' +
+                                                '<i class="bi bi-info-circle me-2"></i> There are no pending discharge requests at the moment.' +
+                                                '</div>'
+                                            );
+                                        }
+                                    });
+                                });
+                            },
+                            error: function () {
+                                Swal.fire(
+                                    'Error!',
+                                    'Failed to discharge the patient. Try again.',
+                                    'error'
+                                );
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

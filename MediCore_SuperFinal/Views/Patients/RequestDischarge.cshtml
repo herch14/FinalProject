@@ -1,0 +1,26 @@
+﻿@model List<MediCore_SuperFinal.Models.DischargeRequest>
+
+<h2>Pending Discharge Requests</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Patient</th>
+            <th>Requested By</th>
+            <th>Request Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var req in Model.Where(r => !r.IsApproved))
+        {
+            <tr>
+                <td>@req.Patient.FullName</td>
+                <td>@req.RequestedBy</td>
+                <td>@req.RequestDate</td>
+                <td>
+                    <a asp-action="ApproveDischarge" asp-route-id="@req.RequestID" class="btn btn-success btn-sm">Approve</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
