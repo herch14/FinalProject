@@ -5,35 +5,37 @@
     Layout = "~/Views/Shared/_NurseLayout.cshtml";
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2 class="fw-bold text-primary">Doctor Instructions</h2>
     </div>
 
     @if (TempData["Message"] != null)
     {
-        <div class="alert alert-info shadow-sm">@TempData["Message"]</div>
+        <div class="alert alert-info shadow-sm rounded-3">
+            @TempData["Message"]
+        </div>
     }
 
     <!-- Search Form -->
-    <form method="get" class="d-flex">
-        <input type="text" name="searchString" class="form-control me-2 shadow-sm rounded-pill px-3"
-               placeholder="Search patient by name..." value="@Context.Request.Query["searchString"]" />
-        <button type="submit" class="btn btn-primary rounded-pill px-4">
+    <form method="get" class="d-flex mb-4 gap-2">
+        <input type="text" name="searchString" class="form-control shadow-sm rounded-pill px-3"
+               placeholder="🔍 Search patient by name..." value="@Context.Request.Query["searchString"]" />
+        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
             <i class="bi bi-search"></i> Search
         </button>
     </form>
 
     @if (!Model.Any())
     {
-        <div class="alert alert-light border text-center">
+        <div class="alert alert-light border text-center py-3 shadow-sm rounded-3">
             No instructions found.
         </div>
     }
     else
     {
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover align-middle">
+        <div class="table-responsive shadow-sm rounded-4">
+            <table class="table table-hover align-middle mb-0">
                 <thead class="table-dark text-uppercase small">
                     <tr>
                         <th>Patient</th>
@@ -54,8 +56,17 @@
                             <td>@(item.Patient?.IDNumber ?? "N/A")</td>
                             <td>@item.GivenByDoctorId</td>
                             <td>@item.DateGiven.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td>@(item.InstructionText.Length > 50 ? item.InstructionText.Substring(0, 50) + "..." : item.InstructionText)</td>
                             <td>
+                                @if (!string.IsNullOrEmpty(item.InstructionText))
+                                {
+                                    @(item.InstructionText.Length > 50 ? item.InstructionText.Substring(0, 50) + "..." : item.InstructionText)
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No instruction provided</span>
+                                }
+                            </td>
+                            <td class="text-center">
                                 @if (item.IsDeleted)
                                 {
                                     <span class="badge bg-secondary">Deleted</span>
@@ -67,7 +78,8 @@
                                 }
                             </td>
                             <td class="text-center">
-                                <a asp-action="NurseDoctorAdviceDetails" asp-route-id="@item.InstructionID" class="btn btn-sm btn-outline-info me-1" title="View Details">
+                                <a asp-action="NurseDoctorAdviceDetails" asp-route-id="@item.InstructionID"
+                                   class="btn btn-sm btn-outline-info me-1" title="View Details">
                                     <i class="bi bi-eye"></i>
                                 </a>
 
@@ -90,7 +102,9 @@
                                 }
                                 else
                                 {
-                                    <button class="btn btn-sm btn-secondary me-1" disabled title="Deleted">Deleted</button>
+                                    <button class="btn btn-sm btn-secondary me-1" disabled title="Deleted">
+                                        <i class="bi bi-slash-circle"></i>
+                                    </button>
                                 }
                             </td>
                         </tr>

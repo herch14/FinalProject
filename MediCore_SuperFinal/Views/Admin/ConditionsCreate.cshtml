@@ -5,64 +5,77 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<h2>Add New Condition</h2>
+<a asp-controller="Admin" asp-action="ConditionsIndex" class="btn btn-outline-primary mt-3 ms-3">
+    <i class="bi bi-arrow-left"></i> Back to Conditions
+</a>
 
-<form asp-action="ConditionsCreate" method="post" class="mt-3">
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" placeholder="Enter condition name" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="container mt-5">
+    <div class="card p-4 shadow rounded-4 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-primary mb-0">Add New Condition</h2>
+        </div>
+
+        <form asp-action="ConditionsCreate" method="post" class="mt-3">
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Enter condition name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label"></label>
+                <select asp-for="Category" class="form-select">
+                    <option value="">-- Select Category --</option>
+                    <option>Chronic</option>
+                    <option>Infectious</option>
+                    <option>Genetic</option>
+                    <option>Acute</option>
+                    <option>Other</option>
+                </select>
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" placeholder="Provide a short description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Severity" class="form-label"></label>
+                <select asp-for="Severity" class="form-select">
+                    <option value="">-- Select Severity --</option>
+                    <option>Mild</option>
+                    <option>Moderate</option>
+                    <option>Severe</option>
+                    <option>Life-threatening</option>
+                </select>
+                <span asp-validation-for="Severity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ICD10Code" class="form-label"></label>
+                <input asp-for="ICD10Code" class="form-control" placeholder="e.g., I10 for Hypertension" />
+                <span asp-validation-for="ICD10Code" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SNOMEDCode" class="form-label"></label>
+                <input asp-for="SNOMEDCode" class="form-control" placeholder="Optional SNOMED CT code" />
+                <span asp-validation-for="SNOMEDCode" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-success shadow-sm">Save</button>
+                <a asp-action="ConditionsIndex" class="btn btn-secondary shadow-sm">Cancel</a>
+            </div>
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Category" class="form-label"></label>
-        <select asp-for="Category" class="form-select">
-            <option value="">-- Select Category --</option>
-            <option>Chronic</option>
-            <option>Infectious</option>
-            <option>Genetic</option>
-            <option>Acute</option>
-            <option>Other</option>
-        </select>
-        <span asp-validation-for="Category" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control" placeholder="Provide a short description"></textarea>
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Severity" class="form-label"></label>
-        <select asp-for="Severity" class="form-select">
-            <option value="">-- Select Severity --</option>
-            <option>Mild</option>
-            <option>Moderate</option>
-            <option>Severe</option>
-            <option>Life-threatening</option>
-        </select>
-        <span asp-validation-for="Severity" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="ICD10Code" class="form-label"></label>
-        <input asp-for="ICD10Code" class="form-control" placeholder="e.g., I10 for Hypertension" />
-        <span asp-validation-for="ICD10Code" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="SNOMEDCode" class="form-label"></label>
-        <input asp-for="SNOMEDCode" class="form-control" placeholder="Optional SNOMED CT code" />
-        <span asp-validation-for="SNOMEDCode" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-success">Save</button>
-    <a asp-action="ConditionsIndex" class="btn btn-secondary">Cancel</a>
-</form>
+</div>
 
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
 }
