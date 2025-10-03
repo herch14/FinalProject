@@ -7,10 +7,17 @@
 }
 
 <div class="container mt-4">
-    <h2 class="mb-4">Patient List</h2>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold text-primary">
+            <i class="bi bi-people"></i> Patients Dashboard
+            <small class="text-muted d-block fs-6">@Model.Count patient(s) listed</small>
+        </h2>
+    </div>
 
     <!-- Search Form -->
-    <form method="get" class="d-flex">
+    <form method="get" class="d-flex mb-4 gap-2">
         <input type="text" name="searchString" class="form-control me-2 shadow-sm rounded-pill px-3"
                placeholder="Search patient by name..." value="@Context.Request.Query["searchString"]" />
         <button type="submit" class="btn btn-primary rounded-pill px-4">
@@ -24,13 +31,13 @@
             @foreach (var patient in Model)
             {
                 <div class="col-md-4">
-                    <div class="card shadow-sm h-100 border-0 rounded-3">
-                        <div class="card-header bg-info text-white">
+                    <div class="card shadow-sm h-100 rounded-3">
+                        <div class="card-header bg-info text-white fw-semibold">
                             <h5 class="mb-0">@patient.FirstName @patient.LastName</h5>
                         </div>
                         <div class="card-body">
                             <p><strong>ID Number:</strong> @patient.IDNumber</p>
-                            <p><strong>DOB:</strong> @(patient.DateOfBirth != null ? patient.DateOfBirth.ToShortDateString() : "N/A")</p>
+                            <p><strong>DOB:</strong> @(patient.DateOfBirth != null ? patient.DateOfBirth.ToString("yyyy-MM-dd") : "N/A")</p>
                             <p><strong>Gender:</strong> @patient.Gender</p>
                             <p><strong>Ward:</strong> @(patient.WardID.HasValue? patient.WardID.ToString() : "N/A")</p>
                             <p><strong>Room/Bed:</strong> @(patient.RoomID.HasValue? patient.RoomID.ToString() : "N/A") / @(patient.BedID.HasValue? patient.BedID.ToString() : "N/A")</p>
@@ -54,8 +61,8 @@
     }
     else
     {
-        <div class="alert alert-warning text-center mt-4">
-            No patients found.
+        <div class="alert alert-info text-center shadow-sm mt-4">
+            <i class="bi bi-info-circle"></i> No patients found.
         </div>
     }
 </div>
