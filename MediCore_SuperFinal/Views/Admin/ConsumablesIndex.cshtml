@@ -20,7 +20,7 @@
         </div>
         <div class="col-md-2">
             <select name="wardId" asp-items="ViewBag.WardList" class="form-control">
-                <option value="">-- Ward --</option>
+                <option value="">All Wards </option>
             </select>
         </div>
         <div class="col-md-2">
@@ -41,6 +41,7 @@
                 <th>Name</th>
                 <th>Ward</th>
                 <th>Qty On Hand</th>
+                <th>Reorder Level</th>
                 <th>Status</th>
                 <th>Date Added</th>
                 <th>Actions</th>
@@ -53,6 +54,7 @@
                     <td>@item.Name</td>
                     <td>@item.Ward?.WardName</td>
                     <td>@item.QuantityOnHand</td>
+                    <td>@item.ReorderLevel</td>
                     <td>
                         @if (item.IsActive)
                         {
@@ -65,8 +67,8 @@
                     </td>
                     <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
                     <td>
-                        <a asp-action="ViewDetails" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info">Details</a>
-                        <a asp-action="Edit" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="ConsumablesViewDetails" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info">Details</a>
+                        <a asp-action="ConsumablesEdit" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-warning">Edit</a>
                         <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.ConsumableID">
                             Delete
                         </button>
@@ -83,7 +85,7 @@
                                         Are you sure you want to delete <strong>@item.Name</strong>?
                                     </div>
                                     <div class="modal-footer">
-                                        <form asp-action="Delete" asp-route-id="@item.ConsumableID" method="post">
+                                        <form asp-action="ConsumablesDelete" asp-route-id="@item.ConsumableID" method="post">
                                             <button type="submit" class="btn btn-danger">Yes, Delete</button>
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                                         </form>
@@ -98,5 +100,7 @@
         </tbody>
     </table>
 
-    <a asp-action="Create" class="btn btn-success mt-3">+ Add New Consumable</a>
+    <a asp-action="ConsumablesCreate" class="btn btn-success mt-3">+ Add New Consumable</a>
+    <a asp-action="ConsumablesHistory" class="btn btn-success mt-3">History</a>
+    <a asp-action="ConsumablesGlobalHistory" class="btn btn-success mt-3">Global History</a>
 </div>

@@ -1,21 +1,17 @@
 ﻿using MediCore_SuperFinal.Data;
 using MediCore_SuperFinal.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 
 namespace MediCore_SuperFinal.Controllers
 {
-    public class ScriptController : Controller
+    [Authorize(Roles = "Script-Manager")]
+    public class ScriptController(ApplicationDbContext context) : Controller
     {
-        private readonly ApplicationDbContext _context;
-
-        public ScriptController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
+        private readonly ApplicationDbContext _context = context;
 
         // View new scripts
         public async Task<IActionResult> Index()
@@ -81,6 +77,24 @@ namespace MediCore_SuperFinal.Controllers
             return View(model);
         }
 
+        // Notification for new requests
+        [HttpGet]
+        public async Task<JsonResult> GetNewScripts()
+        {
+            var newScripts = await _context.Prescriptions
+                .Where(p => p.Status == ScriptStatus.New) // only new/unprocessed scripts
+                .OrderByDescending(p => p.DatePrescribed)
+                .Select(p => new
+                {
+                    p.PrescriptionId,
+                    DoctorName = p.Doctor.Name,
+                    PatientName = p.Patient.FullName,
+                    DateWritten = p.DatePrescribed
+                })
+                .ToListAsync();
+
+            return Json(newScripts);
+        }
 
         [HttpPost]
         public async Task<IActionResult> Forward(int id)
@@ -119,7 +133,7 @@ namespace MediCore_SuperFinal.Controllers
                 .Include(p => p.Patient)
                 .Include(p => p.Doctor)
                 .Include(p => p.Medication)
-                .Where(p => p.Status == ScriptStatus.ForwardedToPharmacy 
+                .Where(p => p.Status == ScriptStatus.ForwardedToPharmacy
                         || p.Status == ScriptStatus.ReceivedFromPharmacy)
                 .ToListAsync();
 
@@ -142,11 +156,11 @@ namespace MediCore_SuperFinal.Controllers
 
             var model = new VerifyViewModel
             {
-                Original = script, 
+                Original = script,
                 Received = script
             };
 
-            return View(model); 
+            return View(model);
         }
 
         // POST: Confirm verification

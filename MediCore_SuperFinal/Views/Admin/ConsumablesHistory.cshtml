@@ -7,6 +7,22 @@
 
 <h2>Consumables History</h2>
 
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <input type="text" name="name" value="@ViewBag.NameFilter" placeholder="Search by name" class="form-control" />
+    </div>
+
+    <div class="col-md-2">
+        <select name="wardId" asp-items="ViewBag.WardList" class="form-control">
+            <option value="">All Wards </option>
+        </select>
+    </div>
+
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+    </div>
+</form>
+
 <div class="accordion" id="consumablesHistoryAccordion">
     @foreach (var group in Model)
     {
@@ -52,4 +68,5 @@
             </div>
         </div>
     }
+    <a asp-action="ConsumablesIndex" class="btn btn-success mt-3">Back</a>
 </div>

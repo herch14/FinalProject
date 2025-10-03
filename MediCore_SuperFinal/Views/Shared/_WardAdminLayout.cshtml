@@ -171,9 +171,8 @@
                 <!-- Logout -->
                 <form method="post" asp-controller="Login" asp-action="Logout" class="m-0" onsubmit="return confirmLogout();">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill">Logout</button>
                 </form>
-
                 <script>
                     function confirmLogout() { return confirm("Are you sure you want to logout?"); }
                 </script>

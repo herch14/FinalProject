@@ -1,19 +1,18 @@
 ﻿using MediCore_SuperFinal.Data;
 using MediCore_SuperFinal.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
 
 namespace MediCore_SuperFinal.Controllers
 {
     [Authorize(Roles = "Consumable-Manager")]
-    public class ConsumableController : Controller
+    public class ConsumableController(ApplicationDbContext context) : Controller
     {
-        private readonly ApplicationDbContext _context;
-        public ConsumableController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
+        //private readonly UserManager<IdentityUser> _userManager;
+        private readonly ApplicationDbContext _context = context;
+
         // GET: /Consumables
         public async Task<IActionResult> Index()
         {
@@ -48,7 +47,22 @@ namespace MediCore_SuperFinal.Controllers
 
             return View(model);
         }
+        // Notification for new requests
+        [HttpGet]
+        public async Task<JsonResult> GetNewRequests()
+        {
+            var newRequests = await _context.ConsumableRequests
+                .Where(r => !r.IsReceived) // only new/unprocessed requests
+                .Select(r => new
+                {
+                    r.ConsumableRequestId,
+                    ConsumableName = r.Consumable.Name,
+                    Request = r.RequestDate
+                })
+                .ToListAsync();
 
+            return Json(newRequests);
+        }
         // GET: /Consumables/FilterRequests
         public async Task<IActionResult> Requests(DateTime? startDate, DateTime? endDate, bool? isReceived)
         {
@@ -152,6 +166,7 @@ namespace MediCore_SuperFinal.Controllers
             request.DateReceived = DateTime.Now;
 
             // Record stock change
+            //var userId = _userManager.GetUserId(User);
             var stockHistory = new ConsumableStockHistory
             {
                 ConsumableId = consumable.ConsumableID,
@@ -159,7 +174,7 @@ namespace MediCore_SuperFinal.Controllers
                 NewQuantityOnHand = consumable.QuantityOnHand,
                 ChangeDate = DateTime.UtcNow,
                 User = User?.Identity?.Name,
-                Notes = $"Received {request.RequestedQuantity} units via request {request.ConsumableRequestId}"
+                Notes = $"Added {request.RequestedQuantity} units"
             };
 
             _context.ConsumableStockHistories.Add(stockHistory);
@@ -198,13 +213,15 @@ namespace MediCore_SuperFinal.Controllers
                 c.QuantityOnHand = countedQuantity;
 
                 //history entry
+                //var userId = _userManager.GetUserId(User);
                 var stockHistory = new ConsumableStockHistory
                 {
                     ConsumableId = c.ConsumableID,
                     PreviousQuantityOnHand = previousQoh,
                     NewQuantityOnHand = countedQuantity,
                     ChangeDate = DateTime.UtcNow,
-                    User = User?.Identity?.Name
+                    User = User?.Identity?.Name,
+
                 };
                 _context.ConsumableStockHistories.Add(stockHistory);
                 _context.SaveChanges();

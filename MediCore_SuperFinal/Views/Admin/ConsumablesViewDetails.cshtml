@@ -1,0 +1,106 @@
+﻿@model MediCore_SuperFinal.Models.Consumable
+@{
+    ViewData["Title"] = "Consumable Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>Details - @Model.Name</h2>
+    <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Ward</dt>
+        <dd class="col-sm-9">@Model.Ward?.WardName</dd>
+
+        <dt class="col-sm-3">Quantity</dt>
+        <dd class="col-sm-9">@Model.QuantityOnHand</dd>
+
+        <dt class="col-sm-3">Date Added</dt>
+        <dd class="col-sm-9">@Model.DateAdded.ToString("yyyy-MM-dd")</dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">@(Model.IsActive ? "Active" : "Inactive")</dd>
+    </dl>
+
+    <!-- Stock Adjustment Form -->
+    <h4 class="mt-4">Adjust Stock</h4>
+    <form asp-action="ConsumablesAdjustStock" method="post" class="row g-3">
+        <input type="hidden" name="id" value="@Model.ConsumableID" />
+
+        <div class="col-md-3">
+            <label class="form-label">Adjustment</label>
+            <input type="number" name="adjustment" class="form-control" required />
+            <small class="text-muted">Use positive to add, negative to subtract</small>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">Notes</label>
+            <input type="text" name="notes" class="form-control" />
+        </div>
+        <div class="col-md-2 align-self-end">
+            <button type="submit" class="btn btn-primary">Apply</button>
+        </div>
+    </form>
+
+    <!-- Stock History -->
+    <h5 class="mt-4">Stock History</h5>
+    <table class="table table-sm table-bordered">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Previous</th>
+                <th>New</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.ConsumableStockHistories != null)
+            {
+                foreach (var h in Model.ConsumableStockHistories.OrderByDescending(x => x.ChangeDate))
+                {
+                    <tr>
+                        <td>@h.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@h.PreviousQuantityOnHand</td>
+                        <td>@h.NewQuantityOnHand</td>
+                        <td>@h.Notes</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <!-- Requests -->
+    <h4 class="mt-4">Requests</h4>
+    <table class="table table-sm table-striped">
+        <thead>
+            <tr>
+                <th>Requested On</th>
+                <th>Received?</th>
+                <th>Date Received</th>
+                <th>Requested By</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.ConsumableRequests.OrderByDescending(x => x.RequestDate))
+            {
+                <tr>
+                    <td>@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                    <td>@(r.IsReceived ? "Yes" : "No")</td>
+                    <td>@r.DateReceived?.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @r.RequestedById
+                        @* @if (!r.IsReceived)
+                        {
+                            <form asp-action="MarkRequestReceived" method="post" class="d-inline">
+                                <input type="hidden" name="requestId" value="@r.ConsumableRequestId" />
+                                <button type="submit" class="btn btn-success btn-sm">Mark Received</button>
+                            </form>
+                        } *@
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="ConsumablesIndex" class="btn btn-secondary mt-3">Back</a>
+</div>
