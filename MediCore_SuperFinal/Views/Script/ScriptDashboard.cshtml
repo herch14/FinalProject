@@ -69,13 +69,13 @@
                 .Concat(Model.ProcessedScriptsList)
                 .Concat(Model.UnverifiedScriptsList))
                 {
-                <tr>
-                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                    <td>@script.Patient?.FullName</td>
-                    <td>@script.Medication?.GenericName</td>
-                    <td>@script.Status</td>
-                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
+                    <tr>
+                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                        <td>@script.Patient?.FullName</td>
+                        <td>@script.Medication?.GenericName</td>
+                        <td>@script.Status</td>
+                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
                 }
             </tbody>
         </table>
@@ -96,12 +96,12 @@
             <tbody>
                 @foreach (var script in Model.ProcessedScriptsList)
                 {
-                <tr>
-                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                    <td>@script.Patient?.FullName</td>
-                    <td>@script.Medication?.GenericName</td>
-                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
+                    <tr>
+                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                        <td>@script.Patient?.FullName</td>
+                        <td>@script.Medication?.GenericName</td>
+                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
                 }
             </tbody>
         </table>
@@ -122,12 +122,12 @@
             <tbody>
                 @foreach (var script in Model.UnverifiedScriptsList)
                 {
-                <tr>
-                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                    <td>@script.Patient?.FullName</td>
-                    <td>@script.Medication?.GenericName</td>
-                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
+                    <tr>
+                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                        <td>@script.Patient?.FullName</td>
+                        <td>@script.Medication?.GenericName</td>
+                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
                 }
             </tbody>
         </table>
@@ -148,12 +148,12 @@
             <tbody>
                 @foreach (var script in Model.NewScripts)
                 {
-                <tr>
-                    <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                    <td>@script.Patient?.FullName</td>
-                    <td>@script.Medication?.GenericName</td>
-                    <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
+                    <tr>
+                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                        <td>@script.Patient?.FullName</td>
+                        <td>@script.Medication?.GenericName</td>
+                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
                 }
             </tbody>
         </table>

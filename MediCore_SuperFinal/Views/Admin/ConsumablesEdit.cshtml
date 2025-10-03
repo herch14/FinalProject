@@ -6,7 +6,7 @@
 
 <div class="container mt-4">
     <h2>Edit Consumable</h2>
-    <form asp-action="Edit" method="post">
+    <form asp-action="ConsumablesEdit" method="post">
         <input type="hidden" asp-for="ConsumableID" />
 
         <div class="mb-3">
@@ -20,11 +20,25 @@
         </div>
 
         <div class="mb-3">
+            <label class="form-label">Reorder Level</label>
+            <input asp-for="ReorderLevel" class="form-control" />
+        </div>
+
+        <div class="mb-3">
             <label class="form-label">Ward</label>
             <select asp-for="WardID" asp-items="ViewBag.WardList" class="form-control"></select>
         </div>
 
+        <div class="mb-3">
+            <label asp-for="IsActive" class="form-label">Status</label>
+            <select asp-for="IsActive" class="form-control">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+        </div>
+
+
         <button type="submit" class="btn btn-primary">Save</button>
-        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        <a asp-action="ConsumablesIndex" class="btn btn-secondary">Cancel</a>
     </form>
 </div>

@@ -1,22 +1,6 @@
 ﻿@{
     Layout = null;
 }
-@* Flash messages *@
-@* @if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
-        @TempData["ErrorMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-} *@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,9 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MediCore</title>
 
-    <!-- Bootstrap & CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site1.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ConsumableManager-site.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600&display=swap" rel="stylesheet">
 
@@ -46,213 +29,88 @@
             width: 220px;
             background-color: #343a40;
             color: white;
-            padding-top: 10px;
             display: flex;
             flex-direction: column;
-            transition: width 0.3s ease;
+            transition: width 0.3s ease, left 0.3s ease;
+            overflow-x: hidden;
             z-index: 1040;
         }
 
-            .sidebar.collapsed {
-                width: 60px;
-            }
-
-            /* Sidebar toggle button */
-            .sidebar .toggle-btn {
-                background: transparent;
-                border: none;
-                color: white;
-                font-size: 1.2rem;
-                margin-bottom: 15px;
-                display: flex;
-                justify-content: flex-start;
-                cursor: pointer;
-                padding-left: 15px;
-            }
-
-            /* Sidebar header */
-            .sidebar .sidebar-header {
-                text-align: center;
-                font-weight: bold;
-                font-size: 1.2rem;
-                margin: 20px 0;
-                transition: opacity 0.3s;
-            }
-
-            .sidebar.collapsed .sidebar-header {
-                opacity: 0;
-                display: none;
-            }
-
-            /* Sidebar links */
-            .sidebar a {
-                color: white;
-                padding: 12px 20px;
-                display: flex;
-                align-items: center;
-                text-decoration: none;
-                transition: background-color 0.2s, justify-content 0.3s;
-            }
-
-                .sidebar a:hover {
-                    background-color: #495057;
-                }
-
-                .sidebar a.active {
-                    background-color: #007bff;
-                }
-
-            .sidebar i {
-                margin-right: 10px;
-            }
-
-            .sidebar.collapsed a {
-                justify-content: center;
-            }
-
-            .sidebar.collapsed .link-text {
-                display: none;
-            }
-
-            /* User circle at the bottom */
-            .sidebar .user-circle {
-                margin-top: auto; /* pushes to bottom */
-                text-align: center;
-                padding: 10px 0;
-            }
-
-                .sidebar .user-circle .circle {
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%; /* makes it circular */
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-weight: bold;
-                    font-size: 1rem;
-                    margin: 0 auto;
-                    background-color: #0d6efd;
-                    color: white;
-                    transition: all 0.3s;
-                }
-
-            .sidebar.collapsed .user-circle small {
-                display: none; /* hide name when collapsed */
-            }
-
-        /* Navbar */
-        #top-navbar {
-            position: fixed;
-            top: 0;
-            width: calc(100% - 220px);
-            margin-left: 220px;
-            z-index: 1050;
-            transition: margin-left 0.3s ease, width 0.3s ease;
+        .sidebar.collapsed {
+            width: 60px;
         }
 
-            #top-navbar.collapsed {
-                margin-left: 60px;
-                width: calc(100% - 60px);
-            }
-
-        /* Main content */
-        .main-content {
-            margin-top: 70px;
-            margin-left: 220px;
-            transition: margin-left 0.3s ease;
-            padding: 20px;
-        }
-
-            .main-content.collapsed {
-                margin-left: 60px;
-            }
-
-        /* Mobile */
-        @@media (max-width:992px) {
-            .sidebar {
-                left: -220px;
-            }
-
-                .sidebar.show {
-                    left: 0;
-                }
-
-            #top-navbar, #top-navbar.collapsed {
-                margin-left: 0 !important;
-                width: 100% !important;
-            }
-
-            .main-content, .main-content.collapsed {
-                margin-left: 0 !important;
-            }
-        }
-
-        /* Modal */
-        .modal-content {
-            border-radius: 1rem;
+        .sidebar .toggle-btn {
+            background: none;
             border: none;
+            color: white;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
         }
 
-        .modal-header {
-            border-bottom: none;
+        .sidebar h4 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
         }
 
-        .modal-footer {
-            border-top: none;
+        .sidebar-header .full-text { display: inline; }
+        .sidebar-header .short-text { display: none; }
+        .sidebar.collapsed .full-text { display: none; }
+        .sidebar.collapsed .short-text { display: inline; }
+
+        .sidebar a {
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: background-color 0.2s;
         }
-
-        .modal-body p {
-            font-size: 1.1rem;
-            color: #333;
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #495057;
         }
+        .sidebar.collapsed .link-text { display: none; }
+        .sidebar i { margin-right: 10px; }
+        .sidebar.collapsed a { justify-content: center; }
 
-        .modal-backdrop.show {
-            opacity: 0.8;
+        /* Push user info to bottom */
+        .sidebar .user-circle { margin-top: auto; padding: 15px 0; }
+        .user-circle .circle {
+            width: 40px; height: 40px; border-radius: 50%;
+            font-weight: bold; display: flex;
+            align-items: center; justify-content: center;
         }
+        .sidebar.collapsed .user-circle small { display: none; }
 
-        .modal.fade .modal-dialog {
-            transform: scale(0.9);
-            opacity: 0;
-            transition: all 0.3s ease-in-out;
+        /* Main Wrapper */
+        .main-wrapper { margin-left: 220px; transition: margin-left 0.3s ease; }
+        .main-wrapper.collapsed { margin-left: 60px; }
+
+        nav.navbar { z-index: 1050; }
+
+        /* Responsive */
+        @@media (max-width: 992px) {
+            .sidebar { left: -220px; }
+            .sidebar.show { left: 0; }
+            .main-wrapper, .main-wrapper.collapsed { margin-left: 0; }
         }
-
-        .modal.fade.show .modal-dialog {
-            transform: scale(1);
-            opacity: 1;
-        }
-
-        /* Notification badge */
-        #notificationBadge {
-            font-size: 0.7rem;
-            padding: 0.2rem 0.4rem;
-        }
-
-        #notificationDropdown {
-            min-width: 250px;
-            max-height: 300px;
-            overflow-y: auto;
-            right: 0;
-        }
-
-            #notificationDropdown .dropdown-item {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-        .table-striped tbody tr.low-stock {
-            background-color: #fff3cd;
-        }
-
     </style>
 </head>
 <body>
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
-        <button class="toggle-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar" aria-expanded="false">
-            <i class="bi bi-list"></i>
+        <button class="toggle-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar" aria-expanded="true">
+            <i class="bi bi-list" id="toggle-icon"></i>
         </button>
-        <h4 class="sidebar-header">Consumable Manager</h4>
+        <h4 class="sidebar-header">
+            <span class="full-text">Consumable Manager</span>
+            <span class="short-text">CM</span>
+        </h4>
 
         <a href="/Consumable/ConsumableDashboard" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ConsumableDashboard" ? "active" : "")">
             <i class="bi bi-speedometer2"></i><span class="link-text">Dashboard</span>
@@ -267,49 +125,49 @@
             <i class="bi bi-clock-history"></i><span class="link-text">History</span>
         </a>
 
-        <div class="user-circle text-center">
+        <div class="user-circle text-center mt-auto">
             @if (User.Identity.IsAuthenticated)
             {
                 var initials = string.Join("", User.Identity.Name.Split(' ').Select(n => n[0])).ToUpper();
                 <div class="circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto">@initials</div>
-                <small class="text-white">@User.Identity.Name</small>
+                <small class="text-white link-text">@User.Identity.Name</small>
             }
         </div>
     </div>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 py-2 mb-3" id="top-navbar">
-        <div class="d-flex align-items-center">
-            <button class="btn btn-outline-secondary d-lg-none me-2" onclick="toggleSidebarMobile()">
-                <i class="bi bi-list"></i>
-            </button>
-            <h5 class="mb-0 fw-bold">MediCore</h5>
-        </div>
-
-        <div class="d-flex align-items-center gap-3 ms-auto logout-btn">
-            <!-- Notification bell -->
-            <div class="dropdown">
-                <button class="btn btn-light position-relative" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-bell-fill fs-5"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">2</span>
+    <!-- Main Wrapper -->
+    <div class="main-wrapper" id="main-wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 py-2 mb-3">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-outline-secondary d-lg-none me-2" onclick="toggleSidebarMobile()" aria-label="Toggle sidebar mobile">
+                    <i class="bi bi-list"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow" id="notificationDropdown">
-                    <li class="dropdown-header">New Alerts</li>
-                    <li><a class="dropdown-item" href="#">Consumable #101 <span class="badge bg-primary">New</span></a></li>
-                    <li><a class="dropdown-item" href="#">Consumable #102 <span class="badge bg-primary">New</span></a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item text-center" href="/Consumable/Index">View all</a></li>
-                </ul>
+                <h5 class="mb-0 fw-bold">MediCore</h5>
             </div>
 
-            <!-- Logout -->
-            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
-        </div>
-    </nav>
+            <div class="d-flex align-items-center gap-3 ms-auto">
+                <div class="dropdown">
+                    <button class="btn btn-light position-relative" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">0</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" id="notificationDropdown">
+                        <li class="dropdown-header">New Alerts</li>
+                        <div id="notificationItems"></div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center" href="/Consumable/Requests">View all</a></li>
+                    </ul>
 
-    <!-- Main Content -->
-    <div class="main-content" id="main-content">
-        <main role="main">@RenderBody()</main>
+                </div>
+
+                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main role="main" class="container">@RenderBody()</main>
+
         <footer class="border-top footer text-muted mt-4">
             <div class="container">&copy; 2025 - MediCore - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div>
         </footer>
@@ -324,8 +182,8 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body text-center">
-                    <p>Are you sure you want to log out?</p>
-                    <i class="bi bi-question-circle text-primary fs-2"></i>
+                    <p class="mb-3">Are you sure you want to log out?</p>
+                    <i class="bi bi-question-circle text-primary" style="font-size:2rem;"></i>
                 </div>
                 <div class="modal-footer d-flex justify-content-center">
                     <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
@@ -346,76 +204,67 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
-                const sidebar = document.getElementById('sidebar');
-        const mainContent = document.getElementById('main-content');
-        const navbar = document.getElementById('top-navbar');
-        const toggleBtn = document.querySelector('.sidebar .toggle-btn');
+        const sidebar = document.getElementById('sidebar');
+        const mainWrapper = document.getElementById('main-wrapper');
 
         function applySidebarState(collapsed) {
             if (collapsed) {
                 sidebar.classList.add('collapsed');
-                mainContent.classList.add('collapsed');
-                navbar.classList.add('collapsed');
+                mainWrapper.classList.add('collapsed');
             } else {
                 sidebar.classList.remove('collapsed');
-                mainContent.classList.remove('collapsed');
-                navbar.classList.remove('collapsed');
+                mainWrapper.classList.remove('collapsed');
             }
-            // Update ARIA attribute for accessibility
-            toggleBtn.setAttribute('aria-expanded', !collapsed);
+            document.querySelector('.toggle-btn').setAttribute('aria-expanded', !collapsed);
         }
 
-        // Load saved sidebar state
-        const savedState = localStorage.getItem('medicore_sidebarCollapsed') === 'true';
-        applySidebarState(savedState);
+        // Option 3: Always start expanded on page load
+        applySidebarState(false);
 
-        // Toggle sidebar on desktop
         function toggleSidebar() {
             const collapsed = sidebar.classList.contains('collapsed');
             applySidebarState(!collapsed);
-            localStorage.setItem('medicore_sidebarCollapsed', !collapsed);
         }
 
-        // Toggle sidebar on mobile (slides in/out)
         function toggleSidebarMobile() {
             sidebar.classList.toggle('show');
         }
+                async function loadNotifications() {
+            try {
+                const response = await fetch('/Consumable/GetNewRequests');
+                const data = await response.json();
 
-        // Collapse sidebar automatically when a link is clicked (optional)
-        document.querySelectorAll('.sidebar a').forEach(link => {
-            link.addEventListener('click', () => {
-                // Only auto-collapse on desktop
-                if (window.innerWidth > 992) {
-                    applySidebarState(true);
-                    localStorage.setItem('medicore_sidebarCollapsed', 'true');
-                }
-                // On mobile, just hide sidebar
-                if (window.innerWidth <= 992) {
-                    sidebar.classList.remove('show');
-                }
-            });
-        });
+                const badge = document.getElementById('notificationBadge');
+                const itemsContainer = document.getElementById('notificationItems');
 
-        // Example function to dynamically update notifications
-        function updateNotifications(count) {
-            const badge = document.getElementById("notificationBadge");
-            badge.style.display = count > 0 ? "inline-block" : "none";
-            badge.textContent = count;
+                itemsContainer.innerHTML = ''; // clear old items
+
+                if (data.length > 0) {
+                    badge.textContent = data.length;
+                    data.forEach(req => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<a class="dropdown-item" href="/Consumable/Requests/${req.ConsumableRequestId}">
+                                            ${req.ConsumableName} <span class="badge bg-primary">New</span>
+                                        </a>`;
+                        itemsContainer.appendChild(li);
+                    });
+                } else {
+                    badge.textContent = '';
+                    itemsContainer.innerHTML = '<li class="dropdown-item text-muted">No new alerts</li>';
+                }
+            } catch (err) {
+                console.error('Error loading notifications:', err);
+            }
         }
 
-        // Optional: Reapply collapsed state on window resize (desktop <-> mobile)
-        window.addEventListener('resize', () => {
-            if (window.innerWidth <= 992) {
-                sidebar.classList.remove('collapsed');
-                mainContent.classList.remove('collapsed');
-                navbar.classList.remove('collapsed');
-            } else {
-                applySidebarState(localStorage.getItem('medicore_sidebarCollapsed') === 'true');
-            }
-        });
+        // Initial load
+        loadNotifications();
 
+        // Optional: refresh every 15 seconds
+        setInterval(loadNotifications, 15000);
     </script>
 
-    @await RenderSectionAsync("Scripts", required: false)
+    @RenderSection("Scripts", required: false)
 </body>
 </html>
+

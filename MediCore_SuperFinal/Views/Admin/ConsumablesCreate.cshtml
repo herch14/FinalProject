@@ -1,0 +1,40 @@
+﻿@model MediCore_SuperFinal.Models.Consumable
+@{
+    ViewData["Title"] = "Create Consumable";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-4">Add New Consumable</h2>
+
+<form asp-action="ConsumablesCreate" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="QuantityOnHand" class="form-label"></label>
+        <input asp-for="QuantityOnHand" class="form-control" type="number" />
+        <span asp-validation-for="QuantityOnHand" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="ReorderLevel" class="form-label"></label>
+        <input asp-for="ReorderLevel" class="form-control" type="number" />
+        <span asp-validation-for="ReorderLevel" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="WardID" class="form-label"></label>
+        <select asp-for="WardID" asp-items="ViewBag.WardList" class="form-control">
+            <option value="">-- Select Ward --</option>
+        </select>
+        <span asp-validation-for="WardID" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="ConsumablesIndex" class="btn btn-secondary">Cancel</a>
+</form>

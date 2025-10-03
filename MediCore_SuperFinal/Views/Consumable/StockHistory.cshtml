@@ -22,12 +22,12 @@
         {
             foreach (var ward in Model.Requests.Select(r => r.Ward).Where(w => w != null).Distinct())
             {
-        <option value="@ward.WardID" selected="@(Model.WardId==ward.WardID)">@ward.WardName</option>
+                <option value="@ward.WardID" selected="@(Model.WardId==ward.WardID)">@ward.WardName</option>
             }
         }
     </select>
     <button type="submit" class="btn btn-primary">Apply</button>
-    <a asp-action="PrintStockHistory" asp-route-filter="@Model.Filter" asp-route-wardId="@Model.WardId" class="btn btn-secondary" target="_blank">Print</a>
+    <button class="btn btn-dark ms-auto no-print" onclick="window.print()">Print History</button>
 </form>
 
 <hr />
@@ -48,14 +48,14 @@
     <tbody>
         @foreach (var r in Model.Requests)
         {
-        <tr>
-            <td>@r.Consumable?.Name</td>
-            <td>@r.RequestedQuantity</td>
-            <td>@r.Ward?.WardName</td>
-            <td>@r.RequestedById</td>
-            <td>@r.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
-            <td>@(r.IsReceived ? "Received" : "Waiting")</td>
-        </tr>
+            <tr>
+                <td>@r.Consumable?.Name</td>
+                <td>@r.RequestedQuantity</td>
+                <td>@r.Ward?.WardName</td>
+                <td>@r.RequestedById</td>
+                <td>@r.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@(r.IsReceived ? "Received" : "Waiting")</td>
+            </tr>
         }
     </tbody>
 </table>
@@ -75,13 +75,13 @@
     <tbody>
         @foreach (var s in Model.StockHistories)
         {
-        <tr>
-            <td>@s.Consumable?.Name</td>
-            <td>@s.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
-            <td>@s.PreviousQuantityOnHand</td>
-            <td>@s.NewQuantityOnHand</td>
-            <td>@s.Notes</td>
-        </tr>
+            <tr>
+                <td>@s.Consumable?.Name</td>
+                <td>@s.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@s.PreviousQuantityOnHand</td>
+                <td>@s.NewQuantityOnHand</td>
+                <td>@s.Notes</td>
+            </tr>
         }
     </tbody>
 </table>
@@ -96,7 +96,7 @@
         <ul>
             @foreach (var kv in Model.RequestsPerWard)
             {
-            <li>@kv.Key: @kv.Value requests</li>
+                <li>@kv.Key: @kv.Value requests</li>
             }
         </ul>
     </div>
@@ -105,7 +105,7 @@
         <ul>
             @foreach (var kv in Model.TopConsumables)
             {
-            <li>@kv.Key: @kv.Value units</li>
+                <li>@kv.Key: @kv.Value units</li>
             }
         </ul>
     </div>
@@ -181,5 +181,23 @@
             }
         });
     </script>
+    <style>
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printableArea, #printableArea * {
+                visibility: visible;
+            }
+
+            #printableArea {
+                position: static;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
 }
 

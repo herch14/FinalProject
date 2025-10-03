@@ -455,7 +455,7 @@ namespace MediCore_SuperFinal.Controllers
         }
         //End of Bed Management
 
-        //Employee
+        // Employee Management
         public async Task<IActionResult> EmployeeIndex(string? lastname, string? role, int? wardId, string? status)
         {
             var query = _context.Employees.Include(e => e.Ward).AsQueryable();
@@ -519,7 +519,8 @@ namespace MediCore_SuperFinal.Controllers
             return View(employee);
         }
 
-        public async Task<IActionResult> EditEmployee(int? id)
+        [HttpGet]
+        public async Task<IActionResult> EditEmp(int? id)
         {
             if (id == null) return NotFound();
 
@@ -533,7 +534,7 @@ namespace MediCore_SuperFinal.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditEmployee(int id, Employee employee)
+        public async Task<IActionResult> EditEmp(int id, Employee employee)
         {
             if (id != employee.EmployeeID)
                 return NotFound();
@@ -582,16 +583,13 @@ namespace MediCore_SuperFinal.Controllers
             return RedirectToAction(nameof(EmployeeIndex));
         }
 
-
-
-
         public IActionResult EmployeeDetails(int id)
         {
             var employee = _context.Employees.Include(e => e.Ward).FirstOrDefault(e => e.EmployeeID == id);
             if (employee == null) return NotFound();
             return View(employee);
         }
-        //End
+        //End of Employee Management
 
         //Conditions
         // GET: Conditions
@@ -884,7 +882,7 @@ namespace MediCore_SuperFinal.Controllers
 
         //Consumable
         // GET: AdminConsumables
-        public async Task<IActionResult> Index(string? name, DateTime? startDate, DateTime? endDate, int? wardId, string? status)
+        public async Task<IActionResult> ConsumablesIndex(string? name, DateTime? startDate, DateTime? endDate, int? wardId, string? status)
         {
             var query = _context.Consumables
                 .Include(c => c.Ward)
@@ -944,12 +942,12 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: AdminConsumables/Details/5
-        public async Task<IActionResult> ViewDetails(int id)
+        public async Task<IActionResult> ConsumablesViewDetails(int id)
         {
             var consumable = await _context.Consumables
                 .Include(c => c.Ward)
                 .Include(c => c.ConsumableRequests)
-                .Include(c => c.ConsumableRequests)
+                .Include(c => c.ConsumableStockHistories)
                 .FirstOrDefaultAsync(m => m.ConsumableID == id);
 
             if (consumable == null) return NotFound();
@@ -958,7 +956,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: AdminConsumables/Create
-        public IActionResult Create()
+        public IActionResult ConsumablesCreate()
         {
             ViewBag.WardList = new SelectList(_context.Wards.ToList(), "WardID", "WardName");
             return View();
@@ -968,14 +966,14 @@ namespace MediCore_SuperFinal.Controllers
         // POST: AdminConsumables/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Consumable consumable)
+        public async Task<IActionResult> ConsumablesCreate(Consumable consumable)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(consumable);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Consumable created successfully.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(ConsumablesIndex));
             }
             ViewBag.WardList = new SelectList(_context.Wards.ToList(), "WardID", "WardName");
             return View(consumable);
@@ -983,7 +981,7 @@ namespace MediCore_SuperFinal.Controllers
 
         // GET: AdminConsumables/Edit/5
         [HttpGet]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> ConsumablesEdit(int id)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable == null) return NotFound();
@@ -994,7 +992,7 @@ namespace MediCore_SuperFinal.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Consumable consumable)
+        public async Task<IActionResult> ConsumablesEdit(int id, Consumable consumable)
         {
             if (id != consumable.ConsumableID) return NotFound();
 
@@ -1012,7 +1010,7 @@ namespace MediCore_SuperFinal.Controllers
                         return NotFound();
                     throw;
                 }
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(ConsumablesIndex));
             }
 
             ViewBag.WardList = new SelectList(_context.Wards.OrderBy(w => w.WardName).ToList(), "WardID", "WardName", consumable.WardID);
@@ -1020,7 +1018,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: AdminConsumables/Delete/5
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> ConsumablesDelete(int id)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable == null) return NotFound();
@@ -1029,7 +1027,7 @@ namespace MediCore_SuperFinal.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ToggleStatus(int id)
+        public async Task<IActionResult> ConsumablesToggleStatus(int id)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable != null)
@@ -1043,13 +1041,13 @@ namespace MediCore_SuperFinal.Controllers
                     : "Consumable deactivated successfully.";
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(ConsumablesIndex));
         }
 
         // POST: Adjust Stock (with history)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AdjustStock(int id, int adjustment, string notes)
+        public async Task<IActionResult> ConsumablesAdjustStock(int id, int adjustment, string notes)
         {
             var consumable = await _context.Consumables.FindAsync(id);
             if (consumable == null) return NotFound();
@@ -1069,13 +1067,13 @@ namespace MediCore_SuperFinal.Controllers
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Stock adjusted successfully.";
-            return RedirectToAction(nameof(ViewDetails), new { id = consumable.ConsumableID });
+            return RedirectToAction(nameof(ConsumablesViewDetails), new { id = consumable.ConsumableID });
         }
 
         // POST: Approve/Receive Consumable Request
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkRequestReceived(int requestId)
+        public async Task<IActionResult> ConsumablesMarkRequestReceived(int requestId)
         {
             var request = await _context.ConsumableRequests.FindAsync(requestId);
             if (request == null) return NotFound();
@@ -1087,24 +1085,25 @@ namespace MediCore_SuperFinal.Controllers
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Request marked as received.";
-            return RedirectToAction(nameof(ViewDetails), new { id = request.ConsumableId });
+            return RedirectToAction(nameof(ConsumablesViewDetails), new { id = request.ConsumableId });
         }
 
         // GET: AdminConsumables/History
-        public async Task<IActionResult> GlobalHistory()
+        public async Task<IActionResult> ConsumablesGlobalHistory(string? name, DateTime? startDate, DateTime? endDate)
         {
-            var consumableCreations = _context.Consumables
+            var consumableCreations = await _context.Consumables
                 .Select(c => new ConsumableHistoryViewModel
                 {
                     ActionType = "Created",
                     ConsumableName = c.Name,
                     Quantity = c.QuantityOnHand,
                     Notes = "Consumable created",
-                    DoneBy = User.Identity.Name,
+                    DoneBy = "admin@gmail.com ",
                     ActionDate = c.DateAdded
-                });
+                })
+                .ToListAsync();
 
-            var consumableRequests = _context.ConsumableRequests
+            var consumableRequests = await _context.ConsumableRequests
                 .Select(r => new ConsumableHistoryViewModel
                 {
                     ActionType = "Requested",
@@ -1113,9 +1112,10 @@ namespace MediCore_SuperFinal.Controllers
                     Notes = "Consumable requested",
                     DoneBy = r.RequestedById ?? "Unknown",
                     ActionDate = r.RequestDate
-                });
+                })
+                .ToListAsync();
 
-            var consumableReceipts = _context.ConsumableRequests
+            var consumableReceipts = await _context.ConsumableRequests
                 .Where(r => r.IsReceived)
                 .Select(r => new ConsumableHistoryViewModel
                 {
@@ -1125,41 +1125,81 @@ namespace MediCore_SuperFinal.Controllers
                     Notes = "Consumable received",
                     DoneBy = r.RequestedById ?? "Unknown",
                     ActionDate = r.DateReceived ?? r.RequestDate
-                });
+                })
+                .ToListAsync();
 
-            var stockAdjustments = _context.ConsumableStockHistories
+            var stockAdjustments = await _context.ConsumableStockHistories
                 .Select(h => new ConsumableHistoryViewModel
                 {
                     ActionType = "Stock Adjusted",
                     ConsumableName = h.Consumable != null ? h.Consumable.Name : "Unknown",
                     Quantity = h.NewQuantityOnHand - h.PreviousQuantityOnHand,
-                    Notes = h.Notes,
-                    DoneBy = h.User ?? "System",
+                    Notes = "Stock Update",
+                    DoneBy = "admin@gmail.com",
                     ActionDate = h.ChangeDate
-                });
-
-            // Combine all into one timeline
-            var history = await consumableCreations
-                .Union(consumableRequests)
-                .Union(consumableReceipts)
-                .Union(stockAdjustments)
-                .OrderByDescending(h => h.ActionDate)
+                })
                 .ToListAsync();
 
-            return View(history);
+            // Combine
+            var history = consumableCreations
+                .Concat(consumableRequests)
+                .Concat(consumableReceipts)
+                .Concat(stockAdjustments)
+                .AsQueryable();
+
+            // ✅ Apply filters
+            if (!string.IsNullOrEmpty(name))
+            {
+                history = history.Where(h => h.ConsumableName.Contains(name, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (startDate.HasValue)
+            {
+                history = history.Where(h => h.ActionDate >= startDate.Value);
+            }
+
+            if (endDate.HasValue)
+            {
+                history = history.Where(h => h.ActionDate <= endDate.Value);
+            }
+
+            // Return filtered & sorted
+            var result = history
+                .OrderByDescending(h => h.ActionDate)
+                .ToList();
+
+            // Keep filters for UI
+            ViewBag.NameFilter = name;
+            ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
+            ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
+
+            return View(result);
         }
 
+
+
         // GET: AdminConsumables/History
-        public async Task<IActionResult> History()
+        public async Task<IActionResult> ConsumablesHistory(string? name, int? wardId)
         {
-            var consumables = await _context.Consumables
+            var query = _context.Consumables
+                .Include(c => c.Ward)
                 .Include(c => c.ConsumableRequests)
-                .Include(c => c.ConsumableRequests)
-                .Include(c => c.ConsumableRequests)
-                .Include(c => c.ConsumableRequests)
-                .Include(c => c.ConsumableRequests)
-                .Include(c => c.ConsumableRequests)
-                .ToListAsync();
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(name))
+            {
+                query = query.Where(c => c.Name.Contains(name));
+            }
+
+            if (wardId.HasValue)
+            {
+                query = query.Where(c => c.WardID == wardId.Value);
+            }
+
+            ViewBag.NameFilter = name;
+            ViewBag.WardList = new SelectList(_context.Wards, "WardID", "WardName", wardId);
+
+            var consumables = await query.ToListAsync();
 
             var historyGroups = new List<ConsumableHistoryGroupViewModel>();
 
@@ -1174,7 +1214,7 @@ namespace MediCore_SuperFinal.Controllers
                     ConsumableName = c.Name,
                     Quantity = c.QuantityOnHand,
                     Notes = "Consumable created",
-                    DoneBy = "Admin",
+                    DoneBy = "admin@gmail.com",
                     ActionDate = c.DateAdded
                 });
 
@@ -1218,7 +1258,7 @@ namespace MediCore_SuperFinal.Controllers
                         ConsumableName = c.Name,
                         Quantity = h.NewQuantityOnHand - h.PreviousQuantityOnHand,
                         Notes = h.Notes,
-                        DoneBy = h.User ?? "System",
+                        DoneBy = "admin@gmail.com",
                         ActionDate = h.ChangeDate
                     });
                 }
@@ -1232,6 +1272,7 @@ namespace MediCore_SuperFinal.Controllers
 
             return View(historyGroups);
         }
+
         //End of Consumable Management
 
         // GET: Medications
@@ -1364,6 +1405,7 @@ namespace MediCore_SuperFinal.Controllers
             return RedirectToAction(nameof(MedicationIndex), new { id });
         }
         //End of Medication Management
+
         // BusinessInfo
         public IActionResult BusinessInfoIndex()
         {
@@ -1371,12 +1413,6 @@ namespace MediCore_SuperFinal.Controllers
             return View(viewModel); // <-- MUST pass the model
         }
         // END
-
-        //Medication
-        public IActionResult MedicationIndex()
-        {
-            return View();
-        }
 
     }
 }
