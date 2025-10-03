@@ -4,54 +4,112 @@
     ViewData["Title"] = "Login - MediCore";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/css/site.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-</head>
-<body>
-    <section class="container-box login-container">
-        <h2>Login to MediCore</h2>
-        <form asp-action="Login" asp-controller="Login" method="post">
+<div style="min-height: calc(100vh - 140px); display: flex; justify-content: center; align-items: flex-start; padding-top: 120px;">
+
+    <div class="login-container" style="background-color: #fff; width: 100%; max-width: 380px; padding: 35px 30px 30px 30px; border-radius: 20px; box-shadow: 0 12px 25px rgba(0,0,0,0.2); text-align: center;">
+
+        <!-- Illustration -->
+        <div class="login-illustration" style="width: 55px; height: 55px; margin: 0 auto 10px auto;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#3A8DFF">
+                <path d="M32 2L2 14v48h60V14L32 2zm0 6.18L56 16v44H8V16l24-7.82zM28 32h8v8h-8v-8zm0-12h8v8h-8v-8z" />
+            </svg>
+        </div>
+
+        <h2 style="margin-top: 10px; margin-bottom: 20px; color: #3A8DFF; font-weight: 700; font-size: 22px;">Login to MediCore</h2>
+
+        <!-- Role Tabs -->
+        <div class="role-tabs" id="roleTabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; justify-content: center;">
+            <div class="role-tab active" data-role="Admin">Admin</div>
+            <div class="role-tab" data-role="Ward-Admin">Ward Admin</div>
+            <div class="role-tab" data-role="Nurse">Nurse</div>
+            <div class="role-tab" data-role="Nursing-Sister">Nursing Sister</div>
+            <div class="role-tab" data-role="Doctor">Doctor</div>
+            <div class="role-tab" data-role="Consumable-Manager">Consumable Manager</div>
+            <div class="role-tab" data-role="Script-Manager">Script Manager</div>
+        </div>
+
+        <form asp-action="Login" asp-controller="Login" method="post" id="loginForm">
             <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <input type="hidden" name="Role" id="selectedRole" value="Admin" />
 
-            <div asp-validation-summary="All" class="error"></div>
+            <div asp-validation-summary="All" class="error" style="color: #ff4d4f; margin-bottom: 12px; font-size: 13px;"></div>
 
-            <div class="form-group">
-                <i class="fas fa-envelope"></i>
-                <label asp-for="Email">Email</label>
-                <input asp-for="Email" class="form-control" placeholder="Enter your email" required />
+            <div class="form-group" style="position: relative; margin-bottom: 18px; text-align: left;">
+                <i class="fas fa-envelope" style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); color: #3A8DFF;"></i>
+                <input asp-for="Email" class="form-control" placeholder="Email" style="width: 100%; padding: 10px 12px 10px 36px; border-radius: 10px; border: 1px solid #ccc; font-size: 14px;" required />
                 <span asp-validation-for="Email" class="error"></span>
             </div>
 
-            <div class="form-group">
-                <i class="fas fa-lock"></i>
-                <label asp-for="Password">Password</label>
-                <input asp-for="Password" class="form-control" placeholder="Enter your password" required />
+            <div class="form-group" style="position: relative; margin-bottom: 18px; text-align: left;">
+                <i class="fas fa-lock" style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); color: #3A8DFF;"></i>
+                <input asp-for="Password" type="password" class="form-control" placeholder="Password" style="width: 100%; padding: 10px 12px 10px 36px; border-radius: 10px; border: 1px solid #ccc; font-size: 14px;" required />
                 <span asp-validation-for="Password" class="error"></span>
             </div>
 
-            <div class="form-group form-check">
+            <div class="form-group form-check" style="margin-bottom: 18px;">
                 <input asp-for="RememberMe" class="form-check-input" />
                 <label asp-for="RememberMe" class="form-check-label">Remember Me</label>
             </div>
 
-            <button type="submit" class="btn-primary">Login</button>
+            <button type="submit" class="btn-primary" id="loginButton" style="width: 100%; padding: 12px; background-color: #3A8DFF; border: none; border-radius: 25px; color: #fff; font-size: 15px; font-weight: 600;">Login as Admin</button>
 
-            <div class="login-links">
-                <a href="/Login/ForgotPassword">Forgot Password?</a>
-                <a href="/Login/Register">Sign Up</a>
+            <div class="login-links" style="margin-top: 15px; display: flex; justify-content: space-between; font-size: 13px;">
+                <a href="/Login/ForgotPassword" style="color: #3A8DFF;">Forgot Password?</a>
+                <a href="/Login/Register" style="color: #3A8DFF;">Sign Up</a>
             </div>
         </form>
-    </section>
+    </div>
+</div>
 
-    <section Scripts {
-        <partial name="_ValidationScriptsPartial" />
-    </section> 
-</body>
-</html>
+<partial name="_ValidationScriptsPartial" />
+
+<script>
+    const roleTabs = document.querySelectorAll('.role-tab');
+    const selectedRoleInput = document.getElementById('selectedRole');
+    const loginButton = document.getElementById('loginButton');
+
+    roleTabs.forEach(tab => {
+        // Initial style for all tabs
+        tab.style.padding = '8px 20px';
+        tab.style.borderRadius = '50px';
+        tab.style.border = '1px solid #3A8DFF';
+        tab.style.cursor = 'pointer';
+        tab.style.fontWeight = '600';
+        tab.style.transition = 'all 0.3s ease';
+        tab.style.backgroundColor = tab.classList.contains('active') ? '#3A8DFF' : '#f1f5f9';
+        tab.style.color = tab.classList.contains('active') ? '#fff' : '#000';
+        tab.style.boxShadow = tab.classList.contains('active') ? '0 4px 12px rgba(0,0,0,0.25)' : 'none';
+
+        // Hover effect
+        tab.addEventListener('mouseenter', () => {
+            if (!tab.classList.contains('active')) {
+                tab.style.transform = 'scale(1.05)';
+                tab.style.boxShadow = '0 3px 10px rgba(0,0,0,0.15)';
+            }
+        });
+        tab.addEventListener('mouseleave', () => {
+            if (!tab.classList.contains('active')) {
+                tab.style.transform = 'scale(1)';
+                tab.style.boxShadow = 'none';
+            }
+        });
+
+        // Click to select role
+        tab.addEventListener('click', () => {
+            roleTabs.forEach(t => {
+                t.classList.remove('active');
+                t.style.backgroundColor = '#f1f5f9';
+                t.style.color = '#000';
+                t.style.boxShadow = 'none';
+            });
+
+            tab.classList.add('active');
+            tab.style.backgroundColor = '#3A8DFF';
+            tab.style.color = '#fff';
+            tab.style.boxShadow = '0 4px 12px rgba(0,0,0,0.25)';
+
+            selectedRoleInput.value = tab.dataset.role;
+            loginButton.textContent = `Login as ${tab.dataset.role}`;
+        });
+    });
+</script>

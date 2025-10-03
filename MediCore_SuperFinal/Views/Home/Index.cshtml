@@ -29,13 +29,16 @@
             position: relative;
         }
 
-        .hero::after {
-            content: '';
-            position: absolute;
-            top:0; left:0; right:0; bottom:0;
-            background-color: rgba(0, 123, 255, 0.5);
-            z-index: 0;
-        }
+            .hero::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 123, 255, 0.5);
+                z-index: 0;
+            }
 
         .hero-content {
             position: relative;
@@ -73,10 +76,10 @@
             transition: all 0.3s ease;
         }
 
-        .cta-button:hover {
-            background-color: #0d6efd;
-            color: #fff;
-        }
+            .cta-button:hover {
+                background-color: #0d6efd;
+                color: #fff;
+            }
 
         /* FEATURES SECTION */
         .container-box {
@@ -88,11 +91,11 @@
             box-shadow: 0 8px 20px rgba(0,0,0,0.1);
         }
 
-        .container-box h2 {
-            text-align: center;
-            color: #0d6efd;
-            margin-bottom: 40px;
-        }
+            .container-box h2 {
+                text-align: center;
+                color: #0d6efd;
+                margin-bottom: 40px;
+            }
 
         .features {
             display: flex;
@@ -110,25 +113,81 @@
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .feature:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            .feature:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            }
+
+            .feature i {
+                font-size: 2.5rem;
+                color: #0d6efd;
+                margin-bottom: 15px;
+            }
+
+            .feature h3 {
+                margin-bottom: 10px;
+                color: #0d6efd;
+            }
+
+            .feature p {
+                font-size: 0.95rem;
+            }
+
+        /* LOGIN ROLES CARDS */
+        .login-roles {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 40px;
         }
 
-        .feature i {
-            font-size: 2.5rem;
-            color: #0d6efd;
-            margin-bottom: 15px;
+        .role-card {
+            flex: 1 1 220px;
+            background-color: #f7f9fc;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 1s ease;
+            opacity: 0;
+            transform: translateY(30px);
         }
 
-        .feature h3 {
-            margin-bottom: 10px;
-            color: #0d6efd;
-        }
+            .role-card.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
 
-        .feature p {
-            font-size: 0.95rem;
-        }
+            .role-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            }
+
+            .role-card i {
+                font-size: 3rem;
+                color: #0d6efd;
+                margin-bottom: 15px;
+            }
+
+            .role-card h4 {
+                margin-bottom: 15px;
+                color: #0d6efd;
+            }
+
+            .role-card button {
+                padding: 10px 25px;
+                border: none;
+                border-radius: 8px;
+                background-color: #0d6efd;
+                color: white;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+                .role-card button:hover {
+                    background-color: #004bb5;
+                }
 
         /* TESTIMONIAL */
         .testimonial {
@@ -139,34 +198,34 @@
             border-radius: 15px;
         }
 
-        .testimonial blockquote {
-            font-style: italic;
-            font-size: 1.1rem;
-            margin: 0 auto 15px;
-            max-width: 700px;
-            position: relative;
-        }
+            .testimonial blockquote {
+                font-style: italic;
+                font-size: 1.1rem;
+                margin: 0 auto 15px;
+                max-width: 700px;
+                position: relative;
+            }
 
-        .testimonial blockquote::before {
-            content: "\f10d";
-            font-family: "Font Awesome 5 Free";
-            font-weight: 900;
-            position: absolute;
-            left: -30px;
-            top: -10px;
-            font-size: 2rem;
-            color: #0d6efd;
-        }
+                .testimonial blockquote::before {
+                    content: "\f10d";
+                    font-family: "Font Awesome 5 Free";
+                    font-weight: 900;
+                    position: absolute;
+                    left: -30px;
+                    top: -10px;
+                    font-size: 2rem;
+                    color: #0d6efd;
+                }
 
-        .testimonial cite {
-            display: block;
-            margin-top: 10px;
-            font-weight: 700;
-            color: #0d6efd;
-        }
+            .testimonial cite {
+                display: block;
+                margin-top: 10px;
+                font-weight: 700;
+                color: #0d6efd;
+            }
 
         /* RESPONSIVE */
-        @@media(max-width:768px) {
+        @@media(max - width:768px) {
             .hero h2 {
                 font-size: 2.2rem;
             }
@@ -175,7 +234,7 @@
                 font-size: 1rem;
             }
 
-            .features {
+            .features, .login-roles {
                 flex-direction: column;
                 align-items: center;
             }
@@ -189,9 +248,49 @@
             <h2>Welcome to MediCore</h2>
             <p>Your all-in-one solution for efficient hospital management.</p>
             <p class="animated-text">Streamline Operations | Enhance Patient Care | Secure Data</p>
-            <button class="cta-button" onclick="window.location.href='/Login/Login'">Get Started</button>
         </div>
     </section>
+
+    @* <section class="container-box" id="login-roles">
+        <h2>Login as</h2>
+        <div class="login-roles">
+            <div class="role-card">
+                <i class="fas fa-user-md"></i>
+                <h4>Doctor</h4>
+                <button onclick="window.location.href='/Login/DoctorLogin'">Login</button>
+            </div>
+            <div class="role-card">
+                <i class="fas fa-user-shield"></i>
+                <h4>Admin</h4>
+                <button onclick="window.location.href='/Login/AdminLogin'">Login</button>
+            </div>
+            <div class="role-card">
+                <i class="fas fa-user-nurse"></i>
+                <h4>Nurse</h4>
+                <button onclick="window.location.href='/Login/NurseLogin'">Login</button>
+            </div>
+            <div class="role-card">
+                <i class="fas fa-hospital-user"></i>
+                <h4>Ward Admin</h4>
+                <button onclick="window.location.href='/Login/WardAdminLogin'">Login</button>
+            </div>
+            <div class="role-card">
+                <i class="fas fa-user-nurse"></i>
+                <h4>Nursing Sister</h4>
+                <button onclick="window.location.href='/Login/NursingSisterLogin'">Login</button>
+            </div>
+            <div class="role-card">
+                <i class="fas fa-box-open"></i>
+                <h4>Consumable Manager</h4>
+                <button onclick="window.location.href='/Login/ConsumableManagerLogin'">Login</button>
+            </div>
+            <div class="role-card">
+                <i class="fas fa-file-prescription"></i>
+                <h4>Script Manager</h4>
+                <button onclick="window.location.href='/Login/ScriptManagerLogin'">Login</button>
+            </div>
+        </div>
+    </section> *@
 
     <section class="container-box" id="why-medicore">
         <h2>Why Choose MediCore?</h2>
@@ -214,6 +313,8 @@
         </div>
     </section>
 
+   
+
     <section class="container-box testimonial">
         <h2>What Our Users Say</h2>
         <blockquote>
@@ -222,5 +323,19 @@
         </blockquote>
     </section>
 
+    <script>
+        // Fade-in animation for role cards
+        const roleCards = document.querySelectorAll('.role-card');
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        roleCards.forEach(card => observer.observe(card));
+    </script>
 </body>
 </html>

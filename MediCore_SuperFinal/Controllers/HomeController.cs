@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using MediCore_SuperFinal.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +17,7 @@ namespace MediCore_SuperFinal.Controllers
         {
             return View();
         }
+
         public IActionResult About()
         {
             return View();
