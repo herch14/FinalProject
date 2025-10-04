@@ -21,46 +21,37 @@
         </div>
     </div>
 
-    <!-- Patient Info -->
-    <div class="card shadow-sm border-0 mb-5">
-        <div class="card-header bg-white fw-benzold text-primary border-0 py-3" style="font-size: 1.25rem;">
-            <i class="bi bi-person-badge"></i> Patient Information
+    <!-- Patient Details Card -->
+    <div class="card shadow-lg mb-5">
+        <div class="card-header bg-primary text-white fw-bold">
+            <i class="bi bi-person-fill"></i> Patient Information
         </div>
-        <div class="card-body row g-4 px-4 py-4">
-            <div class="col-md-6">
-                <p><strong>Name:</strong> @Model.FirstName</p>
-                <p><strong>Surname:</strong> @Model.LastName</p>
-                <p><strong>Email:</strong> <a href="mailto:@Model.Email" class="text-decoration-none">@Model.Email</a></p>
-                <p><strong>Phone:</strong> <a href="tel:@Model.PhoneNumber" class="text-decoration-none">@Model.PhoneNumber</a></p>
-            </div>
-            <div class="col-md-6">
-                <p>
-                    <strong>Age:</strong>
-                    @{
-                        int age = 0;
-                        var birthDate = Model.DateOfBirth.ToDateTime(TimeOnly.MinValue);
-                        age = today.Year - birthDate.Year;
-                        if (birthDate > today.AddYears(-age)) age--;
-                    }
-                    <span class="badge bg-secondary fs-6 rounded-pill px-3 py-2">@(age > 0 ? age.ToString() : "N/A")</span>
-                </p>
-                <p><strong>Gender:</strong> <span class="badge bg-info text-dark rounded-pill px-3 py-2">@Model.Gender</span></p>
-                <p><strong>Medical Aid:</strong> @(string.IsNullOrEmpty(Model.MedicalAid) ? "N/A" : Model.MedicalAid)</p>
-                <p><strong>Ward/Room:</strong> <span class="fw-bold">@Model.WardName</span> - Room @Model.RoomNumber</p>
-            </div>
-        </div>
-        <!-- Collapsible Additional Details -->
-        <div class="card-footer bg-white border-0">
-            <button class="btn btn-link text-primary text-decoration-none" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#additionalDetails" aria-expanded="false" aria-controls="additionalDetails">
-                <i class="bi bi-chevron-down"></i> Additional Details
-            </button>
-            <div class="collapse" id="additionalDetails">
-                <div class="pt-3 row g-4">
-                    <div class="col-md-6">
-                        <p><strong>Emergency Contact:</strong> @(Model.EmergencyPhoneNumber ?? "N/A")</p>
-                        <p><strong>Admission Date:</strong> @(Model.AdmissionDate.ToString("MMM dd, yyyy") ?? "N/A")</p>
-                    </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>First Name:</strong> @Model.FirstName</p>
+                    <p><strong>Last Name:</strong> @Model.LastName</p>
+                    <p><strong>Email:</strong> @Model.Email</p>
+                    <p><strong>Address:</strong> @Model.Address</p>
+                    <p><strong>Phone:</strong> @Model.PhoneNumber</p>
+                    <p><strong>Emergency Contact:</strong> @Model.EmergencyPhoneNumber</p>
+                </div>
+                <div class="col-md-6">
+                    <p>
+                        <strong>Age:</strong>
+                        @{
+                            var birthDate = Model.DateOfBirth.ToDateTime(new TimeOnly(0, 0));
+                            int age = today.Year - birthDate.Year;
+                            if (birthDate > today.AddYears(-age)) age--;
+                        }
+                        <span class="badge bg-info text-dark">@(age > 0 ? age.ToString() : "N/A")</span>
+                    </p>
+                    <p><strong>Gender:</strong> @Model.Gender</p>
+                    <p><strong>Medical Aid:</strong> @(string.IsNullOrWhiteSpace(Model.MedicalAid) ? "N/A" : Model.MedicalAid)</p>
+                    <p><strong>Next of Kin:</strong> @Model.NextOfKin</p>
+                    <p><strong>ID Number:</strong> @Model.IDNumber</p>
+                    <p><strong>Allergies:</strong> @(string.IsNullOrWhiteSpace(Model.Allergies) ? "N/A" : Model.Allergies)</p>
+                    <p><strong>Urgency Level:</strong> @Model.UrgencyLevel</p>
                 </div>
             </div>
         </div>

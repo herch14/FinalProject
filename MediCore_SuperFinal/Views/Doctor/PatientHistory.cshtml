@@ -6,37 +6,29 @@
     var today = DateTime.Now;
 }
 
-<div class="container py-5">
-    <h2 class="mb-4 text-primary" aria-label="Patient Visit History"><i class="bi bi-person-lines-fill me-2"></i>Patient Visit History</h2>
-
-    <!-- Patient Info -->
-    <div class="card mb-4 shadow-sm border-primary rounded-3">
-        <div class="card-body">
-            <h3 class="card-title mb-3 h4">@Model.FirstName @Model.LastName</h3>
-            <div class="row g-3">
-                <div class="col-md-3 col-sm-6">
-                    <strong>Age:</strong>
-                    @{
-                        int? age = null;
-                        if (Model.DateOfBirth != null)
-                        {
-                            var birthDate = Model.DateOfBirth.ToDateTime(new TimeOnly(0, 0));
-                            age = today.Year - birthDate.Year;
-                            if (birthDate > today.AddYears(-age.Value)) age--;
+<div class="container py-5" style="max-width: 1000px;">
+    <!-- Patient Info Banner -->
+    <div class="card shadow-lg border-0 mb-4"
+         style="background: linear-gradient(90deg, #0d6efd, #0dcaf0); color: white; border-radius: 15px; overflow: hidden;">
+        <div class="card-body d-flex align-items-center justify-content-between p-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-person-lines-fill"></i> @Model.FirstName @Model.LastName</h3>
+                <div class="opacity-75">
+                    Age: <span class="fw-semibold">
+                        @{
+                            int? age = null;
+                            if (Model.DateOfBirth != null)
+                            {
+                                var birthDate = Model.DateOfBirth.ToDateTime(new TimeOnly(0, 0));
+                                age = today.Year - birthDate.Year;
+                                if (birthDate > today.AddYears(-age.Value)) age--;
+                            }
                         }
-                    }
-                    <span aria-label="Patient Age">@(age.HasValue? age.Value.ToString() : "N/A")</span>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <strong>Gender:</strong>
-                    <span aria-label="Patient Gender">@(Model.Gender ?? "N/A")</span>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <strong>Medical Aid:</strong>
-                    <span aria-label="Medical Aid">@(Model.MedicalAid ?? "N/A")</span>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <strong>Urgency Level:</strong>
+                        @(age.HasValue? age.Value.ToString() : "N/A")
+                    </span>
+                    &nbsp;|&nbsp; Gender: <span class="fw-semibold">@Model.Gender ?? "N/A"</span>
+                    &nbsp;|&nbsp; Medical Aid: <span class="fw-semibold">@Model.MedicalAid ?? "N/A"</span>
+                    &nbsp;|&nbsp; Urgency:
                     @if (!string.IsNullOrEmpty(Model.UrgencyLevel))
                     {
                         var urgencyClass = Model.UrgencyLevel.ToLower() switch
@@ -46,21 +38,31 @@
                             "low" => "badge bg-success",
                             _ => "badge bg-secondary"
                         };
-                        <span class="@urgencyClass" aria-label="Urgency Level: @Model.UrgencyLevel">@Model.UrgencyLevel</span>
+                        <span class="@urgencyClass">@Model.UrgencyLevel</span>
                     }
                     else
                     {
-                        <span class="text-muted" aria-label="Urgency Level: Not Available">N/A</span>
+                        <span class="badge bg-secondary">N/A</span>
                     }
                 </div>
             </div>
+            <i class="bi bi-calendar2-week display-4 opacity-50"></i>
         </div>
     </div>
 
-    <!-- Visit Summary and Filters -->
-    <div class="mb-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
-            <h5>Visit Summary: <span id="visitCount">@(Model.Visits?.Count() ?? 0)</span> visits</h5>
+    <!-- Filters and Summary -->
+    <div class="card mb-4 shadow-sm border-0 rounded-4">
+        <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <input id="visitSearch" type="text" class="form-control form-control-lg rounded-pill" style="max-width: 260px;" placeholder="Search visits..." />
+                <input id="dateFilterStart" type="date" class="form-control rounded-pill" />
+                <span class="mx-1">to</span>
+                <input id="dateFilterEnd" type="date" class="form-control rounded-pill" />
+            </div>
+            <div>
+                <span class="fw-semibold">Total Visits:</span>
+                <span id="visitCount" class="badge bg-primary fs-6">@((Model.Visits?.Count() ?? 0))</span>
+            </div>
         </div>
     </div>
 
@@ -84,10 +86,10 @@
                          aria-expanded="true"
                          aria-controls="visit-@visit.VisitID"
                          role="button">
-                        <span aria-label="Visit Date">@visit.VisitDate.ToString("yyyy/MM/dd HH:mm")</span>
+                        <span><i class="bi bi-calendar-event"></i> @visit.VisitDate.ToString("yyyy/MM/dd HH:mm")</span>
                         @if (!string.IsNullOrEmpty(visit.VisitSchedule))
                         {
-                            <span class="badge bg-light text-dark" aria-label="Visit Schedule">@visit.VisitSchedule</span>
+                            <span class="badge bg-light text-dark">@visit.VisitSchedule</span>
                         }
                     </div>
                     <div id="visit-@visit.VisitID" class="collapse show">
@@ -95,19 +97,19 @@
                             <div class="row mb-2 g-3">
                                 <div class="col-md-4 col-sm-6">
                                     <strong><i class="bi bi-heart-pulse me-1"></i> BP:</strong>
-                                    <span data-bs-toggle="tooltip" title="@(visit.BloodPressure ?? "Not recorded")" aria-label="Blood Pressure">
+                                    <span data-bs-toggle="tooltip" title="@(visit.BloodPressure ?? "Not recorded")">
                                         @(visit.BloodPressure ?? "N/A")
                                     </span>
                                 </div>
                                 <div class="col-md-4 col-sm-6">
                                     <strong><i class="bi bi-heartbeat me-1"></i> HR:</strong>
-                                    <span data-bs-toggle="tooltip" title="@(visit.HeartRate ?? "Not recorded")" aria-label="Heart Rate">
+                                    <span data-bs-toggle="tooltip" title="@(visit.HeartRate ?? "Not recorded")">
                                         @(visit.HeartRate ?? "N/A")
                                     </span>
                                 </div>
                                 <div class="col-md-4 col-sm-6">
                                     <strong><i class="bi bi-thermometer me-1"></i> Temp:</strong>
-                                    <span data-bs-toggle="tooltip" title="@(visit.Temperature ?? "Not recorded")" aria-label="Temperature">
+                                    <span data-bs-toggle="tooltip" title="@(visit.Temperature ?? "Not recorded")">
                                         @(visit.Temperature ?? "N/A")
                                     </span>
                                 </div>
@@ -116,7 +118,7 @@
                             {
                                 <p class="mb-1">
                                     <strong>Diagnosis:</strong>
-                                    <span data-bs-toggle="tooltip" title="@visit.Diagnosis" aria-label="Diagnosis">
+                                    <span data-bs-toggle="tooltip" title="@visit.Diagnosis">
                                         @(visit.Diagnosis.Length > 100 ? visit.Diagnosis.Substring(0, 100) + "..." : visit.Diagnosis)
                                     </span>
                                 </p>
@@ -125,7 +127,7 @@
                             {
                                 <p class="mb-1">
                                     <strong>Treatment:</strong>
-                                    <span data-bs-toggle="tooltip" title="@visit.Treatment" aria-label="Treatment">
+                                    <span data-bs-toggle="tooltip" title="@visit.Treatment">
                                         @(visit.Treatment.Length > 100 ? visit.Treatment.Substring(0, 100) + "..." : visit.Treatment)
                                     </span>
                                 </p>
@@ -134,7 +136,7 @@
                             {
                                 <p class="mb-1">
                                     <strong>Instructions:</strong>
-                                    <span data-bs-toggle="tooltip" title="@visit.Instructions" aria-label="Instructions">
+                                    <span data-bs-toggle="tooltip" title="@visit.Instructions">
                                         @(visit.Instructions.Length > 100 ? visit.Instructions.Substring(0, 100) + "..." : visit.Instructions)
                                     </span>
                                 </p>
@@ -143,7 +145,7 @@
                             {
                                 <p class="mb-0">
                                     <strong>Medication:</strong>
-                                    <span data-bs-toggle="tooltip" title="@visit.Medication" aria-label="Medication">
+                                    <span data-bs-toggle="tooltip" title="@visit.Medication">
                                         @(visit.Medication.Length > 100 ? visit.Medication.Substring(0, 100) + "..." : visit.Medication)
                                     </span>
                                 </p>
@@ -161,40 +163,39 @@
 
     <!-- Pagination -->
     <div class="mt-3 d-flex justify-content-center">
-        <button id="loadMore" class="btn btn-outline-primary" style="display: none;" aria-label="Load more visits">Load More</button>
+        <button id="loadMore" class="btn btn-outline-primary" style="display: none;">Load More</button>
     </div>
 
-    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientID" class="btn btn-secondary mt-3" aria-label="Back to patient details">
+    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientID" class="btn btn-secondary mt-3">
         <i class="bi bi-arrow-left"></i> Back to Patient
     </a>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script type="text/typescript">
+    <script>
         // Utility function for debouncing
-        function debounce<T extends (...args: any[]) => void>(func: T, wait: number): (...args: Parameters<T>) => void {
-            let timeout: number | undefined;
-            return (...args: Parameters<T>) => {
+        function debounce(func, wait) {
+            let timeout;
+            return (...args) => {
                 clearTimeout(timeout);
                 timeout = setTimeout(() => func(...args), wait);
             };
         }
 
-        // Initialize when DOM is ready
         document.addEventListener('DOMContentLoaded', () => {
             // Initialize tooltips
             const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
             tooltipTriggerList.forEach((el) => new bootstrap.Tooltip(el));
 
             // Cache DOM elements
-            const visitSearch = document.getElementById('visitSearch') as HTMLInputElement;
-            const dateFilterStart = document.getElementById('dateFilterStart') as HTMLInputElement;
-            const dateFilterEnd = document.getElementById('dateFilterEnd') as HTMLInputElement;
-            const visitCards = document.querySelectorAll('.visit-card') as NodeListOf<HTMLElement>;
-            const loadMoreBtn = document.getElementById('loadMore') as HTMLButtonElement;
-            const visitCount = document.getElementById('visitCount') as HTMLSpanElement;
-            const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
+            const visitSearch = document.getElementById('visitSearch');
+            const dateFilterStart = document.getElementById('dateFilterStart');
+            const dateFilterEnd = document.getElementById('dateFilterEnd');
+            const visitCards = document.querySelectorAll('.visit-card');
+            const loadMoreBtn = document.getElementById('loadMore');
+            const visitCount = document.getElementById('visitCount');
+            const loadingSpinner = document.getElementById('loadingSpinner');
 
             const visitsPerPage = 5;
             let visibleVisits = visitCards.length;
@@ -252,3 +253,23 @@
         });
     </script>
 }
+
+<style>
+    .card {
+        transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(13,110,253,0.10) !important;
+            transform: translateY(-2px);
+        }
+
+    .badge {
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+    }
+
+    #visitSearch, #dateFilterStart, #dateFilterEnd {
+        min-width: 120px;
+    }
+</style>
