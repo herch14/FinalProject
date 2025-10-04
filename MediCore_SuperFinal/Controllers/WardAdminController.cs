@@ -38,17 +38,20 @@ namespace medicore1.Controllers
             // Total patients in the system
             ViewBag.TotalPatients = _context.Patients.Count();
 
-            // Patients in this ward (assuming WardID=1 for demo; replace with actual logic)
             ViewBag.PatientsInWard = _context.Patients
                 .Include(p => p.Ward)
-                .Where(p => p.WardID == 1) // Replace 1 with actual WardID logic
+                .Where(p => p.WardID == 1)
                 .Count();
 
-            // Patients admitted in the last 7 days
             var oneWeekAgo = DateOnly.FromDateTime(DateTime.Now.AddDays(-7));
             ViewBag.RecentAdmissions = _context.Patients
+                .Include(p => p.Bed)
+                .ThenInclude(b => b.Room)
+                .ThenInclude(r => r.Ward)
                 .Where(p => p.AdmissionDate >= oneWeekAgo)
-                .Count();
+                .OrderByDescending(p => p.AdmissionDate)
+                .Take(5)
+                .ToList();
 
             // Total wards in the system
             ViewBag.TotalWards = _context.Wards.Count();
@@ -184,6 +187,36 @@ namespace medicore1.Controllers
 
             // No redirect here because AJAX handles it
             return Ok();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetDischargeNotifications()
+        {
+            try
+            {
+                var pendingRequests = await _context.DischargeRequests
+                    .Where(r => !r.IsApproved)
+                    .Include(r => r.Patient)
+                    .OrderByDescending(r => r.RequestDate)
+                    .Select(r => new
+                    {
+                        RequestID = r.RequestID,
+                        PatientName = r.Patient.FullName,
+                        RequestedBy = r.RequestedBy,
+                        RequestDate = r.RequestDate,
+                        PatientID = r.PatientID,
+                        IsNew = r.RequestDate >= DateTime.Now.AddHours(-24) // Mark as new if within last 24 hours
+                    })
+                    .Take(10) // Limit to 10 most recent
+                    .ToListAsync();
+
+                return Json(pendingRequests);
+            }
+            catch (Exception ex)
+            {
+                // Log the error if you have logging configured
+                return Json(new List<object>());
+            }
         }
 
     }

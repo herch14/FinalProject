@@ -25,6 +25,7 @@ namespace MediCore_SuperFinal.Controllers
         public async Task<IActionResult> Index(string searchString)
         {
             var patients = _context.Patients
+                .Where(p => p.isActive == true)
                 .Include(p => p.Bed)
                 .ThenInclude(p => p.Room)
                 .ThenInclude(p => p.Ward)
@@ -358,6 +359,22 @@ namespace MediCore_SuperFinal.Controllers
                 .ToList();
 
             return View(patients);
+        }
+
+        // GET: Patients/PrintDetails/5
+        public async Task<IActionResult> PrintDetails(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var patient = await _context.Patients
+                .Include(p => p.Bed)
+                .ThenInclude(b => b.Room)
+                .ThenInclude(r => r.Ward)
+                .FirstOrDefaultAsync(m => m.PatientID == id);
+
+            if (patient == null) return NotFound();
+
+            return View(patient);
         }
 
 

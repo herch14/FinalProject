@@ -1,0 +1,290 @@
+﻿@model MediCore_SuperFinal.Models.Patient
+
+@{
+    Layout = null;
+    var today = DateTime.Now;
+    var birthDate = Model.DateOfBirth.ToDateTime(new TimeOnly(0, 0));
+    int age = today.Year - birthDate.Year;
+    if (birthDate > today.AddYears(-age)) age--;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Details - @Model.FullName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
+
+    <style>
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .print-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #0d6efd;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+            .header h1 {
+                color: #0d6efd;
+                margin-bottom: 5px;
+            }
+
+            .header p {
+                color: #6c757d;
+                margin: 0;
+            }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background: #0d6efd;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .info-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+            .info-row:last-child {
+                border-bottom: none;
+            }
+
+        .info-label {
+            font-weight: bold;
+            width: 200px;
+            color: #495057;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #212529;
+        }
+
+        .badge-custom {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .badge-primary {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .badge-success {
+            background: #198754;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-info {
+            background: #0dcaf0;
+            color: black;
+        }
+
+        .badge-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .print-date {
+            text-align: right;
+            color: #6c757d;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="print-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="bi bi-hospital"></i> MediCore Hospital</h1>
+            <p>Patient Medical Record</p>
+        </div>
+
+        <!-- Print Date -->
+        <div class="print-date">
+            <strong>Print Date:</strong> @DateTime.Now.ToString("dd MMMM yyyy HH:mm")
+        </div>
+
+        <!-- Patient Information Section -->
+        <div class="section">
+            <div class="section-title">
+                <i class="bi bi-person-fill"></i> Patient Information
+            </div>
+            <div class="info-row">
+                <div class="info-label">Full Name:</div>
+                <div class="info-value"><strong>@Model.FullName</strong></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">ID Number:</div>
+                <div class="info-value">@Model.IDNumber</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Date of Birth:</div>
+                <div class="info-value">@Model.DateOfBirth.ToString("dd MMM yyyy")</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Age:</div>
+                <div class="info-value"><span class="badge-custom badge-info">@age years old</span></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Gender:</div>
+                <div class="info-value">@Model.Gender</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value">@Model.Email</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Phone Number:</div>
+                <div class="info-value">@Model.PhoneNumber</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Address:</div>
+                <div class="info-value">@Model.Address</div>
+            </div>
+        </div>
+
+        <!-- Medical Information Section -->
+        <div class="section">
+            <div class="section-title">
+                <i class="bi bi-heart-pulse-fill"></i> Medical Information
+            </div>
+            <div class="info-row">
+                <div class="info-label">Medical Aid:</div>
+                <div class="info-value">@(string.IsNullOrWhiteSpace(Model.MedicalAid) ? "N/A" : Model.MedicalAid)</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Allergies:</div>
+                <div class="info-value">@(string.IsNullOrWhiteSpace(Model.Allergies) ? "None" : Model.Allergies)</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Urgency Level:</div>
+                <div class="info-value">
+                    <span class="badge-custom badge-danger">@Model.UrgencyLevel</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Contact Section -->
+        <div class="section">
+            <div class="section-title">
+                <i class="bi bi-telephone-fill"></i> Emergency Contact
+            </div>
+            <div class="info-row">
+                <div class="info-label">Next of Kin:</div>
+                <div class="info-value">@Model.NextOfKin</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Emergency Phone:</div>
+                <div class="info-value">@Model.EmergencyPhoneNumber</div>
+            </div>
+        </div>
+
+        <!-- Hospital Assignment Section -->
+        <div class="section">
+            <div class="section-title">
+                <i class="bi bi-hospital-fill"></i> Hospital Assignment
+            </div>
+            <div class="info-row">
+                <div class="info-label">Admission Date:</div>
+                <div class="info-value">@Model.AdmissionDate.ToString("dd MMM yyyy")</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Ward:</div>
+                <div class="info-value">
+                    <span class="badge-custom badge-primary">
+                        @(Model.Bed?.Room?.Ward?.WardName ?? "Not Assigned")
+                    </span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Room:</div>
+                <div class="info-value">
+                    <span class="badge-custom badge-secondary">
+                        @(Model.Bed?.Room?.RoomNumber ?? "Not Assigned")
+                    </span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Bed:</div>
+                <div class="info-value">
+                    <span class="badge-custom badge-info">
+                        @(Model.Bed != null ? $"Bed #{Model.Bed.BedNumber}" : "Not Assigned")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>MediCore Hospital System | Confidential Patient Information</p>
+            <p>This document contains sensitive medical information and should be handled accordingly.</p>
+        </div>
+
+        <!-- Print Button (Hidden when printing) -->
+        <div class="text-center mt-4 no-print">
+            <button onclick="window.print()" class="btn btn-primary btn-lg">
+                <i class="bi bi-printer-fill"></i> Print Document
+            </button>
+            <button onclick="window.close()" class="btn btn-secondary btn-lg ms-2">
+                <i class="bi bi-x-circle"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Auto-print dialog when page loads (optional)
+        // window.onload = function() { window.print(); }
+    </script>
+</body>
+</html>
