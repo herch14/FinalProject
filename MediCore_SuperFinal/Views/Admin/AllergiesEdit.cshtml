@@ -38,16 +38,6 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Severity" class="form-label fw-semibold"></label>
-                <select asp-for="Severity" class="form-select shadow-sm">
-                    <option>Mild</option>
-                    <option>Moderate</option>
-                    <option>Severe</option>
-                    <option>Life-threatening</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
                 <label asp-for="Status" class="form-label fw-semibold"></label>
                 <select asp-for="Status" class="form-select shadow-sm">
                     <option>Active</option>
@@ -67,5 +57,4 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-
 }

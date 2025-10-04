@@ -824,7 +824,7 @@ namespace MediCore_SuperFinal.Controllers
         {
             if (id == null) return NotFound();
 
-            var allergy = await _context.Allergies.FirstOrDefaultAsync(m => m.AllergyId == id);
+            var allergy = await _context.Allergies.FirstOrDefaultAsync(a => a.AllergyId == id);
             if (allergy == null) return NotFound();
 
             return View(allergy);
@@ -836,20 +836,24 @@ namespace MediCore_SuperFinal.Controllers
         public async Task<IActionResult> AllergiesDeleteConfirmed(int id)
         {
             var allergy = await _context.Allergies.FindAsync(id);
-            if (allergy != null)
+            if (allergy == null)
             {
-                allergy.Status = "Inactive"; // soft delete
-                allergy.LastUpdated = DateTime.Now;
-                allergy.LastUpdatedBy = User.Identity?.Name ?? "Admin";
-
-                _context.Update(allergy);
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = "🛑 Allergy deactivated.";
+                TempData["ErrorMessage"] = "❌ Allergy not found.";
+                return RedirectToAction(nameof(AllergiesIndex));
             }
 
+            // Soft delete
+            allergy.Status = "Inactive";
+            allergy.LastUpdated = DateTime.Now;
+            allergy.LastUpdatedBy = User.Identity?.Name ?? "Admin";
+
+            _context.Update(allergy);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "🛑 Allergy deactivated successfully.";
             return RedirectToAction(nameof(AllergiesIndex));
         }
+
 
         // GET: Allergies/Details/5
         public async Task<IActionResult> AllergiesDetails(int? id)
