@@ -148,12 +148,11 @@ namespace MediCore_SuperFinal.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("PatientId")
+                    b.Property<int?>("PatientID")
                         .HasColumnType("int");
 
                     b.Property<string>("Severity")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .HasMaxLength(20)
@@ -161,7 +160,7 @@ namespace MediCore_SuperFinal.Migrations
 
                     b.HasKey("AllergyId");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("PatientID");
 
                     b.ToTable("Allergies");
                 });
@@ -249,8 +248,7 @@ namespace MediCore_SuperFinal.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Severity")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .HasMaxLength(20)
@@ -1200,9 +1198,7 @@ namespace MediCore_SuperFinal.Migrations
                 {
                     b.HasOne("MediCore_SuperFinal.Models.Patient", "Patient")
                         .WithMany("Allergy")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PatientID");
 
                     b.Navigation("Patient");
                 });

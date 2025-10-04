@@ -14,12 +14,14 @@
         </div>
 
         <form asp-action="AllergiesCreate" method="post" class="mt-3">
+            <!-- Allergy Name -->
             <div class="mb-3">
                 <label asp-for="Name" class="form-label fw-semibold"></label>
                 <input asp-for="Name" class="form-control shadow-sm" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
 
+            <!-- Category -->
             <div class="mb-3">
                 <label asp-for="Category" class="form-label fw-semibold"></label>
                 <select asp-for="Category" class="form-select shadow-sm">
@@ -32,22 +34,14 @@
                 <span asp-validation-for="Category" class="text-danger"></span>
             </div>
 
+            <!-- Description -->
             <div class="mb-3">
                 <label asp-for="Description" class="form-label fw-semibold"></label>
-                <textarea asp-for="Description" class="form-control shadow-sm"></textarea>
+                <textarea asp-for="Description" class="form-control shadow-sm" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Severity" class="form-label fw-semibold"></label>
-                <select asp-for="Severity" class="form-select shadow-sm">
-                    <option value="">-- Select Severity --</option>
-                    <option>Mild</option>
-                    <option>Moderate</option>
-                    <option>Severe</option>
-                    <option>Life-threatening</option>
-                </select>
-                <span asp-validation-for="Severity" class="text-danger"></span>
-            </div>
+            <!-- Removed Severity section completely -->
 
             <div class="d-flex justify-content-end gap-2 mt-4">
                 <button type="submit" class="btn btn-success shadow-sm">
@@ -63,5 +57,4 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-
 }

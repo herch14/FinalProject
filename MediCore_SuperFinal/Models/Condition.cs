@@ -18,7 +18,6 @@ namespace MediCore_SuperFinal.Models
         [StringLength(500)]
         public string? Description { get; set; }
 
-        [StringLength(50)]
         public string? Severity { get; set; } // Optional: Mild, Moderate, Severe, etc.
 
         [StringLength(20)]
