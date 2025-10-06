@@ -202,7 +202,7 @@
 
                 <form method="post" asp-controller="Login" asp-action="Logout" class="m-0" onsubmit="return confirmLogout();">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill">Logout</button>
                 </form>
 
                 <script>
@@ -226,9 +226,9 @@
     </div>
 
     <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 

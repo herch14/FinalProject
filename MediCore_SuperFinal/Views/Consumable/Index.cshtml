@@ -88,17 +88,17 @@
 
                         <div class="mb-3">
                             <label>Previous Quantity On Hand</label>
-                            <input type="number" class="form-control" value="@c.QuantityOnHand" readonly id="previousQoh-@c.ConsumableID" />
+                            <input type="number" class="form-control previousQoh" value="@c.QuantityOnHand" readonly id="previousQoh-@c.ConsumableID" />
                         </div>
 
                         <div class="mb-3">
                             <label>Counted Quantity</label>
-                            <input name="countedQuantity" class="form-control" type="number" value="@c.QuantityOnHand" id="countedQoh-@c.ConsumableID" />
+                            <input name="countedQuantity" class="form-control countedQoh" type="number" value="@c.QuantityOnHand" id="countedQoh-@c.ConsumableID" />
                         </div>
 
                         <div class="mb-3">
                             <label>Difference</label>
-                            <input type="text" class="form-control" id="diff-@c.ConsumableID" readonly />
+                            <input type="text" class="form-control diffQoh" id="diff-@c.ConsumableID" readonly />
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -109,22 +109,24 @@
             </div>
         </div>
     </div>
-
+}
+@section Scripts {
     <script>
-        const countedInput = document.getElementById("countedQoh-@c.ConsumableID");
-        const previousInput = document.getElementById("previousQoh-@c.ConsumableID");
-        const diffInput = document.getElementById("diff-@c.ConsumableID");
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".countedQoh").forEach(input => {
+                input.addEventListener("input", function () {
+                    const id = input.id.split("-")[1];
+                    const previousInput = document.getElementById(`previousQoh-${id}`);
+                    const diffInput = document.getElementById(`diff-${id}`);
 
-        function updateDiff() {
-            const previous = parseInt(previousInput.value) || 0;
-            const counted = parseInt(countedInput.value) || 0;
-            const diff = counted - previous;
+                    const previous = parseInt(previousInput.value) || 0;
+                    const counted = parseInt(input.value) || 0;
+                    const diff = counted - previous;
 
-            diffInput.value = (diff >= 0 ? "+" : "") + diff;
-            diffInput.style.color = diff > 0 ? "green" : diff < 0 ? "red" : "gray";
-        }
-
-        countedInput.addEventListener("input", updateDiff);
-        updateDiff();
+                    diffInput.value = (diff >= 0 ? "+" : "") + diff;
+                    diffInput.style.color = diff > 0 ? "green" : diff < 0 ? "red" : "gray";
+                });
+            });
+        });
     </script>
 }

@@ -212,13 +212,13 @@
                         <li class="dropdown-header">New Scripts</li>
                         <div id="notificationItems"></div>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-center" href="/Script/Verify">View all</a></li>
+                        <li><a class="dropdown-item text-center" href="/Script/Index">View all</a></li>
                     </ul>
                 </div>
 
 
                 <!-- Logout -->
-                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
+                <button type="button" class="btn btn-danger btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
             </div>
         </nav>
 
@@ -275,7 +275,6 @@
             document.querySelector('.toggle-btn').setAttribute('aria-expanded', !collapsed);
         }
 
-        // Option 3: Always start expanded on page load
         applySidebarState(false);
 
         function toggleSidebar() {
@@ -287,8 +286,9 @@
             sidebar.classList.toggle('show');
         }
 
-        // Notification Script
-                async function loadScriptNotifications() {
+
+                // Notification Script
+        async function loadScriptNotifications() {
             try {
                 const response = await fetch('/Script/GetNewScripts');
                 const data = await response.json();
@@ -303,26 +303,36 @@
 
                     data.forEach(script => {
                         const li = document.createElement('li');
+                        const date = new Date(script.dateWritten);
+                        const formattedDate = isNaN(date) ? 'Unknown date' : date.toLocaleDateString();
+
                         li.innerHTML = `
-                            <a class="dropdown-item" href="/Script/Verify/${script.PrescriptionId}">
-                                Script #${script.PrescriptionId} - ${script.Patient.FullName} <span class="badge bg-primary">New</span>
-                            </a>`;
+                            <a class="dropdown-item" href="/Script/Index/${script.prescriptionId}">
+                                Dr. ${script.doctorName} prescribed ${script.medication} to ${script.patientName} on ${formattedDate}
+                                <span class="badge bg-primary">New</span>
+                            </a>
+                        `;
                         itemsContainer.appendChild(li);
                     });
                 } else {
                     badge.textContent = '';
-                    itemsContainer.innerHTML = '<li class="dropdown-item text-muted">No new scripts</li>';
+                    itemsContainer.innerHTML = `<li class="dropdown-item text-muted">No new scripts</li>`;
                 }
             } catch (err) {
                 console.error('Error loading script notifications:', err);
             }
         }
 
+
+
+
         // Initial load
         loadScriptNotifications();
 
         // Refresh every 15 seconds for new scripts
         setInterval(loadScriptNotifications, 15000);
+
+
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

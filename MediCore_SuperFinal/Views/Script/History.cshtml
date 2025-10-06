@@ -46,7 +46,14 @@
             Verified
         </button>
     </form>
-    <button class="btn btn-dark ms-auto no-print" onclick="window.print()">Print History</button>
+    <a asp-action="PrintScriptHistory"
+       asp-route-startDate="@Context.Request.Query["startDate"]"
+       asp-route-endDate="@Context.Request.Query["endDate"]"
+       asp-route-status="@Context.Request.Query["status"]"
+       class="btn btn-dark ms-auto no-print">
+        Print
+    </a>
+
 </div>
 
 <!-- Search box -->
@@ -242,4 +249,5 @@
 
         }
     </style>
+
 }
