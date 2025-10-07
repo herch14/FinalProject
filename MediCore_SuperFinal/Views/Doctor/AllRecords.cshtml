@@ -21,7 +21,6 @@
         <div class="d-flex gap-2 flex-wrap align-items-center">
             <div class="btn-group" role="group">
                 <button type="button" class="btn btn-primary toggle-table active" data-table="visits">Visits</button>
-                <button type="button" class="btn btn-primary toggle-table" data-table="treatments">Treatments</button>
                 <button type="button" class="btn btn-primary toggle-table" data-table="prescriptions">Prescriptions</button>
             </div>
             <input type="text" id="searchInput" class="form-control" placeholder="Search by patient name..." style="max-width: 200px;" />
@@ -59,34 +58,6 @@
                             <td>@visit.Treatment</td>
                             <td>@visit.Medication</td>
                             <td>@(visit.IsFollowUpRequired ? "Yes" : "No")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Treatments Table -->
-    <div class="card shadow-lg mb-5 table-container" id="treatmentsContainer" style="display: none;">
-        <div class="card-header bg-success text-white fw-bold no-print">
-            <i class="bi bi-hospital-fill"></i> Treatments
-        </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered align-middle" id="treatmentsTable">
-                <thead class="table-light">
-                    <tr>
-                        <th>Patient</th>
-                        <th>Treatment</th>
-                        <th>Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var treatment in Model.Treatments)
-                    {
-                        <tr data-date="@treatment.Timestamp.ToString("yyyy-MM-dd")">
-                            <td>@treatment.Patient.FirstName @treatment.Patient.LastName</td>
-                            <td>@treatment.Notes</td>
-                            <td>@treatment.Timestamp.ToString("MMM dd, yyyy")</td>
                         </tr>
                     }
                 </tbody>

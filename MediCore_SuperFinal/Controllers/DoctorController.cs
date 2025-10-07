@@ -87,18 +87,6 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // ===========================
-        // TREATMENTS
-        // ===========================
-        public async Task<IActionResult> Treatments()
-        {
-            var treatments = await _context.Treatments
-                                           .Include(t => t.Patient)
-                                           .OrderByDescending(t => t.Timestamp)
-                                           .ToListAsync();
-            return View(treatments);
-        }
-
-        // ===========================
         // PRESCRIPTIONS
         // ===========================
         public async Task<IActionResult> Prescriptions()
@@ -368,7 +356,6 @@ namespace MediCore_SuperFinal.Controllers
             var model = new AllRecordsViewModel
             {
                 Visits = await _context.Visits.Include(v => v.Patient).ToListAsync(),
-                Treatments = await _context.Treatments.Include(t => t.Patient).ToListAsync(),
                 Prescriptions = await _context.Prescriptions.Include(p => p.Patient).Include(p => p.Doctor).Include(p => p.Medication).ToListAsync()
             };
             return View(model);
