@@ -1,6 +1,206 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Frequently Asked Questions";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container py-5">
+    <!-- Header Banner -->
+    <div class="card shadow-lg border-0 mb-4"
+         style="background: linear-gradient(90deg, #0d6efd, #0dcaf0); color: white; border-radius: 15px; overflow: hidden;">
+        <div class="card-body d-flex align-items-center justify-content-between p-4">
+            <div>
+                <h1 class="fw-bold mb-1"><i class="bi bi-question-circle"></i> @ViewData["Title"]</h1>
+                <p class="opacity-75 mb-0">Find answers to common questions about MediCore</p>
+            </div>
+            <i class="bi bi-patch-question display-4 opacity-50"></i>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-search text-primary"></i>
+                </span>
+                <input type="text" id="faqSearch" class="form-control border-start-0 ps-0" placeholder="Search FAQs...">
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Accordion -->
+    <div class="accordion shadow-sm" id="faqAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faq1-heading">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+                    What features does MediCore offer for managing patient records?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" aria-labelledby="faq1-heading" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <p class="text-primary fw-bold mb-3">MediCore offers comprehensive patient record management features including:</p>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Complete patient demographics and medical history</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Visit tracking with vital signs monitoring</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Prescription and medication management</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Treatment plans and follow-up scheduling</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Ward and bed assignment management</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Nursing instructions and care documentation</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Discharge planning and requests</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Secure role-based access system</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faq2-heading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                    What roles are available in MediCore?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" aria-labelledby="faq2-heading" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <p class="text-primary fw-bold mb-3">MediCore supports multiple user roles including:</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-person-badge text-primary me-2"></i>Doctors</h5>
+                                    <p class="card-text">Full patient management, prescriptions, and treatment plans</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-success">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-heart-pulse text-success me-2"></i>Nurses</h5>
+                                    <p class="card-text">Vital signs recording, medication administration</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-info">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-hospital text-info me-2"></i>Ward Admins</h5>
+                                    <p class="card-text">Patient admission, bed assignments, and discharge management</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-warning">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-gear text-warning me-2"></i>System Administrators</h5>
+                                    <p class="card-text">User management and system configuration</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faq3-heading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                    Is my data secure?
+                </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" aria-labelledby="faq3-heading" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-shield-check text-success fs-1 me-3"></i>
+                        <div>
+                            <h5 class="mb-2">Enterprise-Grade Security</h5>
+                            <p class="mb-0">MediCore uses secure authentication and data encryption to protect your information. Only authorized users can access sensitive data based on their assigned roles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faq4-heading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
+                    How do I reset my password?
+                </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" aria-labelledby="faq4-heading" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ol class="list-group list-group-numbered mb-0">
+                        <li class="list-group-item">Click on the "Forgot Password" link on the login page</li>
+                        <li class="list-group-item">Enter your registered email address</li>
+                        <li class="list-group-item">Follow the instructions sent to your email</li>
+                        <li class="list-group-item">Contact system administrator if you need further assistance</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faq5-heading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">
+                    Who do I contact for support?
+                </button>
+            </h2>
+            <div id="faq5" class="accordion-collapse collapse" aria-labelledby="faq5-heading" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-info d-flex align-items-center mb-0" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        For technical support or questions, please contact your hospital's IT department or the MediCore system administrator.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $("#faqSearch").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#faqAccordion .accordion-item").filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+}
+
+<style>
+    .accordion-button:not(.collapsed) {
+        background-color: #e7f1ff;
+        color: #0d6efd;
+    }
+
+    .accordion-button:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25);
+    }
+
+    .accordion-body {
+        padding: 1.5rem;
+    }
+
+    .list-unstyled li {
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .card {
+        transition: transform 0.2s;
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+</style>

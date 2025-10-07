@@ -7,7 +7,7 @@
 
     <!-- Bootstrap & CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site1.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600&display=swap" rel="stylesheet">
     @RenderSection("Styles", required: false) <!-- Render the Styles section -->
@@ -135,19 +135,19 @@
             <span class="link-text">Manage Users</span>
         </a>
         <a href="/Admin/WardsList" title="Manage Wards">
-            <i class="bi bi-person-plus"></i>
+            <i class="bi bi-hospital-fill"></i>
             <span class="link-text">Manage Wards</span>
         </a>
         <a href="/Admin/RoomsList" title="Manage Rooms">
-            <i class="bi bi-person-plus"></i>
+            <i class="bi bi-door-closed-fill"></i>
             <span class="link-text">Manage Rooms</span>
         </a>
         <a href="/Admin/BedsList" title="Manage Beds">
-            <i class="bi bi-person-plus"></i>
+            <i class="bi bi-segmented-nav"></i>
             <span class="link-text">Manage Beds</span>
         </a>
         <a href="/Admin/EmployeeIndex" title="Treat Patient">
-            <i class="bi bi-hospital"></i>
+            <i class="bi bi-people"></i>
             <span class="link-text">Manage Employees</span>
         </a>
         <a href="/Admin/ConsumablesIndex" title="Administer Med">
@@ -159,15 +159,15 @@
             <span class="link-text">Manage Medication</span>
         </a>
         <a href="/Admin/AllergiesIndex" title="Manage Allergies">
-            <i class="bi bi-heart-pulse"></i>
+            <i class="bi bi-clipboard2-heart"></i>
             <span class="link-text">Manage Allergies</span>
         </a>
         <a href="/Admin/ConditionsIndex" title="Manage Conditions">
-            <i class="bi bi-heart-pulse"></i>
+            <i class="bi bi-file-medical"></i>
             <span class="link-text">Manage Conditions</span>
         </a>
         <a href="/Admin/BusinessInfoIndex" title="Doctor Advice">
-            <i class="bi bi-heart-pulse"></i>
+            <i class="bi bi-building"></i>
             <span class="link-text">Manage Business Info</span>
         </a>
     </div>
@@ -200,19 +200,33 @@
                     </ul>
                 </div>
 
-                <form method="post" asp-controller="Login" asp-action="Logout" class="m-0" onsubmit="return confirmLogout();">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-danger btn-sm rounded-pill">Logout</button>
-                </form>
-
-                <script>
-                    function confirmLogout() {
-                        return confirm("Are you sure you want to logout?");
-                    }
-                </script>
+                <button type="button" class="btn btn-danger btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    Logout
+                </button>
 
             </div>
         </nav>
+
+        <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="logoutModalLabel">Confirm Logout</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to logout?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form method="post" asp-controller="Login" asp-action="Logout" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger">Logout</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <main role="main">
             @RenderBody()

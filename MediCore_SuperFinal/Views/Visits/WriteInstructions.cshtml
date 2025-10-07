@@ -5,39 +5,51 @@
     Layout = "~/Views/Shared/_DoctorLayout.cshtml";
 }
 
-<div class="container py-4" style="max-width: 800px;">
-    <div class="card shadow-sm rounded-4 border-0">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">
-                <i class="bi bi-pencil-square"></i>
-                Write Nursing Instructions for @Model.PatientName (Age: @Model.Age)
-            </h4>
+<div class="container py-5" style="max-width: 700px;">
+    <!-- Header Banner -->
+    <div class="card shadow-lg border-0 mb-4"
+         style="background: linear-gradient(90deg, #0d6efd, #0dcaf0); color: white; border-radius: 15px; overflow: hidden;">
+        <div class="card-body d-flex align-items-center justify-content-between p-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-pencil-square"></i> Write Nursing Instructions</h3>
+                <div class="opacity-75">
+                    For <span class="fw-semibold">@Model.PatientName</span> (Age: <span class="fw-semibold">@Model.Age</span>)
+                </div>
+            </div>
+            <i class="bi bi-journal-medical display-4 opacity-50"></i>
         </div>
-        <div class="card-body">
-            <form asp-action="WriteInstructions" method="post" novalidate>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card shadow-lg rounded-4 border-0">
+        <div class="card-body p-4">
+            <form asp-action="WriteInstructions" method="post" novalidate onsubmit="return confirmSaveInstructions();">
                 <input type="hidden" asp-for="PatientId" />
 
-                <div class="mb-3">
-                    <label asp-for="Instructions" class="form-label fw-semibold">
-                        Nursing Instructions <small class="text-muted">(instructions for nurses to follow)</small>
+                <div class="mb-4">
+                    <label asp-for="Instructions" class="form-label fw-semibold fs-5">
+                        Nursing Instructions
+                        <span class="text-muted fs-6">(for nurses to follow)</span>
                     </label>
-                    <textarea asp-for="Instructions" class="form-control" rows="6" placeholder="Enter diagnosis, treatment steps, medications to administer, or any patient-specific instructions for nursing staff..."></textarea>
+                    <textarea asp-for="Instructions" class="form-control form-control-lg rounded-3 shadow-sm" rows="7" placeholder="E.g. Monitor vitals every 2 hours, administer 500mg paracetamol, elevate left leg, report any abnormal findings..."></textarea>
                     <span asp-validation-for="Instructions" class="text-danger"></span>
                 </div>
 
-                <div class="form-check mb-3">
-                    <input asp-for="IsFollowUpRequired" class="form-check-input" type="checkbox" />
-                    <label asp-for="IsFollowUpRequired" class="form-check-label">Follow-up Required by Nurse</label>
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsFollowUpRequired" class="form-check-input" type="checkbox" id="followUpSwitch" />
+                    <label asp-for="IsFollowUpRequired" class="form-check-label" for="followUpSwitch">
+                        <span class="fw-semibold">Follow-up Required by Nurse</span>
+                    </label>
                     <span asp-validation-for="IsFollowUpRequired" class="text-danger"></span>
                 </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Save Nursing Instructions
-                    </button>
-                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn btn-secondary">
+                <div class="d-flex gap-3 justify-content-end">
+                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary rounded-pill px-4">
                         <i class="bi bi-x-circle"></i> Cancel
                     </a>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-save"></i> Save Instructions
+                    </button>
                 </div>
             </form>
         </div>
@@ -46,4 +58,44 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function confirmSaveInstructions() {
+            return confirm("Are you sure you want to save these nursing instructions?");
+        }
+    </script>
 }
+
+<style>
+    .form-label {
+        letter-spacing: 0.01em;
+    }
+    textarea.form-control {
+        min-height: 140px;
+        font-size: 1.1rem;
+        background: #f8fafc;
+        border: 1.5px solid #b6d4fe;
+    }
+    textarea.form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13,110,253,.1);
+        background: #fff;
+    }
+    .form-check-input:checked {
+        background-color: #0dcaf0;
+        border-color: #0dcaf0;
+    }
+    .btn-success {
+        background: linear-gradient(90deg, #0dcaf0 0%, #0d6efd 100%);
+        border: none;
+    }
+    .btn-success:hover {
+        background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);
+    }
+    .card {
+        transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .card:hover {
+        box-shadow: 0 8px 32px rgba(13,110,253,0.10) !important;
+        transform: translateY(-2px);
+    }
+</style>

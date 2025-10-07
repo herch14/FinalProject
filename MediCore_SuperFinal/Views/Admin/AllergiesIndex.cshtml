@@ -48,7 +48,6 @@
                     <tr>
                         <th>Name</th>
                         <th>Category</th>
-                        <th>Severity</th>
                         <th>Status</th>
                         <th>Last Updated</th>
                         <th>Updated By</th>
@@ -59,7 +58,7 @@
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">No allergies found.</td>
+                            <td colspan="6" class="text-center text-muted py-4">No allergies found.</td>
                         </tr>
                     }
                     else
@@ -69,7 +68,6 @@
                             <tr>
                                 <td>@item.Name</td>
                                 <td>@item.Category</td>
-                                <td>@item.Severity</td>
                                 <td class="text-center">
                                     <span class="badge @(item.Status == "Active" ? "bg-success" : "bg-danger")">
                                         @item.Status

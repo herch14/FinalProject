@@ -11,15 +11,16 @@
     <strong>Are you sure you want to deactivate this allergy?</strong>
 </div>
 
-<div class="card p-3">
+<div class="card p-3 mb-4">
     <p><strong>Name:</strong> @Model.Name</p>
     <p><strong>Category:</strong> @Model.Category</p>
-    <p><strong>Severity:</strong> @Model.Severity</p>
     <p><strong>Status:</strong> @Model.Status</p>
 </div>
 
 <form asp-action="AllergiesDelete" method="post">
-    <input type="hidden" asp-for="AllergyId" />
+    @Html.AntiForgeryToken()
+    <!-- Hidden field must match POST parameter name "id" -->
+    <input type="hidden" name="id" value="@Model.AllergyId" />
     <button type="submit" class="btn btn-danger">Yes, Deactivate</button>
     <a asp-action="AllergiesIndex" class="btn btn-secondary">Cancel</a>
 </form>

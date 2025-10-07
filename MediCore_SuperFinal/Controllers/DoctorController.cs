@@ -274,6 +274,7 @@ namespace MediCore_SuperFinal.Controllers
                                          .Include(p => p.Visits)
                                          .Include(p => p.Ward)
                                          .Include(p => p.Room)
+                                         .Where(p => p.isActive)
                                          .ToListAsync();
 
             if (TempData["Message"] != null)

@@ -15,8 +15,7 @@ namespace MediCore_SuperFinal.Models
 
         [StringLength(500)]
         public string? Description { get; set; }
-
-        [StringLength(50)]
+ 
         public string? Severity { get; set; } // Mild, Moderate, Severe, Life-threatening
 
         [StringLength(20)]
@@ -26,7 +25,7 @@ namespace MediCore_SuperFinal.Models
         public string? LastUpdatedBy { get; set; }
 
         // Foreign key
-        public int PatientID { get; set; }
+        public int? PatientID { get; set; }
         public Patient? Patient { get; set; }
     }
 }

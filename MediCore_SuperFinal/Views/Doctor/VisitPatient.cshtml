@@ -5,49 +5,51 @@
     Layout = "~/Views/Shared/_DoctorLayout.cshtml";
 }
 
-<div class="container py-5" style="max-width: 1000px;">
-    <div class="card shadow-lg border-0 rounded-4">
-        <!-- Header -->
-        <div class="card-header text-white rounded-top-4"
-             style="background: linear-gradient(135deg, #0062cc, #00bcd4);">
-            <h4 class="mb-0 d-flex align-items-center">
-                <i class="bi bi-plus-circle me-2"></i>
-                Record New Visit for <span class="fw-bold ms-2">@ViewBag.PatientName</span>
-            </h4>
+<div class="container py-5" style="max-width: 800px;">
+    <!-- Header Banner -->
+    <div class="card shadow-lg border-0 mb-4"
+         style="background: linear-gradient(135deg, #0062cc, #00bcd4); color: white; border-radius: 15px; overflow: hidden;">
+        <div class="card-body d-flex align-items-center justify-content-between p-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-plus-circle"></i> Record New Visit</h3>
+                <div class="opacity-75">
+                    For <span class="fw-semibold">@ViewBag.PatientName</span>
+                </div>
+            </div>
+            <i class="bi bi-clipboard2-pulse display-4 opacity-50"></i>
         </div>
+    </div>
 
-        <!-- Body -->
-        <div class="card-body p-5">
-            <form asp-action="VisitPatient" method="post" id="visitForm" class="needs-validation" novalidate>
+    <div class="card shadow-lg rounded-4 border-0">
+        <div class="card-body p-4">
+            <form asp-action="VisitPatient" method="post" id="visitForm" novalidate>
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="PatientID" id="patientID" />
                 <input type="hidden" asp-for="VisitDate" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
 
-                <!-- Basic Visit Details -->
-                <h5 class="text-primary mb-3"><i class="bi bi-journal-medical me-2"></i> Visit Details</h5>
+                <!-- Visit Details -->
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
-                        <label asp-for="VisitDate" class="form-label fw-bold">Visit Date</label>
-                        <input asp-for="VisitDate" type="date" class="form-control"
+                        <label asp-for="VisitDate" class="form-label fw-semibold">Visit Date</label>
+                        <input asp-for="VisitDate" type="date" class="form-control form-control-lg rounded-3 shadow-sm"
                                value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly />
                         <span asp-validation-for="VisitDate" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="Diagnosis" class="form-label fw-bold">Diagnosis</label>
-                        <textarea asp-for="Diagnosis" class="form-control"
-                                  placeholder="Enter diagnosis" rows="3"></textarea>
+                        <label asp-for="Diagnosis" class="form-label fw-semibold">Diagnosis</label>
+                        <textarea asp-for="Diagnosis" class="form-control form-control-lg rounded-3 shadow-sm"
+                                  placeholder="Enter diagnosis" rows="2"></textarea>
                         <span asp-validation-for="Diagnosis" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="Treatment" class="form-label fw-bold">Treatment</label>
-                        <textarea asp-for="Treatment" class="form-control"
-                                  placeholder="Enter treatment details" rows="3"></textarea>
+                        <label asp-for="Treatment" class="form-label fw-semibold">Treatment</label>
+                        <textarea asp-for="Treatment" class="form-control form-control-lg rounded-3 shadow-sm"
+                                  placeholder="Enter treatment details" rows="2"></textarea>
                         <span asp-validation-for="Treatment" class="text-danger small"></span>
                     </div>
-                    <!-- Medication (searchable) -->
                     <div class="col-md-6">
-                        <label asp-for="Medication" class="form-label fw-bold">Medication</label>
-                        <select asp-for="Medication" class="form-select shadow-sm medication-select"
+                        <label asp-for="Medication" class="form-label fw-semibold">Medication</label>
+                        <select asp-for="Medication" class="form-select form-select-lg rounded-3 shadow-sm medication-select"
                                 asp-items="@(new SelectList(ViewBag.Medications, "MedicationID", "DisplayName"))">
                             <option value="">-- Select Medication --</option>
                         </select>
@@ -59,20 +61,20 @@
                 <h5 class="text-primary mb-3"><i class="bi bi-heart-pulse me-2"></i> Vitals</h5>
                 <div class="row g-4 mb-4">
                     <div class="col-md-4">
-                        <label asp-for="BloodPressure" class="form-label fw-bold">Blood Pressure</label>
-                        <input asp-for="BloodPressure" class="form-control shadow-sm"
+                        <label asp-for="BloodPressure" class="form-label fw-semibold">Blood Pressure</label>
+                        <input asp-for="BloodPressure" class="form-control form-control-lg rounded-3 shadow-sm"
                                placeholder="e.g. 120/80 mmHg" />
                         <span asp-validation-for="BloodPressure" class="text-danger small"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="HeartRate" class="form-label fw-bold">Heart Rate</label>
-                        <input asp-for="HeartRate" class="form-control shadow-sm"
+                        <label asp-for="HeartRate" class="form-label fw-semibold">Heart Rate</label>
+                        <input asp-for="HeartRate" class="form-control form-control-lg rounded-3 shadow-sm"
                                placeholder="e.g. 72 bpm" />
                         <span asp-validation-for="HeartRate" class="text-danger small"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Temperature" class="form-label fw-bold">Temperature</label>
-                        <input asp-for="Temperature" class="form-control shadow-sm"
+                        <label asp-for="Temperature" class="form-label fw-semibold">Temperature</label>
+                        <input asp-for="Temperature" class="form-control form-control-lg rounded-3 shadow-sm"
                                placeholder="e.g. 36.6 °C" />
                         <span asp-validation-for="Temperature" class="text-danger small"></span>
                     </div>
@@ -83,14 +85,13 @@
                 <div class="mb-4">
                     <div class="form-check mb-2">
                         <input asp-for="IsFollowUpRequired" class="form-check-input" id="isFollowUpRequired" />
-                        <label asp-for="IsFollowUpRequired" class="form-check-label fw-bold">
+                        <label asp-for="IsFollowUpRequired" class="form-check-label fw-semibold">
                             Follow-up required?
                         </label>
                     </div>
-
                     <div id="followUpSection" class="mt-3" style="display: none;">
-                        <label for="FollowUpDate" class="form-label fw-bold">Follow-Up Date and Time</label>
-                        <input asp-for="FollowUpDate" type="datetime-local" class="form-control shadow-sm" />
+                        <label for="FollowUpDate" class="form-label fw-semibold">Follow-Up Date and Time</label>
+                        <input asp-for="FollowUpDate" type="datetime-local" class="form-control form-control-lg rounded-3 shadow-sm" />
                         <span asp-validation-for="FollowUpDate" class="text-danger small"></span>
                     </div>
                 </div>
@@ -98,10 +99,10 @@
                 <!-- Actions -->
                 <div class="d-flex justify-content-end gap-3 mt-4">
                     <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientID"
-                       class="btn btn-outline-secondary px-4">
+                       class="btn btn-outline-secondary rounded-pill px-4">
                         <i class="bi bi-x-circle"></i> Cancel
                     </a>
-                    <button type="submit" class="btn btn-success px-4">
+                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm">
                         <i class="bi bi-save"></i> Save Visit
                     </button>
                 </div>
@@ -111,74 +112,64 @@
 </div>
 
 @section Scripts {
-    @await Html.PartialAsync("_ValidationScriptsPartial")
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <partial name="_ValidationScriptsPartial" />
     <script>
-        $(document).ready(function () {
+        document.addEventListener('DOMContentLoaded', function () {
             // Toggle follow-up section
-            $('#isFollowUpRequired').on('change', function () {
-                $('#followUpSection').toggle(this.checked);
-                if (this.checked) {
-                    $('#FollowUpDate').attr('required', 'required');
+            const followUpCheckbox = document.getElementById('isFollowUpRequired');
+            const followUpSection = document.getElementById('followUpSection');
+            const followUpDate = document.getElementById('FollowUpDate');
+
+            function toggleFollowUp() {
+                if (followUpCheckbox.checked) {
+                    followUpSection.style.display = '';
+                    followUpDate.setAttribute('required', 'required');
                 } else {
-                    $('#FollowUpDate').removeAttr('required').val('');
+                    followUpSection.style.display = 'none';
+                    followUpDate.removeAttribute('required');
+                    followUpDate.value = '';
                 }
-            });
-
-            // AJAX Form Submit
-            $("#visitForm").submit(function (e) {
-                e.preventDefault();
-
-                if ($('#isFollowUpRequired').is(':checked') && !$('#FollowUpDate').val()) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Validation Error',
-                        text: 'Please select a follow-up date and time.'
-                    });
-                    return;
-                }
-
-                if (!$('#patientID').val()) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Validation Error',
-                        text: 'Patient ID is missing.'
-                    });
-                    return;
-                }
-
-                $.ajax({
-                    url: $(this).attr("action"),
-                    type: $(this).attr("method"),
-                    data: $(this).serialize(),
-                    success: function (response) {
-                        if (response.success) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Visit Recorded!',
-                                text: 'The patient visit has been saved successfully.',
-                                confirmButtonText: 'OK'
-                            }).then(() => {
-                                window.location.href = '/Doctor/PatientDetails/' + response.patientId;
-                            });
-                        } else {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Validation Error',
-                                html: response.errors ? response.errors.join('<br>') :
-                                    'Please check the form fields and try again.'
-                            });
-                        }
-                    },
-                    error: function (xhr) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Oops...',
-                            text: xhr.responseText || 'Something went wrong. Please try again.'
-                        });
-                    }
-                });
-            });
+            }
+            if (followUpCheckbox && followUpSection && followUpDate) {
+                followUpCheckbox.addEventListener('change', toggleFollowUp);
+                toggleFollowUp();
+            }
         });
     </script>
 }
+
+<style>
+    .form-label {
+        letter-spacing: 0.01em;
+    }
+
+    select.form-select, input.form-control, textarea.form-control {
+        font-size: 1.1rem;
+        background: #f8fafc;
+        border: 1.5px solid #b6d4fe;
+    }
+
+        select.form-select:focus, input.form-control:focus, textarea.form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13,110,253,.1);
+            background: #fff;
+        }
+
+    .btn-success {
+        background: linear-gradient(90deg, #0dcaf0 0%, #0d6efd 100%);
+        border: none;
+    }
+
+        .btn-success:hover {
+            background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);
+        }
+
+    .card {
+        transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(13,110,253,0.10) !important;
+            transform: translateY(-2px);
+        }
+</style>

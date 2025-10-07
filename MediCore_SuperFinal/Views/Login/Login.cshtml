@@ -5,9 +5,7 @@
 }
 
 <div style="min-height: calc(100vh - 140px); display: flex; justify-content: center; align-items: flex-start; padding-top: 120px;">
-
     <div class="login-container" style="background-color: #fff; width: 100%; max-width: 380px; padding: 35px 30px 30px 30px; border-radius: 20px; box-shadow: 0 12px 25px rgba(0,0,0,0.2); text-align: center;">
-
         <!-- Illustration -->
         <div class="login-illustration" style="width: 55px; height: 55px; margin: 0 auto 10px auto;">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#3A8DFF">
@@ -17,15 +15,17 @@
 
         <h2 style="margin-top: 10px; margin-bottom: 20px; color: #3A8DFF; font-weight: 700; font-size: 22px;">Login to MediCore</h2>
 
-        <!-- Role Tabs -->
-        <div class="role-tabs" id="roleTabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; justify-content: center;">
-            <div class="role-tab active" data-role="Admin">Admin</div>
-            <div class="role-tab" data-role="Ward-Admin">Ward Admin</div>
-            <div class="role-tab" data-role="Nurse">Nurse</div>
-            <div class="role-tab" data-role="Nursing-Sister">Nursing Sister</div>
-            <div class="role-tab" data-role="Doctor">Doctor</div>
-            <div class="role-tab" data-role="Consumable-Manager">Consumable Manager</div>
-            <div class="role-tab" data-role="Script-Manager">Script Manager</div>
+        <!-- Role Dropdown -->
+        <div class="form-group" style="margin-bottom: 20px;">
+            <select id="roleSelect" class="form-select form-select-lg shadow-sm" style="border-radius: 10px; border: 1px solid #ccc; padding: 12px; font-size: 14px; width: 100%;">
+                <option value="Admin" selected>Admin</option>
+                <option value="Ward-Admin">Ward Admin</option>
+                <option value="Nurse">Nurse</option>
+                <option value="Nursing-Sister">Nursing Sister</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Consumable-Manager">Consumable Manager</option>
+                <option value="Script-Manager">Script Manager</option>
+            </select>
         </div>
 
         <form asp-action="Login" asp-controller="Login" method="post" id="loginForm">
@@ -64,52 +64,52 @@
 <partial name="_ValidationScriptsPartial" />
 
 <script>
-    const roleTabs = document.querySelectorAll('.role-tab');
+    const roleSelect = document.getElementById('roleSelect');
     const selectedRoleInput = document.getElementById('selectedRole');
     const loginButton = document.getElementById('loginButton');
 
-    roleTabs.forEach(tab => {
-        // Initial style for all tabs
-        tab.style.padding = '8px 20px';
-        tab.style.borderRadius = '50px';
-        tab.style.border = '1px solid #3A8DFF';
-        tab.style.cursor = 'pointer';
-        tab.style.fontWeight = '600';
-        tab.style.transition = 'all 0.3s ease';
-        tab.style.backgroundColor = tab.classList.contains('active') ? '#3A8DFF' : '#f1f5f9';
-        tab.style.color = tab.classList.contains('active') ? '#fff' : '#000';
-        tab.style.boxShadow = tab.classList.contains('active') ? '0 4px 12px rgba(0,0,0,0.25)' : 'none';
+    roleSelect.addEventListener('change', function() {
+        const selectedRole = this.value;
+        selectedRoleInput.value = selectedRole;
+        loginButton.textContent = `Login as ${selectedRole.replace('-', ' ')}`;
+    });
 
-        // Hover effect
-        tab.addEventListener('mouseenter', () => {
-            if (!tab.classList.contains('active')) {
-                tab.style.transform = 'scale(1.05)';
-                tab.style.boxShadow = '0 3px 10px rgba(0,0,0,0.15)';
-            }
-        });
-        tab.addEventListener('mouseleave', () => {
-            if (!tab.classList.contains('active')) {
-                tab.style.transform = 'scale(1)';
-                tab.style.boxShadow = 'none';
-            }
-        });
+    // Add custom styling to the select dropdown
+    roleSelect.style.backgroundColor = '#f1f5f9';
+    roleSelect.style.transition = 'all 0.3s ease';
+    roleSelect.style.cursor = 'pointer';
 
-        // Click to select role
-        tab.addEventListener('click', () => {
-            roleTabs.forEach(t => {
-                t.classList.remove('active');
-                t.style.backgroundColor = '#f1f5f9';
-                t.style.color = '#000';
-                t.style.boxShadow = 'none';
-            });
+    roleSelect.addEventListener('mouseenter', () => {
+        roleSelect.style.borderColor = '#3A8DFF';
+    });
 
-            tab.classList.add('active');
-            tab.style.backgroundColor = '#3A8DFF';
-            tab.style.color = '#fff';
-            tab.style.boxShadow = '0 4px 12px rgba(0,0,0,0.25)';
+    roleSelect.addEventListener('mouseleave', () => {
+        roleSelect.style.borderColor = '#ccc';
+    });
 
-            selectedRoleInput.value = tab.dataset.role;
-            loginButton.textContent = `Login as ${tab.dataset.role}`;
-        });
+    roleSelect.addEventListener('focus', () => {
+        roleSelect.style.boxShadow = '0 0 0 0.2rem rgba(58, 141, 255, 0.25)';
+        roleSelect.style.borderColor = '#3A8DFF';
+    });
+
+    roleSelect.addEventListener('blur', () => {
+        roleSelect.style.boxShadow = 'none';
+        roleSelect.style.borderColor = '#ccc';
     });
 </script>
+
+<style>
+    .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+    }
+    .form-select:focus {
+        outline: none;
+    }
+    .form-select option {
+        padding: 10px;
+    }
+</style>
