@@ -52,17 +52,23 @@ namespace MediCore_SuperFinal.Controllers
         public async Task<JsonResult> GetNewRequests()
         {
             var newRequests = await _context.ConsumableRequests
+                .Include(r => r.Consumable)
+                .Include(r => r.Ward)
                 .Where(r => !r.IsReceived) // only new/unprocessed requests
                 .Select(r => new
                 {
                     r.ConsumableRequestId,
                     ConsumableName = r.Consumable.Name,
-                    Request = r.RequestDate
+                    RequestDate = r.RequestDate,
+                    WardName = r.Ward.WardName,
+                    RequestedBy = r.RequestedById,
+                    Quantity = r.RequestedQuantity
                 })
                 .ToListAsync();
 
             return Json(newRequests);
         }
+
         // GET: /Consumables/FilterRequests
         public async Task<IActionResult> Requests(DateTime? startDate, DateTime? endDate, bool? isReceived)
         {
@@ -287,17 +293,72 @@ namespace MediCore_SuperFinal.Controllers
             return View(vm);
         }
 
-        // Printable version (just data, no filters UI)
-        //public async Task<IActionResult> PrintStockHistory(string filter = "All", int? wardId = null)
-        //{
-        //    //return await StockHistory(filter, wardId);
-        //    return View("StockHistory");
+        [HttpGet]
+        public async Task<IActionResult> PrintStockHistory(string filter = "All", int? wardId = null)
+        {
+            // Start with all requests
+            var requestsQuery = _context.ConsumableRequests
+                .Include(r => r.Consumable)
+                .Include(r => r.Ward)
+                .AsQueryable();
 
-        //}
+            var stockHistoryQuery = _context.ConsumableStockHistories
+                .Include(s => s.Consumable)
+                .AsQueryable();
 
+            // Apply filter for date range
+            if (filter == "Month")
+            {
+                var monthAgo = DateTime.Now.AddMonths(-1);
+                requestsQuery = requestsQuery.Where(r => r.RequestDate >= monthAgo);
+                stockHistoryQuery = stockHistoryQuery.Where(s => s.ChangeDate >= monthAgo);
+            }
+            else if (filter == "Year")
+            {
+                var yearAgo = DateTime.Now.AddYears(-1);
+                requestsQuery = requestsQuery.Where(r => r.RequestDate >= yearAgo);
+                stockHistoryQuery = stockHistoryQuery.Where(s => s.ChangeDate >= yearAgo);
+            }
 
+            // Apply ward filter
+            if (wardId.HasValue)
+            {
+                requestsQuery = requestsQuery.Where(r => r.WardID == wardId.Value);
+            }
 
+            // Execute the queries
+            var requests = await requestsQuery
+                .OrderByDescending(r => r.RequestDate)
+                .ToListAsync();
 
+            var stockHistories = await stockHistoryQuery
+                .OrderByDescending(s => s.ChangeDate)
+                .ToListAsync();
+
+            // Compute statistics
+            var requestsPerWard = requests
+                .Where(r => r.Ward != null)
+                .GroupBy(r => r.Ward.WardName)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var topConsumables = requests
+                .Where(r => r.Consumable != null)
+                .GroupBy(r => r.Consumable.Name)
+                .ToDictionary(g => g.Key, g => g.Sum(r => r.RequestedQuantity));
+
+            // Build view model
+            var model = new ConsumableStockHistoryViewModel
+            {
+                Requests = requests,
+                StockHistories = stockHistories,
+                RequestsPerWard = requestsPerWard,
+                TopConsumables = topConsumables,
+                Filter = filter,
+                WardId = wardId
+            };
+
+            return View("StockHistoryPrint", model);
+        }
 
         [HttpGet]
         public async Task<IActionResult> GetCalendarEvents()

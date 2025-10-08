@@ -1044,6 +1044,20 @@ namespace MediCore_SuperFinal.Controllers
             if (consumable == null) return NotFound();
             return View(consumable);
         }
+        
+        [HttpPost]
+        public async Task<IActionResult> ConfirmConsumablesDelete(int id)
+        {
+            var consumable = await _context.Consumables.FindAsync(id);
+            
+                if (consumable == null) return NotFound();
+
+                _context.Consumables.Remove(consumable);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Medication deleted successfully.";
+                return RedirectToAction(nameof(ConsumablesIndex));
+            
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -1391,7 +1405,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // POST: Medications/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteMedicationConfirmed(int id)
         {

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Claims;
+using System.Globalization;
 
 namespace MediCore_SuperFinal.Controllers
 {
@@ -84,18 +85,6 @@ namespace MediCore_SuperFinal.Controllers
             await _context.SaveChangesAsync();
 
             return Json(new { success = true, patientId = visit.PatientID });
-        }
-
-        // ===========================
-        // TREATMENTS
-        // ===========================
-        public async Task<IActionResult> Treatments()
-        {
-            var treatments = await _context.Treatments
-                                           .Include(t => t.Patient)
-                                           .OrderByDescending(t => t.Timestamp)
-                                           .ToListAsync();
-            return View(treatments);
         }
 
         // ===========================
@@ -335,17 +324,28 @@ namespace MediCore_SuperFinal.Controllers
         // ===========================
         // DASHBOARD / HISTORY / RECORDS
         // ===========================
-        public async Task<IActionResult> DoctorDashboard(string searchString)
+        public async Task<IActionResult> DoctorDashboard(string month = null)
         {
-            var patientsQuery = _context.Patients.Include(p => p.Visits).AsQueryable();
+            var today = DateTime.Now;
+            DateTime currentMonth;
 
-            if (!string.IsNullOrWhiteSpace(searchString))
-                patientsQuery = patientsQuery.Where(p =>
-                    p.FirstName.Contains(searchString) ||
-                    p.LastName.Contains(searchString) ||
-                    p.Email.Contains(searchString));
+            // Parse the requested month or default to current month
+            if (string.IsNullOrEmpty(month) || !DateTime.TryParseExact(month, "yyyy-MM", 
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out currentMonth))
+            {
+                currentMonth = new DateTime(today.Year, today.Month, 1);
+            }
 
-            return View(await patientsQuery.ToListAsync());
+            // Store the current month in ViewData for the view
+            ViewData["CurrentMonth"] = currentMonth;
+
+            var patientsQuery = _context.Patients
+                .Include(p => p.Visits)
+                .Where(p => p.isActive)
+                .AsQueryable();
+
+            var model = await patientsQuery.ToListAsync();
+            return View(model);
         }
 
         private int CalculateAge(DateOnly dob)
@@ -367,9 +367,18 @@ namespace MediCore_SuperFinal.Controllers
         {
             var model = new AllRecordsViewModel
             {
-                Visits = await _context.Visits.Include(v => v.Patient).ToListAsync(),
-                Treatments = await _context.Treatments.Include(t => t.Patient).ToListAsync(),
-                Prescriptions = await _context.Prescriptions.Include(p => p.Patient).Include(p => p.Doctor).Include(p => p.Medication).ToListAsync()
+                Visits = await _context.Visits
+                    .Include(v => v.Patient)
+                    .Include(v => v.PrescribedMedication)  // Updated to use new navigation property
+                    .OrderByDescending(v => v.VisitDate)
+                    .ToListAsync(),
+                    
+                Prescriptions = await _context.Prescriptions
+                    .Include(p => p.Patient)
+                    .Include(p => p.Doctor)
+                    .Include(p => p.Medication)
+                    .OrderByDescending(p => p.DatePrescribed)
+                    .ToListAsync()
             };
             return View(model);
         }

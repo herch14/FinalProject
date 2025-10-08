@@ -82,19 +82,25 @@ namespace MediCore_SuperFinal.Controllers
         public async Task<JsonResult> GetNewScripts()
         {
             var newScripts = await _context.Prescriptions
-                .Where(p => p.Status == ScriptStatus.New) // only new/unprocessed scripts
+                .Include(p => p.Doctor)
+                .Include(p => p.Patient)
+                .Include(p => p.Medication)
+                .Where(p => p.Status == ScriptStatus.New)
                 .OrderByDescending(p => p.DatePrescribed)
                 .Select(p => new
                 {
                     p.PrescriptionId,
-                    DoctorName = p.Doctor.Name,
-                    PatientName = p.Patient.FullName,
+                    DoctorName = p.Doctor != null ? (p.Doctor.Name + " " + p.Doctor.Surname) : "Unknown Doctor",
+                    PatientName = p.Patient != null ? (p.Patient.FirstName + " " + p.Patient.LastName) : "Unknown Patient",
+                    Medication = p.Medication != null ? p.Medication.Name : "Unknown Medication", // adjust to your Medications model
                     DateWritten = p.DatePrescribed
                 })
                 .ToListAsync();
 
             return Json(newScripts);
         }
+
+
 
         [HttpPost]
         public async Task<IActionResult> Forward(int id)
@@ -218,7 +224,42 @@ namespace MediCore_SuperFinal.Controllers
         }
 
 
+        [HttpGet]
+        public async Task<IActionResult> PrintScriptHistory(DateTime? startDate, DateTime? endDate, string status = "")
+        {
+            // Start building query
+            var query = _context.Prescriptions
+                .Include(p => p.Patient)
+                .Include(p => p.Doctor)
+                .Include(p => p.Medication)
+                .AsQueryable();
 
+            // Apply filters
+            if (startDate.HasValue)
+                query = query.Where(p => p.DatePrescribed >= startDate.Value);
+
+            if (endDate.HasValue)
+                query = query.Where(p => p.DatePrescribed <= endDate.Value);
+
+            if (!string.IsNullOrEmpty(status))
+            {
+                if (Enum.TryParse<ScriptStatus>(status, out var parsedStatus))
+                    query = query.Where(p => p.Status == parsedStatus);
+            }
+
+            // Fetch filtered data
+            var prescriptions = await query
+                .OrderByDescending(p => p.DatePrescribed)
+                .ToListAsync();
+
+            // Pass filters to the view via ViewBag for re-display
+            ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
+            ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
+            ViewBag.Status = status;
+
+            // Return to printable view
+            return View("PrintScriptHistory", prescriptions);
+        }
 
 
         // Search scripts by optional status and date range

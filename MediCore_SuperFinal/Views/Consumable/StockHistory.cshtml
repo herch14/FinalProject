@@ -26,8 +26,14 @@
             }
         }
     </select>
-    <button type="submit" class="btn btn-primary">Apply</button>
-    <button class="btn btn-dark ms-auto no-print" onclick="window.print()">Print History</button>
+    <button type="submit" class="btn btn-dark ms-auto no-print">Apply</button>
+    <a asp-action="PrintStockHistory"
+       asp-route-filter="@Model.Filter"
+       asp-route-wardId="@Model.WardId"
+       class="btn btn-dark no-print">
+        Print
+    </a>
+
 </form>
 
 <hr />

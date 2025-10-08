@@ -26,8 +26,8 @@
                         }
                         @(age.HasValue? age.Value.ToString() : "N/A")
                     </span>
-                    &nbsp;|&nbsp; Gender: <span class="fw-semibold">@Model.Gender ?? "N/A"</span>
-                    &nbsp;|&nbsp; Medical Aid: <span class="fw-semibold">@Model.MedicalAid ?? "N/A"</span>
+                    &nbsp;|&nbsp; Gender: <span class="fw-semibold">@(Model.Gender ?? "N/A")</span>
+                    &nbsp;|&nbsp; Medical Aid: <span class="fw-semibold">@(Model.MedicalAid ?? "N/A")</span>
                     &nbsp;|&nbsp; Urgency:
                     @if (!string.IsNullOrEmpty(Model.UrgencyLevel))
                     {

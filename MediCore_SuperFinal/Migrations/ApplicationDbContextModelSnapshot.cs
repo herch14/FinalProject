@@ -999,7 +999,13 @@ namespace MediCore_SuperFinal.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("MedicationID")
+                        .HasColumnType("int");
+
                     b.Property<int>("PatientID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PrescribedMedicationMedicationID")
                         .HasColumnType("int");
 
                     b.Property<string>("Temperature")
@@ -1022,6 +1028,8 @@ namespace MediCore_SuperFinal.Migrations
                     b.HasKey("VisitID");
 
                     b.HasIndex("PatientID");
+
+                    b.HasIndex("PrescribedMedicationMedicationID");
 
                     b.ToTable("Visits");
                 });
@@ -1419,7 +1427,13 @@ namespace MediCore_SuperFinal.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MediCore_SuperFinal.Models.Medications", "PrescribedMedication")
+                        .WithMany()
+                        .HasForeignKey("PrescribedMedicationMedicationID");
+
                     b.Navigation("Patient");
+
+                    b.Navigation("PrescribedMedication");
                 });
 
             modelBuilder.Entity("MediCore_SuperFinal.Models.VitalRecord", b =>

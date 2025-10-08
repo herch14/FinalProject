@@ -1,0 +1,196 @@
+﻿@model MediCore_SuperFinal.Models.ConsumableStockHistoryViewModel
+@{
+    Layout = null; // Clean print page
+    var today = DateTime.Now.ToString("dd MMMM yyyy");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Stock History - MediCore Hospital</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .logo {
+            max-height: 80px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 6px;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            text-align: center;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+
+            footer {
+                position: fixed;
+                bottom: 0;
+                width: 100%;
+            }
+
+            table {
+                page-break-inside: auto;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+
+<body onload="window.print()">
+    <div class="container mt-4">
+
+        <!-- Header -->
+        <div class="d-flex align-items-center mb-4">
+            <img src="~/images/logo.jpg" alt="Hospital Logo" class="logo me-3" />
+            <div>
+                <h2 class="mb-0">MediCore Hospital</h2>
+                <small class="text-muted">Consumable Management System</small>
+            </div>
+        </div>
+
+        <h4 class="text-center mb-4">Stock History Report - @today</h4>
+
+        <!-- Requests Table -->
+        <h5 class="mt-4">Consumable Requests</h5>
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Consumable</th>
+                    <th>Quantity</th>
+                    <th>Ward</th>
+                    <th>Requested By</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Requests != null && Model.Requests.Any())
+                {
+                    foreach (var r in Model.Requests)
+                    {
+                        <tr>
+                            <td>@r.Consumable?.Name</td>
+                            <td>@r.RequestedQuantity</td>
+                            <td>@r.Ward?.WardName</td>
+                            <td>@r.RequestedById</td>
+                            <td>@r.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@(r.IsReceived ? "Received" : "Waiting")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center text-muted">No requests available</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Stock Changes Table -->
+        <h5 class="mt-5">Stock Changes</h5>
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Consumable</th>
+                    <th>Change Date</th>
+                    <th>Previous Qty</th>
+                    <th>New Qty</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.StockHistories != null && Model.StockHistories.Any())
+                {
+                    foreach (var s in Model.StockHistories)
+                    {
+                        <tr>
+                            <td>@s.Consumable?.Name</td>
+                            <td>@s.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@s.PreviousQuantityOnHand</td>
+                            <td>@s.NewQuantityOnHand</td>
+                            <td>@s.Notes</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="5" class="text-center text-muted">No stock changes recorded</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Stats Summary -->
+        <h5 class="mt-5">Statistics Summary</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Requests per Ward</h6>
+                <ul>
+                    @if (Model.RequestsPerWard != null && Model.RequestsPerWard.Any())
+                    {
+                        foreach (var kv in Model.RequestsPerWard)
+                        {
+                            <li>@kv.Key: @kv.Value requests</li>
+                        }
+                    }
+                    else
+                    {
+                        <li>No data available</li>
+                    }
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Most Requested Consumables</h6>
+                <ul>
+                    @if (Model.TopConsumables != null && Model.TopConsumables.Any())
+                    {
+                        foreach (var kv in Model.TopConsumables)
+                        {
+                            <li>@kv.Key: @kv.Value units</li>
+                        }
+                    }
+                    else
+                    {
+                        <li>No data available</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <hr />
+        <p>MediCore Hospital • Stock History Report • Generated on @today</p>
+    </footer>
+</body>
+</html>

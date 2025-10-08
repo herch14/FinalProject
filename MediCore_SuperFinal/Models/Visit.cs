@@ -21,7 +21,7 @@ namespace MediCore_SuperFinal.Models
         public string? Treatment { get; set; }
         [StringLength(200)]
         [Required]
-        public string? Medication { get; set; }
+        public string? Medication { get; set; }  // Keep the original string property
         [StringLength(50)]
         [Required]
         public string? BloodPressure { get; set; }
@@ -35,6 +35,9 @@ namespace MediCore_SuperFinal.Models
         [DataType(DataType.DateTime)]
         public DateTime? FollowUpDate { get; set; }
         public string? Instructions { get; set; }
+
+        public int? MedicationID { get; set; }  // Foreign key
         public virtual Patient? Patient { get; set; } // Nullable navigation property
+        public virtual Medications? PrescribedMedication { get; set; }  // Renamed navigation property
     }
 }

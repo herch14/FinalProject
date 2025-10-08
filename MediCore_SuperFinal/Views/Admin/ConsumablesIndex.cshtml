@@ -85,7 +85,7 @@
                                         Are you sure you want to delete <strong>@item.Name</strong>?
                                     </div>
                                     <div class="modal-footer">
-                                        <form asp-action="ConsumablesDelete" asp-route-id="@item.ConsumableID" method="post">
+                                        <form asp-action="ConfirmConsumablesDelete" asp-route-id="@item.ConsumableID" method="post">
                                             <button type="submit" class="btn btn-danger">Yes, Delete</button>
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                                         </form>

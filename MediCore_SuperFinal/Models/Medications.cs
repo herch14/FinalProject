@@ -35,7 +35,7 @@ namespace MediCore_SuperFinal.Models
         [Range(0, int.MaxValue)]
         public int QuantityOnHand { get; set; }  // Stock count
 
-        [Range(0, double.MaxValue)]
+        [Range(0, (double)decimal.MaxValue)]
         [Column(TypeName = "decimal(18,2)")]
         public decimal UnitPrice { get; set; }
 

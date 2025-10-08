@@ -255,6 +255,42 @@
                 return new bootstrap.Tooltip(tooltipTriggerEl);
             });
 
+            // Calendar navigation
+            function navigateMonth(direction) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentMonth = urlParams.get('month') || '@DateTime.Now.ToString("yyyy-MM")';
+                const [year, month] = currentMonth.split('-').map(n => parseInt(n));
+                
+                const date = new Date(year, month - 1);
+                date.setMonth(date.getMonth() + direction);
+                
+                const newMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                window.location.href = `?month=${newMonth}`;
+            }
+
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.target.tagName.toLowerCase() !== 'input' && 
+                    e.target.tagName.toLowerCase() !== 'textarea') {
+                    if (e.key === 'ArrowLeft') {
+                        navigateMonth(-1);
+                    } else if (e.key === 'ArrowRight') {
+                        navigateMonth(1);
+                    }
+                }
+            });
+
+            // Add click event listeners to navigation buttons
+            document.querySelector('.btn-outline-light.me-1').addEventListener('click', function(e) {
+                e.preventDefault();
+                navigateMonth(-1);
+            });
+
+            document.querySelector('.btn-outline-light:last-child').addEventListener('click', function(e) {
+                e.preventDefault();
+                navigateMonth(1);
+            });
+
             // Show notification modal only on login or if follow-ups exist for today
             var lastLogin = localStorage.getItem('lastLogin');
             var now = new Date().getTime();
