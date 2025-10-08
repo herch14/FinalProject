@@ -175,28 +175,21 @@
             </div>
 
             <div class="d-flex align-items-center gap-3 ms-auto">
-                <!-- Update the notification dropdown in the navbar -->
-<div class="dropdown">
-    <button class="btn btn-light position-relative" id="notificationBtn" 
-            data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="bi bi-bell-fill"></i>
-        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" 
-              id="notificationBadge">0</span>
-    </button>
-    <div class="dropdown-menu dropdown-menu-end shadow-lg" 
-         style="width: 300px; max-height: 400px; overflow-y: auto;">
-        <h6 class="dropdown-header">Consumable Requests</h6>
-        <div id="notificationItems">
-            <li class="dropdown-item text-muted text-center">Loading...</li>
-        </div>
-        <div class="dropdown-divider"></div>
-        <a class="dropdown-item text-center text-primary" href="/Consumable/Requests">
-            View All Requests
-        </a>
-    </div>
-</div>
+                <div class="dropdown">
+                    <button class="btn btn-light position-relative" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">0</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" id="notificationDropdown">
+                        <li class="dropdown-header">New Consumable Requests</li>
+                        <div id="notificationItems"></div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center" href="/Consumable/Requests">View all</a></li>
+                    </ul>
+                </div>
 
-                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
+
+                <button type="button" class="btn btn-danger btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
             </div>
         </nav>
 
@@ -264,42 +257,43 @@
         function toggleSidebarMobile() {
             sidebar.classList.toggle('show');
         }
-                async function loadNotifications() {
+
+                async function loadConsumableNotifications() {
             try {
                 const response = await fetch('/Consumable/GetNewRequests');
                 const data = await response.json();
 
                 const badge = document.getElementById('notificationBadge');
                 const itemsContainer = document.getElementById('notificationItems');
-                
-                itemsContainer.innerHTML = ''; // clear old items
+
+                itemsContainer.innerHTML = ''; // Clear old items
 
                 if (data.length > 0) {
                     badge.textContent = data.length;
+
                     data.forEach(req => {
                         const date = new Date(req.requestDate).toLocaleString();
                         const li = document.createElement('li');
+                        const date = new Date(req.requestDate);
+                        const formattedDate = isNaN(date) ? 'Unknown date' : date.toLocaleDateString();
+
                         li.innerHTML = `
-                            <a class="dropdown-item py-2" href="/Consumable/Requests#request-${req.consumableRequestId}">
-                                <div class="d-flex flex-column">
-                                    <div class="fw-semibold">${req.consumableName}</div>
-                                    <small class="text-muted">
-                                        ${req.quantity} units requested by ${req.wardName}
-                                        <br>
-                                        <i class="bi bi-clock-history"></i> ${date}
-                                    </small>
-                                </div>
-                            </a>`;
+                            <a class="dropdown-item" href="/Consumable/ViewRequest/${req.consumableRequestId}">
+                                ${req.consumableName} (x${req.requestedQuantity}) from ${req.wardName} on ${formattedDate}
+                                <span class="badge bg-primary">New</span>
+                            </a>
+                        `;
                         itemsContainer.appendChild(li);
                     });
                 } else {
-                    badge.style.display = 'none';
-                    itemsContainer.innerHTML = '<li class="dropdown-item text-muted py-3 text-center">No new requests</li>';
+                    badge.textContent = '';
+                    itemsContainer.innerHTML = '<li class="dropdown-item text-muted">No new consumable requests</li>';
                 }
             } catch (err) {
-                console.error('Error loading notifications:', err);
+                console.error('Error loading consumable notifications:', err);
             }
         }
+
 
         // Initial load
         loadNotifications();

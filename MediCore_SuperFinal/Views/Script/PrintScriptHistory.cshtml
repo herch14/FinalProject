@@ -1,0 +1,199 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Prescription>
+
+@{
+    Layout = null;
+    var total = Model.Count();
+    var forwarded = Model.Count(p => p.Status == ScriptStatus.ForwardedToPharmacy);
+    var received = Model.Count(p => p.Status == ScriptStatus.ReceivedFromPharmacy);
+    var verified = Model.Count(p => p.Status == ScriptStatus.Verified);
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Script History Printout</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            color: #000;
+            margin: 20px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+            .header img {
+                width: 80px;
+                height: 80px;
+                object-fit: contain;
+            }
+
+        .header-text h2 {
+            margin: 0;
+            font-size: 20pt;
+        }
+
+        .header-text p {
+            margin: 0;
+            font-size: 10pt;
+            color: #666;
+        }
+
+        .summary {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+            .summary .card {
+                border: 1px solid #ccc;
+                text-align: center;
+                padding: 10px;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #e6e6e6;
+            text-transform: uppercase;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 9pt;
+            color: #666;
+            text-align: center;
+        }
+
+        .no-print {
+            margin-bottom: 15px;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body onload="window.print()">
+
+    <!-- Back to History Button -->
+    <div class="no-print text-end mb-3">
+        <a href="@Url.Action("History", "Script")" class="btn btn-secondary btn-sm">
+            Back to History
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <img src="~/images/logo.jpg" alt="Hospital Logo" class="logo me-3" />
+        <div class="header-text">
+            <h2>Script History Report</h2>
+            <p>Generated on: @DateTime.Now.ToString("yyyy-MM-dd HH:mm")</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary row text-center">
+        <div class="col-md-3">
+            <div class="card">
+                <h5>Total</h5>
+                <p class="fw-bold">@total</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-primary">
+                <h5>Forwarded</h5>
+                <p class="fw-bold">@forwarded</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-warning">
+                <h5>Received</h5>
+                <p class="fw-bold">@received</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-success">
+                <h5>Verified</h5>
+                <p class="fw-bold">@verified</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script History Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Prescription ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Medication</th>
+                <th>Status</th>
+                <th>Date Prescribed</th>
+                <th>Date Forwarded</th>
+                <th>Date Received</th>
+                <th>Date Verified</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="9" class="text-center">No script history found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var script in Model)
+                {
+                    <tr>
+                        <td>@script.PrescriptionId</td>
+                        <td>@script.Patient?.FullName</td>
+                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
+                        <td>@script.Medication?.GenericName</td>
+                        <td>@script.Status</td>
+                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd")</td>
+                        <td>@(script.DateForwarded?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td>@(script.DateReceived?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td>@(script.DateVerified?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Hospital Script Management System | Confidential Document</p>
+        <p>© @DateTime.Now.Year MediCore Health</p>
+    </div>
+</body>
+</html>
