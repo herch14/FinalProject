@@ -32,21 +32,29 @@
 
                 <div class="mb-4">
                     <label asp-for="MedicationID" class="form-label fw-semibold fs-5">Medication</label>
-                    <select asp-for="MedicationID" asp-items="Model.Medications" class="form-select form-select-lg rounded-3 shadow-sm">
+                    <select asp-for="MedicationID" id="medicationSelect" class="form-select form-select-lg rounded-3 shadow-sm">
                         <option value="">-- Select Medication --</option>
+                        @foreach (var med in Model.Medications)
+                        {
+                            <option value="@med.Value" data-strength="@med.Text.Split(',').LastOrDefault()?.Trim().Replace(")", "")">
+                                @med.Text
+                            </option>
+                        }
                     </select>
                     <span asp-validation-for="MedicationID" class="text-danger"></span>
                 </div>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
-                        <label asp-for="Quantity" class="form-label fw-semibold"></label>
-                        <input asp-for="Quantity" type="number" class="form-control form-control-lg rounded-3 shadow-sm" min="1" max="500" />
+                        <label asp-for="Quantity" class="form-label fw-semibold">Quantity</label>
+                        <input asp-for="Quantity" id="quantityInput" type="number" class="form-control form-control-lg rounded-3 shadow-sm" 
+                               min="1" max="500" value="1" />
                         <span asp-validation-for="Quantity" class="text-danger"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Dosage" class="form-label fw-semibold"></label>
-                        <input asp-for="Dosage" class="form-control form-control-lg rounded-3 shadow-sm" placeholder="e.g. 500mg" />
+                        <label asp-for="Dosage" class="form-label fw-semibold">Dosage</label>
+                        <input asp-for="Dosage" id="dosageInput" class="form-control form-control-lg rounded-3 shadow-sm" 
+                               placeholder="e.g. 500mg" readonly />
                         <span asp-validation-for="Dosage" class="text-danger"></span>
                     </div>
                     <div class="col-md-4">
@@ -81,20 +89,26 @@
     </div>
 </div>
 
-<!-- Bootstrap Modal for Confirmation -->
-<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+<!-- Prescription Success Modal -->
+<div class="modal fade" id="prescriptionSuccessModal" tabindex="-1" aria-labelledby="prescriptionSuccessModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="confirmModalLabel"><i class="bi bi-exclamation-triangle"></i> Confirm Prescription</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content border-0">
+            <div class="modal-header bg-success text-white border-0">
+                <h5 class="modal-title" id="prescriptionSuccessModalLabel">
+                    <i class="bi bi-check-circle me-2"></i>Prescription Saved
+                </h5>
             </div>
-            <div class="modal-body">
-                Are you sure you want to save this prescription?
+            <div class="modal-body text-center py-4">
+                <div class="mb-4">
+                    <i class="bi bi-capsule text-success" style="font-size: 4rem;"></i>
+                </div>
+                <h4 class="mb-3">Prescription Created Successfully!</h4>
+                <p class="text-muted mb-0">Medication has been prescribed for <strong>@Model.PatientName</strong>.</p>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-success" id="confirmSaveBtn">Yes, Save</button>
+            <div class="modal-footer border-0 justify-content-center">
+                <button type="button" id="prescriptionDoneButton" class="btn btn-success px-4 rounded-pill">
+                    <i class="bi bi-check2"></i> Done
+                </button>
             </div>
         </div>
     </div>
@@ -104,24 +118,94 @@
     <partial name="_ValidationScriptsPartial" />
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            var form = document.getElementById('prescribeForm');
-            var modal = new bootstrap.Modal(document.getElementById('confirmModal'));
-            var confirmBtn = document.getElementById('confirmSaveBtn');
-            var shouldSubmit = false;
+            const form = document.getElementById('prescribeForm');
+            const medicationSelect = document.getElementById('medicationSelect');
+            const quantityInput = document.getElementById('quantityInput');
+            const dosageInput = document.getElementById('dosageInput');
+            const successModal = new bootstrap.Modal(document.getElementById('prescriptionSuccessModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            const doneBtn = document.getElementById('prescriptionDoneButton');
 
-            form.addEventListener('submit', function (e) {
-                if (!shouldSubmit) {
-                    e.preventDefault();
-                    modal.show();
+            // Function to update dosage based on medication strength and quantity
+            function updateDosage() {
+                const selectedOption = medicationSelect.options[medicationSelect.selectedIndex];
+                const strength = selectedOption.dataset.strength;
+                const quantity = parseInt(quantityInput.value) || 1;
+
+                if (strength) {
+                    // Extract the numeric value and unit from strength (e.g., "500mg" -> "500" and "mg")
+                    const match = strength.match(/(\d+)\s*(\w+)/);
+                    if (match) {
+                        const baseValue = parseInt(match[1]);
+                        const unit = match[2];
+                        const totalDosage = baseValue * quantity;
+                        dosageInput.value = `${totalDosage}${unit}`;
+                    } else {
+                        dosageInput.value = strength; // Fallback if pattern doesn't match
+                    }
                 } else {
-                    shouldSubmit = false; // reset for next submit
+                    dosageInput.value = '';
                 }
+            }
+
+            // Event listeners for medication selection and quantity changes
+            medicationSelect.addEventListener('change', updateDosage);
+            quantityInput.addEventListener('input', updateDosage);
+
+            // Initialize dosage if medication is pre-selected
+            if (medicationSelect.value) {
+                updateDosage();
+            }
+
+            // Form submission handling
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Show success modal
+                        successModal.show();
+                        
+                        // Set up Done button click handler
+                        doneBtn.onclick = function() {
+                            window.location.href = `/Doctor/PatientDetails/${data.patientId}`;
+                        };
+                    } else {
+                        // Handle validation errors
+                        const errorMessage = Array.isArray(data.errors) 
+                            ? data.errors.join('\n') 
+                            : 'Please check the form and try again.';
+                        alert(errorMessage);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while saving the prescription. Please try again.');
+                });
             });
 
-            confirmBtn.addEventListener('click', function () {
-                shouldSubmit = true;
-                modal.hide();
-                form.submit();
+            // Prevent modal from closing when clicking outside
+            document.getElementById('prescriptionSuccessModal').addEventListener('hide.bs.modal', function (event) {
+                if (!event.target.closeByDoneButton) {
+                    event.preventDefault();
+                }
             });
         });
     </script>
@@ -154,5 +238,46 @@
     .card:hover {
         box-shadow: 0 8px 32px rgba(13,110,253,0.10) !important;
         transform: translateY(-2px);
+    }
+    /* Add to existing styles */
+    .modal-content {
+        border-radius: 1rem;
+    }
+
+    .modal.fade .modal-dialog {
+        transition: transform 0.3s ease-out;
+    }
+
+    .modal.show .modal-dialog {
+        transform: none;
+    }
+
+    .bi-capsule {
+        animation: success-bounce 1s ease;
+    }
+
+    @@keyframes success-bounce {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-20px);
+        }
+        60% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Update modal styles */
+    .modal-header {
+        padding: 1rem 1.5rem;
+    }
+
+    .modal-body {
+        padding: 2rem 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
     }
 </style>

@@ -52,12 +52,17 @@ namespace MediCore_SuperFinal.Controllers
         public async Task<JsonResult> GetNewRequests()
         {
             var newRequests = await _context.ConsumableRequests
+                .Include(r => r.Consumable)
+                .Include(r => r.Ward)
                 .Where(r => !r.IsReceived) // only new/unprocessed requests
                 .Select(r => new
                 {
                     r.ConsumableRequestId,
                     ConsumableName = r.Consumable.Name,
-                    Request = r.RequestDate
+                    RequestDate = r.RequestDate,
+                    WardName = r.Ward.WardName,
+                    RequestedBy = r.RequestedById,
+                    Quantity = r.RequestedQuantity
                 })
                 .ToListAsync();
 
