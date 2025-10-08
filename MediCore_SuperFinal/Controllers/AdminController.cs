@@ -710,7 +710,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // POST: Conditions/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost, ActionName("ConditionsDelete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConditionsDeleteConfirmed(int id)
         {
@@ -725,6 +725,22 @@ namespace MediCore_SuperFinal.Controllers
                 _context.Update(condition);
                 await _context.SaveChangesAsync();
             }
+            return RedirectToAction(nameof(ConditionsIndex));
+        }
+        // GET: condition/Activate/5
+        public async Task<IActionResult> ConditionsActivate(int id)
+        {
+            var condition = await _context.Conditions.FindAsync(id);
+            if (condition == null) return NotFound();
+
+            condition.Status = "Active";
+            condition.LastUpdated = DateTime.Now;
+            condition.LastUpdatedBy = User.Identity?.Name ?? "Admin";
+
+            _context.Update(condition);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "✅ Condition re-activated successfully.";
             return RedirectToAction(nameof(ConditionsIndex));
         }
         //End
@@ -831,7 +847,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // POST: Allergies/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost, ActionName("AllergiesDelete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AllergiesDeleteConfirmed(int id)
         {
