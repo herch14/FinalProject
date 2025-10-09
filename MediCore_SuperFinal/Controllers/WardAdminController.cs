@@ -219,5 +219,116 @@ namespace medicore1.Controllers
             }
         }
 
+        public async Task<IActionResult> ConsumablesIndex(string? name, DateTime? startDate, DateTime? endDate, int? wardId, string? status)
+        {
+            var query = _context.Consumables
+                .Include(c => c.Ward)
+                .Include(c => c.ConsumableRequests)
+                .AsQueryable();
+
+            // Filter by name
+            if (!string.IsNullOrEmpty(name))
+            {
+                query = query.Where(c => c.Name.Contains(name));
+            }
+
+            // Filter by date range
+            if (startDate.HasValue)
+            {
+                query = query.Where(c => c.DateAdded >= startDate.Value);
+            }
+            if (endDate.HasValue)
+            {
+                query = query.Where(c => c.DateAdded <= endDate.Value);
+            }
+
+            // Filter by ward
+            if (wardId.HasValue)
+            {
+                query = query.Where(c => c.WardID == wardId.Value);
+            }
+
+            // Default to active if no status is provided
+            if (string.IsNullOrEmpty(status))
+            {
+                status = "active";
+            }
+
+            // Filter by status (active/inactive)
+            if (status == "active")
+            {
+                query = query.Where(c => c.IsActive);
+            }
+            else if (status == "inactive")
+            {
+                query = query.Where(c => !c.IsActive);
+            }
+
+            // Pass filter values back to View for persistence
+            ViewBag.NameFilter = name;
+            ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
+            ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
+            ViewBag.WardList = new SelectList(_context.Wards, "WardID", "WardName");
+            ViewBag.StatusFilter = status;
+
+            var consumables = await query
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+
+            return View(consumables);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RequestMore(int id)
+        {
+            var consumable = await _context.Consumables.FindAsync(id);
+            if (consumable == null) return NotFound();
+
+            return View(consumable);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RequestMore(int id, int qty = 0)
+        {
+            var c = await _context.Consumables.FindAsync(id);
+            if (c == null) return NotFound();
+
+            var qtyToRequest = qty > 0 ? qty : (c.ReorderLevel * 2);
+            var req = new ConsumableRequest
+            {
+                ConsumableId = c.ConsumableID,
+                RequestedQuantity = qtyToRequest,
+                RequestDate = DateTime.Now,
+                IsReceived = false
+            };
+            _context.ConsumableRequests.Add(req);
+            await _context.SaveChangesAsync();
+            return View(c);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SubmitRequestMore(int consumableId, int qty, string wardId, DateTime requestDate)
+        {
+            var c = await _context.Consumables.FindAsync(consumableId);
+            if (c == null) return NotFound();
+
+            var req = new ConsumableRequest
+            {
+                ConsumableId = c.ConsumableID,
+                RequestedQuantity = qty,
+                WardID = c.WardID,
+                RequestDate = requestDate,
+                IsReceived = false,
+                RequestedById = User?.Identity?.Name
+            };
+
+            _context.ConsumableRequests.Add(req);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Requested {qty} of {c.Name} for ward {wardId}.";
+
+            return RedirectToAction(nameof(ConsumablesIndex));
+        }
+
     }
 }

@@ -7,6 +7,10 @@
 <div class="container mt-4">
     <h2 class="mb-3">Consumables</h2>
 
+    <a asp-action="ConsumablesCreate" class="btn btn-success mt-3">+ Add New Consumable</a>
+    <a asp-action="ConsumablesHistory" class="btn btn-success mt-3">History</a>
+    <a asp-action="ConsumablesGlobalHistory" class="btn btn-success mt-3">Global History</a>
+
     <!-- Filter Form -->
     <form method="get" class="row g-3 mb-4">
         <div class="col-md-3">
@@ -99,8 +103,4 @@
             }
         </tbody>
     </table>
-
-    <a asp-action="ConsumablesCreate" class="btn btn-success mt-3">+ Add New Consumable</a>
-    <a asp-action="ConsumablesHistory" class="btn btn-success mt-3">History</a>
-    <a asp-action="ConsumablesGlobalHistory" class="btn btn-success mt-3">Global History</a>
 </div>

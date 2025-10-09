@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediCore_SuperFinal.Controllers
 {
-    [Authorize(Roles = "Consumable-Manager")]
+    [Authorize(Roles = "Consumable-Manager, Ward-Admin")]
     public class ConsumableController(ApplicationDbContext context) : Controller
     {
         //private readonly UserManager<IdentityUser> _userManager;
