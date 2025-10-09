@@ -92,6 +92,11 @@
                     padding-left: 25px;
                 }
 
+                .sidebar a.active {
+                    background-color: #0066cc; /* Medium blue color */
+                    padding-left: 25px;
+                }
+
             .sidebar.collapsed .link-text {
                 display: none;
             }
@@ -126,25 +131,69 @@
         }
 
         /* Notification dropdown */
+        .dropdown-menu {
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0;
+        }
+
         .notification-item {
-            max-width: 250px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            border-bottom: 1px solid #f0f0f0;
-            transition: background-color 0.2s;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e9ecef;
+            white-space: normal;
+            transition: all 0.2s ease;
         }
 
             .notification-item:hover {
                 background-color: #f8f9fa;
+                transform: translateY(-1px);
             }
 
-        /* Footer */
-        footer {
-            background: rgba(255,255,255,0.85);
-            padding: 10px 0;
-            border-radius: 12px;
-            margin-top: 20px;
+        .notification-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .notification-meta {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .notification-badge {
+            font-size: 0.65rem;
+            padding: 0.25em 0.6em;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.7rem;
+            padding: 0.25em 0.6em;
+        }
+
+        .notification-btn {
+            position: relative;
+            padding: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .notification-btn:hover {
+            background-color: #e9ecef;
+        }
+
+        .dropdown-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
         }
 
         @@media (max-width: 992px) {
@@ -169,10 +218,18 @@
             <i class="bi bi-list" id="toggle-icon"></i>
         </button>
         <h4 class="sidebar-header"><i class="bi bi-hospital"></i> <span class="link-text">Doctor Panel</span></h4>
-        <a href="/Doctor/DoctorDashboard"><i class="bi bi-speedometer2"></i> <span class="link-text">Dashboard</span></a>
-        <a href="/Doctor/PatientList"><i class="bi bi-people"></i> <span class="link-text">Patients</span></a>
-        <a href="/Doctor/AllRecords"><i class="bi bi-folder2-open"></i> <span class="link-text">All Records</span></a>
-        <a href="/Doctor/Schedule"><i class="bi bi-calendar-event"></i> <span class="link-text">Visit Schedule</span></a>
+        <a href="/Doctor/DoctorDashboard" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "DoctorDashboard" ? "active" : "")">
+            <i class="bi bi-speedometer2"></i> <span class="link-text">Dashboard</span>
+        </a>
+        <a href="/Doctor/PatientList" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "PatientList" ? "active" : "")">
+            <i class="bi bi-people"></i> <span class="link-text">Patients</span>
+        </a>
+        <a href="/Doctor/AllRecords" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "AllRecords" ? "active" : "")">
+            <i class="bi bi-folder2-open"></i> <span class="link-text">All Records</span>
+        </a>
+        <a href="/Doctor/Schedule" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Schedule" ? "active" : "")">
+            <i class="bi bi-calendar-event"></i> <span class="link-text">Visit Schedule</span>
+        </a>
     </div>
 
     <!-- Main Content -->
@@ -189,14 +246,24 @@
             <div class="d-flex align-items-center gap-3 ms-auto">
                 <!-- Notifications -->
                 <div class="dropdown">
-                    <button class="btn btn-light position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown">
-                        <i class="bi bi-bell-fill"></i>
-                        <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+                    <button class="btn btn-light notification-btn" type="button" id="notificationDropdown" aria-expanded="false" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span id="notificationBadge" class="badge rounded-pill bg-danger notification-count">0</span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-3" id="notificationList">
-                        <li><h6 class="dropdown-header">Notifications</h6></li>
-                        <li class="text-center text-muted py-2" id="noNotifications">No new follow-ups</li>
-                    </ul>
+                    <div class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="notificationDropdown">
+                        <h6 class="dropdown-header">
+                            <i class="bi bi-bell me-2"></i>Notifications
+                        </h6>
+                        <div id="notificationList">
+                            <div id="noNotifications" class="notification-item text-center text-muted">
+                                <i class="bi bi-check2-circle"></i> No new notifications
+                            </div>
+                        </div>
+                        <div class="dropdown-divider mb-0"></div>
+                        <a href="/Doctor/Schedule" class="dropdown-item text-primary text-center py-2">
+                            View All Notifications
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Logout Modal Trigger -->
@@ -210,13 +277,6 @@
         <main role="main">
             @RenderBody()
         </main>
-
-        <!-- Footer -->
-        <footer class="text-muted border-top mt-4">
-            <div class="container text-center">
-                &copy; 2025 - MediCore - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
-            </div>
-        </footer>
     </div>
 
     <!-- Logout Confirmation Modal -->
@@ -267,35 +327,69 @@
                     const notificationList = $('#notificationList');
                     const notificationBadge = $('#notificationBadge');
                     const noNotifications = $('#noNotifications');
-                    notificationList.find('.notification-item').remove();
+                    
+                    // Clear existing notifications
+                    notificationList.empty();
 
-                    if (data.length > 0) {
-                        noNotifications.hide();
+                    if (data && data.length > 0) {
+                        // Sort notifications by date, newest first
+                        data.sort((a, b) => new Date(b.followUpDate) - new Date(a.followUpDate));
+                        
                         data.forEach(item => {
                             const date = new Date(item.followUpDate);
                             const timeString = date.toLocaleString('en-US', {
-                                day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+                                weekday: 'short',
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit'
                             });
-                            const notificationText = item.isNew
-                                ? `New follow-up for ${item.patientName} on ${timeString}`
-                                : `Follow-up for ${item.patientName} on ${timeString}`;
-                            const notificationClass = item.isNew ? 'text-primary fw-semibold' : 'text-secondary';
+
+                            const isToday = new Date().toDateString() === date.toDateString();
+                            const timeDisplay = isToday ? 
+                                `Today at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` : 
+                                timeString;
+
+                            const urgencyClass = item.isUrgent ? 'bg-danger' : 'bg-primary';
                             const notificationItem = `
-                                <li>
-                                    <a class="dropdown-item notification-item ${notificationClass}" href="/Doctor/FollowUp/${item.visitID}">
-                                        ${notificationText}
-                                    </a>
-                                </li>`;
+                                <div class="notification-item" role="button" 
+                                     onclick="window.location.href='/Doctor/FollowUp/${item.visitID}'">
+                                    <div class="notification-content">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="notification-title">
+                                                ${item.patientName}
+                                                ${item.isNew ? 
+                                                    `<span class="badge ${urgencyClass} notification-badge">New</span>` : 
+                                                    ''}
+                                            </div>
+                                        </div>
+                                        <div class="notification-meta">
+                                            <i class="bi bi-clock-history"></i> ${timeDisplay}
+                                        </div>
+                                    </div>
+                                </div>`;
                             notificationList.append(notificationItem);
                         });
+
+                        // Update badge
                         notificationBadge.text(data.length).show();
+                        noNotifications.hide();
                     } else {
-                        noNotifications.show();
+                        notificationList.html(`
+                            <div id="noNotifications" class="notification-item text-center text-muted">
+                                <i class="bi bi-check2-circle"></i> No new notifications
+                            </div>
+                        `);
                         notificationBadge.hide();
                     }
                 },
-                error: function () {
-                    $('#noNotifications').show();
+                error: function (error) {
+                    console.error('Error fetching notifications:', error);
+                    $('#notificationList').html(`
+                        <div class="notification-item text-center text-danger">
+                            <i class="bi bi-exclamation-triangle"></i> Error loading notifications
+                        </div>
+                    `);
                     $('#notificationBadge').hide();
                 }
             });
@@ -303,7 +397,7 @@
 
         $(document).ready(function () {
             fetchNotifications();
-            setInterval(fetchNotifications, 30000);
+            setInterval(fetchNotifications, 30000); // Check every 30 seconds
         });
     </script>
 

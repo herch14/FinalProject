@@ -71,9 +71,17 @@
             text-decoration: none;
             transition: background-color 0.2s;
         }
-        .sidebar a:hover, .sidebar a.active {
-            background-color: #495057;
-        }
+
+            .sidebar a:hover {
+                background-color: #495057;
+                padding-left: 25px;
+            }
+
+            .sidebar a.active {
+                background-color: #0066cc; /* Medium blue color */
+                padding-left: 25px;
+            }
+
         .sidebar.collapsed .link-text { display: none; }
         .sidebar i { margin-right: 10px; }
         .sidebar.collapsed a { justify-content: center; }
@@ -92,6 +100,26 @@
         .main-wrapper.collapsed { margin-left: 60px; }
 
         nav.navbar { z-index: 1050; }
+
+        /* Dropdown menu styles */
+        .dropdown-menu {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        #notificationItems .dropdown-item {
+            white-space: normal;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        #notificationItems .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        #notificationBadge {
+            font-size: 0.65rem;
+            padding: 0.25rem 0.45rem;
+        }
 
         /* Responsive */
         @@media (max-width: 992px) {
@@ -147,19 +175,26 @@
             </div>
 
             <div class="d-flex align-items-center gap-3 ms-auto">
-                <div class="dropdown">
-                    <button class="btn btn-light position-relative" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-bell-fill fs-5"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">0</span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow" id="notificationDropdown">
-                        <li class="dropdown-header">New Consumable Requests</li>
-                        <div id="notificationItems"></div>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-center" href="/Consumable/Requests">View all</a></li>
-                    </ul>
-                </div>
-
+                <!-- Update the notification dropdown in the navbar -->
+<div class="dropdown">
+    <button class="btn btn-light position-relative" id="notificationBtn" 
+            data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-bell-fill"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" 
+              id="notificationBadge">0</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow-lg" 
+         style="width: 300px; max-height: 400px; overflow-y: auto;">
+        <h6 class="dropdown-header">Consumable Requests</h6>
+        <div id="notificationItems">
+            <li class="dropdown-item text-muted text-center">Loading...</li>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item text-center text-primary" href="/Consumable/Requests">
+            View All Requests
+        </a>
+    </div>
+</div>
 
                 <button type="button" class="btn btn-danger btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button>
             </div>
@@ -230,47 +265,48 @@
             sidebar.classList.toggle('show');
         }
 
-                async function loadConsumableNotifications() {
-            try {
-                const response = await fetch('/Consumable/GetNewRequests');
-                const data = await response.json();
+        async function loadNotifications() {
+    try {
+        const response = await fetch('/Consumable/GetNewRequests');
+        const data = await response.json();
 
-                const badge = document.getElementById('notificationBadge');
-                const itemsContainer = document.getElementById('notificationItems');
+        const badge = document.getElementById('notificationBadge');
+        const itemsContainer = document.getElementById('notificationItems');
+        
+        itemsContainer.innerHTML = ''; // clear old items
 
-                itemsContainer.innerHTML = ''; // Clear old items
-
-                if (data.length > 0) {
-                    badge.textContent = data.length;
-
-                    data.forEach(req => {
-                        const li = document.createElement('li');
-                        const date = new Date(req.requestDate);
-                        const formattedDate = isNaN(date) ? 'Unknown date' : date.toLocaleDateString();
-
-                        li.innerHTML = `
-                            <a class="dropdown-item" href="/Consumable/ViewRequest/${req.consumableRequestId}">
-                                ${req.consumableName} (x${req.requestedQuantity}) from ${req.wardName} on ${formattedDate}
-                                <span class="badge bg-primary">New</span>
-                            </a>
-                        `;
-                        itemsContainer.appendChild(li);
-                    });
-                } else {
-                    badge.textContent = '';
-                    itemsContainer.innerHTML = '<li class="dropdown-item text-muted">No new consumable requests</li>';
-                }
-            } catch (err) {
-                console.error('Error loading consumable notifications:', err);
-            }
+        if (data.length > 0) {
+            badge.textContent = data.length;
+            data.forEach(req => {
+                const date = new Date(req.requestDate).toLocaleString();
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <a class="dropdown-item py-2" href="/Consumable/Requests#request-${req.consumableRequestId}">
+                        <div class="d-flex flex-column">
+                            <div class="fw-semibold">${req.consumableName}</div>
+                            <small class="text-muted">
+                                ${req.quantity} units requested by ${req.wardName}
+                                <br>
+                                <i class="bi bi-clock-history"></i> ${date}
+                            </small>
+                        </div>
+                    </a>`;
+                itemsContainer.appendChild(li);
+            });
+        } else {
+            badge.style.display = 'none';
+            itemsContainer.innerHTML = '<li class="dropdown-item text-muted py-3 text-center">No new requests</li>';
         }
+    } catch (err) {
+        console.error('Error loading notifications:', err);
+    }
+}
 
+// Initial load
+loadNotifications();
 
-        // Initial load
-        loadNotifications();
-
-        // Optional: refresh every 15 seconds
-        setInterval(loadNotifications, 15000);
+// Refresh every 30 seconds
+setInterval(loadNotifications, 30000);
     </script>
 
     @RenderSection("Scripts", required: false)

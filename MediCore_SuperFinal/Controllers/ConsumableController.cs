@@ -54,15 +54,15 @@ namespace MediCore_SuperFinal.Controllers
             var newRequests = await _context.ConsumableRequests
                 .Include(r => r.Consumable)
                 .Include(r => r.Ward)
-                .Where(r => !r.IsReceived) // Only pending requests
-                .OrderByDescending(r => r.RequestDate)
+                .Where(r => !r.IsReceived) // only new/unprocessed requests
                 .Select(r => new
                 {
-                    consumableRequestId = r.ConsumableRequestId,
-                    consumableName = r.Consumable != null ? r.Consumable.Name : "Unknown Consumable",
-                    wardName = r.Ward != null ? r.Ward.WardName : "Unknown Ward",
-                    requestedQuantity = r.RequestedQuantity,
-                    requestDate = r.RequestDate
+                    r.ConsumableRequestId,
+                    ConsumableName = r.Consumable.Name,
+                    RequestDate = r.RequestDate,
+                    WardName = r.Ward.WardName,
+                    RequestedBy = r.RequestedById,
+                    Quantity = r.RequestedQuantity
                 })
                 .ToListAsync();
 

@@ -108,6 +108,36 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            $('form').on('submit', function(e) {
+                e.preventDefault();
+                
+                $.ajax({
+                    url: $(this).attr('action'),
+                    method: 'POST',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            // Show success modal
+                            showVisitSuccessModal(response.patientName);
+                            
+                            // Redirect after modal is hidden
+                            setTimeout(() => {
+                                window.location.href = `/Doctor/PatientHistory/${response.patientId}`;
+                            }, 3500);
+                        } else {
+                            // Handle validation errors
+                            alert('Please check the form and try again.');
+                        }
+                    },
+                    error: function() {
+                        alert('An error occurred while saving the visit. Please try again.');
+                    }
+                });
+            });
+        });
+    </script>
 }
 
 <style>

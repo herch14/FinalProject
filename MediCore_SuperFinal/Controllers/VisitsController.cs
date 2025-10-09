@@ -196,36 +196,63 @@ namespace MediCore_SuperFinal.Controllers
         {
             if (!ModelState.IsValid)
             {
-                var patient = await _context.Patients.FindAsync(viewModel.PatientID);
-                if (patient != null)
-                {
-                    viewModel.PatientName = $"{patient.FirstName} {patient.LastName}";
-                    viewModel.Age = CalculateAge(patient.DateOfBirth);
-                }
-                return View(viewModel);
+                return Json(new { 
+                    success = false, 
+                    errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList() 
+                });
             }
 
             var doctor = await GetCurrentDoctorAsync();
-            if (doctor == null) return Content("Doctor not found for current user.");
-
-            var prescription = new Prescription
+            if (doctor == null)
             {
-                PatientID = viewModel.PatientID,
-                DoctorID = doctor.DoctorID,
-                MedicationID = viewModel.MedicationID,
-                Quantity = viewModel.Quantity,
-                Dosage = viewModel.Dosage,
-                Frequency = viewModel.Frequency,
-                Duration = viewModel.Duration,
-                AdditionalNotes = viewModel.AdditionalNotes,
-                DatePrescribed = DateTime.Now,
-                Status = ScriptStatus.New
-            };
+                return Json(new { 
+                    success = false, 
+                    errors = new[] { "Doctor not found for current user." } 
+                });
+            }
 
-            _context.Prescriptions.Add(prescription);
-            await _context.SaveChangesAsync();
+            try
+            {
+                var prescription = new Prescription
+                {
+                    PatientID = viewModel.PatientID,
+                    DoctorID = doctor.DoctorID,
+                    MedicationID = viewModel.MedicationID,
+                    Quantity = viewModel.Quantity,
+                    Dosage = viewModel.Dosage,
+                    Frequency = viewModel.Frequency,
+                    Duration = viewModel.Duration,
+                    AdditionalNotes = viewModel.AdditionalNotes,
+                    DatePrescribed = DateTime.Now,
+                    Status = ScriptStatus.New
+                };
 
-            return RedirectToAction("PatientDetails", "Doctor", new { id = viewModel.PatientID });
+                _context.Prescriptions.Add(prescription);
+                await _context.SaveChangesAsync();
+
+                // Get patient name for the success message
+                var patient = await _context.Patients.FindAsync(viewModel.PatientID);
+                string patientName = patient != null 
+                    ? $"{patient.FirstName} {patient.LastName}"
+                    : "Unknown Patient";
+
+                return Json(new { 
+                    success = true, 
+                    patientId = viewModel.PatientID,
+                    patientName = patientName
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error saving prescription");
+                return Json(new { 
+                    success = false, 
+                    errors = new[] { "An error occurred while saving the prescription." } 
+                });
+            }
         }
 
         private int CalculateAge(DateOnly dateOfBirth)
