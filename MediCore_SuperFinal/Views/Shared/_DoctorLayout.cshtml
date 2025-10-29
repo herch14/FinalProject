@@ -218,16 +218,16 @@
             <i class="bi bi-list" id="toggle-icon"></i>
         </button>
         <h4 class="sidebar-header"><i class="bi bi-hospital"></i> <span class="link-text">Doctor Panel</span></h4>
-        <a href="/Doctor/DoctorDashboard" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "DoctorDashboard" ? "active" : "")">
+        <a href="~/Doctor/DoctorDashboard" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "DoctorDashboard" ? "active" : "")">
             <i class="bi bi-speedometer2"></i> <span class="link-text">Dashboard</span>
         </a>
-        <a href="/Doctor/PatientList" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "PatientList" ? "active" : "")">
+        <a href="~/Doctor/PatientList" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "PatientList" ? "active" : "")">
             <i class="bi bi-people"></i> <span class="link-text">Patients</span>
         </a>
-        <a href="/Doctor/AllRecords" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "AllRecords" ? "active" : "")">
+        <a href="~/Doctor/AllRecords" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "AllRecords" ? "active" : "")">
             <i class="bi bi-folder2-open"></i> <span class="link-text">All Records</span>
         </a>
-        <a href="/Doctor/Schedule" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Schedule" ? "active" : "")">
+        <a href="~/Doctor/Schedule" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Schedule" ? "active" : "")">
             <i class="bi bi-calendar-event"></i> <span class="link-text">Visit Schedule</span>
         </a>
     </div>

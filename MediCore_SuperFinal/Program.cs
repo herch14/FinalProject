@@ -36,6 +36,7 @@ namespace MediCore_SuperFinal
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
+            app.UsePathBase("/GRP-03-24");
             app.UseRouting();
 
             app.UseAuthorization();
