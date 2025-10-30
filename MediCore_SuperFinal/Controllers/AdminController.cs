@@ -1335,7 +1335,7 @@ namespace MediCore_SuperFinal.Controllers
         }
 
         // GET: Medications/Create
-        public IActionResult CreateMeds()
+        public IActionResult CreateMedication()
         {
             return View();
         }

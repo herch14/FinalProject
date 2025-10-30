@@ -129,6 +129,12 @@
             background: rgba(255,255,255,0.9);
             border-radius: 12px;
         }
+        .user-circle .circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
 
         /* Notification dropdown (exact match with WardAdmin) */
         .dropdown-menu {
@@ -201,6 +207,16 @@
         <a href="~/Doctor/Schedule" class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Schedule" ? "active" : "")">
             <i class="bi bi-calendar-event"></i> <span class="link-text">Visit Schedule</span>
         </a>
+
+         <!-- User Info at Bottom -->
+        <div class="user-circle text-center mt-auto">
+            @if (User.Identity.IsAuthenticated)
+            {
+                var initials = string.Join("", User.Identity.Name.Split(' ').Select(n => n[0])).ToUpper();
+                <div class="circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto">@initials</div>
+                <small class="text-white link-text">@User.Identity.Name</small>
+            }
+        </div>
     </div>
 
     <!-- Main Content -->
@@ -306,7 +322,7 @@
                             const timeString = date.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                             const urgencyClass = item.isNew ? 'bg-warning text-dark' : 'bg-secondary text-white';
                             const notificationItem = `
-                                <div class="notification-item" role="button" onclick="window.location.href='/Doctor/FollowUp/${item.visitID}'">
+                                <div class="notification-item" role="button" onclick="window.location.href='~/FollowUp/${item.visitID}'">
                                     <div class="notification-title">
                                         ${item.patientName} <span class="badge ${urgencyClass} notification-badge">New</span>
                                     </div>

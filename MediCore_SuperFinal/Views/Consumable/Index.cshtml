@@ -5,126 +5,202 @@
     Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
 }
 
-<h2>Consumables</h2>
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="bi bi-box-seam me-2"></i> Consumables
+        </h2>
+    </div>
 
-<form asp-action="Search" method="get" class="mb-4 p-3 border rounded shadow-sm bg-light">
-    <div class="row gx-3 align-items-end">
-        <div class="col-md-4">
-            <label for="wardname" class="form-label fw-bold">Ward Name</label>
-            <input type="text" class="form-control" id="wardId" name="wardname" placeholder="Enter Ward Name" />
-        </div>
+    <!-- 🔍 Search & Filter Section -->
+    <div class="card shadow-sm rounded-3 mb-4">
+        <div class="card-body">
+            <form asp-action="Search" method="get" class="row g-3 mb-4">
 
-        <div class="col-md-4">
-            <div class="form-check mt-4">
-                <input class="form-check-input" type="checkbox" id="lowStock" name="lowStock" value="true" />
-                <label class="form-check-label fw-bold" for="lowStock">Show Low Stock Only</label>
-            </div>
-        </div>
+                <!-- Filter by Name -->
+                <div class="col-md-3">
+                    <label class="form-label text-muted small mb-1">Consumable Name</label>
+                    <input type="text" name="name" value="@ViewBag.NameFilter"
+                           class="form-control rounded-pill" placeholder="Enter consumable name" />
+                </div>
 
-        <div class="col-md-4 d-grid">
-            <button type="submit" class="btn btn-primary">🔍 Search</button>
+                <!-- Filter by Ward -->
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">Ward</label>
+                    <select name="wardId" asp-items="@ViewBag.WardList" class="form-control rounded-pill">
+                        <option value="">All Wards</option>
+                    </select>
+                </div>
+
+                <!-- Filter by Low Stock -->
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="lowStock" value="true"
+                               @(ViewBag.LowStock == true ? "checked" : "") />
+                        <label class="form-check-label">Low Stock Only</label>
+                    </div>
+                </div>
+
+                <!-- Search Button -->
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100">Search</button>
+                </div>
+
+            </form>
+
         </div>
     </div>
-</form>
 
-<div class="table-responsive shadow-sm rounded">
-    <table class="table table-striped table-hover align-middle">
-        <thead class="table-dark">
-            <tr>
-                <th>Ward Name</th>
-                <th>Name</th>
-                <th>Qty On Hand</th>
-                <th>Reorder Level</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var c in Model)
-            {
-                <tr>
-                    <td>@c.Ward?.WardName</td>
-                    <td>@c.Name</td>
-                    <td>@c.QuantityOnHand</td>
-                    <td>@c.ReorderLevel</td>
-                    <td>
-                        @if (c.QuantityOnHand <= c.ReorderLevel)
+    <!-- 📋 Table Section -->
+    <div class="card shadow-sm rounded-3">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-info text-secondary">
+                        <tr>
+                            <th>Ward Name</th>
+                            <th>Consumable</th>
+                            <th>Qty On Hand</th>
+                            <th>Reorder Level</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
                         {
-                            var hasPendingRequest = c.ConsumableRequests != null &&
-                            c.ConsumableRequests.Any(r => !r.IsReceived && r.RequestDate.Date == DateTime.Today);
-
-                            if (hasPendingRequest)
-                            {
-                                <button class="btn btn-primary btn-sm" disabled>Requested</button>
-                            }
-                            else
-                            {
-                                <a asp-action="RequestMore" asp-route-id="@c.ConsumableID" class="btn btn-warning btn-sm">Request More</a>
-                            }
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="bi bi-exclamation-circle me-2"></i>No consumables found.
+                                </td>
+                            </tr>
                         }
                         else
                         {
-                            <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#takeStockModal-@c.ConsumableID">Take Stock</button>
-                            <a asp-action="StockHistory" asp-route-id="@c.ConsumableID" class="btn btn-info btn-sm">View History</a>
+                            @foreach (var c in Model)
+                            {
+                                <tr>
+                                    <td>@c.Ward?.WardName</td>
+                                    <td>@c.Name</td>
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
+                                            @c.QuantityOnHand
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">
+                                            @c.ReorderLevel
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (c.QuantityOnHand <= c.ReorderLevel)
+                                        {
+                                            var hasPendingRequest = c.ConsumableRequests != null &&
+                                                c.ConsumableRequests.Any(r => !r.IsReceived && r.RequestDate.Date == DateTime.Today);
+
+                                            if (hasPendingRequest)
+                                            {
+                                                <button class="btn btn-primary btn-sm rounded-pill shadow-sm" disabled>
+                                                    <i class="bi bi-hourglass-split me-1"></i> Requested
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <a asp-action="RequestMore" asp-route-id="@c.ConsumableID"
+                                                   class="btn btn-warning btn-sm rounded-pill shadow-sm">
+                                                    <i class="bi bi-plus-circle me-1"></i> Request More
+                                                </a>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary btn-sm rounded-pill shadow-sm"
+                                                    data-bs-toggle="modal" data-bs-target="#takeStockModal-@c.ConsumableID">
+                                                <i class="bi bi-pencil-square me-1"></i> Take Stock
+                                            </button>
+                                            <a asp-action="StockHistory" asp-route-id="@c.ConsumableID"
+                                               class="btn btn-info btn-sm rounded-pill shadow-sm">
+                                                <i class="bi bi-clock-history me-1"></i> View History
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
                         }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
-
-<!-- Take Stock Modals -->
-@foreach (var c in Model)
-{
-    <div class="modal fade" id="takeStockModal-@c.ConsumableID" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form asp-action="TakeStock" method="post">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Take Stock - @c.Name</h5>
-                    </div>
-                    <div class="modal-body">
-                        <input type="hidden" name="consumableId" value="@c.ConsumableID" />
-
-                        <div class="mb-3">
-                            <label>Previous Quantity On Hand</label>
-                            <input type="number" class="form-control previousQoh" value="@c.QuantityOnHand" readonly id="previousQoh-@c.ConsumableID" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label>Counted Quantity</label>
-                            <input name="countedQuantity" class="form-control countedQoh" type="number" value="@c.QuantityOnHand" id="countedQoh-@c.ConsumableID" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label>Difference</label>
-                            <input type="text" class="form-control diffQoh" id="diff-@c.ConsumableID" readonly />
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-primary">Save</button>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    </div>
-                </form>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
+</div>
+@foreach(var c in Model)
+{
+<div class="modal fade" id="takeStockModal-@c.ConsumableID" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="TakeStock" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Take Stock - @c.Name</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="consumableId" value="@c.ConsumableID" />
+
+                    <div class="mb-3">
+                        <label>Previous Quantity On Hand</label>
+                        <input type="number" class="form-control previousQoh" value="@c.QuantityOnHand" readonly id="previousQoh-@c.ConsumableID" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Counted Quantity</label>
+                        <input name="countedQuantity" class="form-control countedQoh" type="number" value="@c.QuantityOnHand" id="countedQoh-@c.ConsumableID" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Difference</label>
+                        <input type="text" class="form-control diffQoh" id="diff-@c.ConsumableID" readonly />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 }
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            document.querySelectorAll(".countedQoh").forEach(input => {
-                input.addEventListener("input", function () {
-                    const id = input.id.split("-")[1];
-                    const previousInput = document.getElementById(`previousQoh-${id}`);
-                    const diffInput = document.getElementById(`diff-${id}`);
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("filterForm");
+            const nameInput = document.getElementById("nameSearch");
+            const wardFilter = document.getElementById("wardFilter");
+            const lowStockCheck = document.getElementById("lowStockCheck");
 
-                    const previous = parseInt(previousInput.value) || 0;
-                    const counted = parseInt(input.value) || 0;
-                    const diff = counted - previous;
+            // Auto filter when typing (debounced)
+            let timeout;
+            nameInput.addEventListener("input", () => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => form.submit(), 400);
+            });
 
-                    diffInput.value = (diff >= 0 ? "+" : "") + diff;
-                    diffInput.style.color = diff > 0 ? "green" : diff < 0 ? "red" : "gray";
+            // Auto submit when changing filters
+            wardFilter.addEventListener("change", () => form.submit());
+            lowStockCheck.addEventListener("change", () => form.submit());
+        });
+
+            document.addEventListener("DOMContentLoaded", function() {
+            // Select all counted quantity inputs
+            const countedInputs = document.querySelectorAll(".countedQoh");
+
+            countedInputs.forEach(input => {
+                input.addEventListener("input", function() {
+                    const consumableId = this.id.split("-")[1];
+                    const previousQoh = document.getElementById("previousQoh-" + consumableId).value;
+                    const differenceInput = document.getElementById("diff-" + consumableId);
+
+                    const diff = Number(this.value) - Number(previousQoh);
+                    differenceInput.value = diff;
                 });
             });
         });

@@ -4,130 +4,201 @@
     Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
 }
 
-<h2>Stock History</h2>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-clock-history"></i> Stock History
+    </h1>
 
-<!-- Filters -->
-<form method="get" asp-action="StockHistory">
-    <label>Filter:</label>
-    <select name="filter">
-        <option value="All" selected="@(Model.Filter=="All")">All</option>
-        <option value="Month" selected="@(Model.Filter=="Month")">Past Month</option>
-        <option value="Year" selected="@(Model.Filter=="Year")">Past Year</option>
-    </select>
+    <!-- Filter Section -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background-color:#ffffff;">
+        <div class="card-header bg-primary text-white rounded-top-4 fw-semibold">
+            <i class="bi bi-funnel"></i> Filter Stock History
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="StockHistory" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label text-muted small mb-1">Time Period</label>
+                    <select name="filter" class="form-select rounded-pill">
+                        <option value="All" selected="@(Model.Filter == "All")">All</option>
+                        <option value="Month" selected="@(Model.Filter == "Month")">Past Month</option>
+                        <option value="Year" selected="@(Model.Filter == "Year")">Past Year</option>
+                    </select>
+                </div>
 
-    <label>Ward:</label>
-    <select name="wardId">
-        <option value="">All Wards</option>
-        @if (Model.Requests.Any())
-        {
-            foreach (var ward in Model.Requests.Select(r => r.Ward).Where(w => w != null).Distinct())
-            {
-                <option value="@ward.WardID" selected="@(Model.WardId==ward.WardID)">@ward.WardName</option>
-            }
-        }
-    </select>
-    <button type="submit" class="btn btn-dark ms-auto no-print">Apply</button>
-    <a asp-action="PrintStockHistory"
-       asp-route-filter="@Model.Filter"
-       asp-route-wardId="@Model.WardId"
-       class="btn btn-dark no-print">
-        Print
-    </a>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small mb-1">Ward</label>
+                    <select name="wardId" class="form-select rounded-pill">
+                        <option value="">All Wards</option>
+                        @if (Model.Requests.Any())
+                        {
+                            foreach (var ward in Model.Requests.Select(r => r.Ward).Where(w => w != null).Distinct())
+                            {
+                                <option value="@ward.WardID" selected="@(Model.WardId==ward.WardID)">
+                                    @ward.WardName
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
 
-</form>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-filter-circle"></i> Apply
+                    </button>
+                </div>
 
-<hr />
-
-<!-- Requests Table -->
-<h4>Consumable Requests</h4>
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Consumable</th>
-            <th>Quantity</th>
-            <th>Ward</th>
-            <th>Requested By</th>
-            <th>Date</th>
-            <th>Status</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model.Requests)
-        {
-            <tr>
-                <td>@r.Consumable?.Name</td>
-                <td>@r.RequestedQuantity</td>
-                <td>@r.Ward?.WardName</td>
-                <td>@r.RequestedById</td>
-                <td>@r.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
-                <td>@(r.IsReceived ? "Received" : "Waiting")</td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<!-- Stock History Table -->
-<h4>Stock Changes</h4>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Consumable</th>
-            <th>Change Date</th>
-            <th>Previous Qty</th>
-            <th>New Qty</th>
-            <th>Notes</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var s in Model.StockHistories)
-        {
-            <tr>
-                <td>@s.Consumable?.Name</td>
-                <td>@s.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
-                <td>@s.PreviousQuantityOnHand</td>
-                <td>@s.NewQuantityOnHand</td>
-                <td>@s.Notes</td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<hr />
-
-<!-- Stats -->
-<h4>Statistics</h4>
-<div class="row">
-    <div class="col-md-6">
-        <h5>Requests Per Ward</h5>
-        <ul>
-            @foreach (var kv in Model.RequestsPerWard)
-            {
-                <li>@kv.Key: @kv.Value requests</li>
-            }
-        </ul>
+                <div class="col-md-2 d-grid">
+                    <a asp-action="PrintStockHistory"
+                       asp-route-filter="@Model.Filter"
+                       asp-route-wardId="@Model.WardId"
+                       class="btn btn-outline-dark rounded-pill">
+                        <i class="bi bi-printer"></i> Print
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="col-md-6">
-        <h5>Most Requested Consumables</h5>
-        <ul>
-            @foreach (var kv in Model.TopConsumables)
-            {
-                <li>@kv.Key: @kv.Value units</li>
-            }
-        </ul>
-    </div>
-</div>
 
-<hr />
-
-<h4>Statistics (Charts)</h4>
-<div class="row">
-    <div class="col-md-6">
-        <h5>Requests Per Ward</h5>
-        <canvas id="wardChart"></canvas>
+    <!-- Requests Table -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-info text-white fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-clipboard-data"></i> Consumable Requests</span>
+            <span class="text-light small">@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Consumable</th>
+                        <th>Quantity</th>
+                        <th>Ward</th>
+                        <th>Requested By</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Requests)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.Consumable?.Name</td>
+                            <td>@r.RequestedQuantity</td>
+                            <td>@r.Ward?.WardName</td>
+                            <td>@r.RequestedById</td>
+                            <td>@r.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                @if (r.IsReceived)
+                                {
+                                    <span class="badge bg-success rounded-pill">Received</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark rounded-pill">Waiting</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
-    <div class="col-md-6">
-        <h5>Most Requested Consumables</h5>
-        <canvas id="consumableChart"></canvas>
+
+    <!-- Stock History Table -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-secondary text-white fw-semibold rounded-top-4">
+            <i class="bi bi-box-seam"></i> Stock Changes
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Consumable</th>
+                        <th>Change Date</th>
+                        <th>Previous Qty</th>
+                        <th>New Qty</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.StockHistories)
+                    {
+                        <tr>
+                            <td>@s.Consumable?.Name</td>
+                            <td>@s.ChangeDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@s.PreviousQuantityOnHand</td>
+                            <td>@s.NewQuantityOnHand</td>
+                            <td>@s.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-success text-white fw-semibold rounded-top-4">
+                    <i class="bi bi-hospital"></i> Requests Per Ward
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var kv in Model.RequestsPerWard)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@kv.Key</span>
+                                <span class="badge bg-primary rounded-pill">@kv.Value requests</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-warning text-dark fw-semibold rounded-top-4">
+                    <i class="bi bi-star"></i> Most Requested Consumables
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var kv in Model.TopConsumables)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@kv.Key</span>
+                                <span class="badge bg-info rounded-pill">@kv.Value units</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-dark text-white fw-semibold rounded-top-4">
+                    <i class="bi bi-bar-chart"></i> Requests Per Ward (Chart)
+                </div>
+                <div class="card-body">
+                    <canvas id="wardChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-dark text-white fw-semibold rounded-top-4">
+                    <i class="bi bi-graph-up"></i> Most Requested Consumables (Chart)
+                </div>
+                <div class="card-body">
+                    <canvas id="consumableChart"></canvas>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -152,11 +223,7 @@
             },
             options: {
                 responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
+                scales: { y: { beginAtZero: true } }
             }
         });
 
@@ -178,15 +245,12 @@
             },
             options: {
                 responsive: true,
-                indexAxis: 'y', // Horizontal bar chart
-                scales: {
-                    x: {
-                        beginAtZero: true
-                    }
-                }
+                indexAxis: 'y',
+                scales: { x: { beginAtZero: true } }
             }
         });
     </script>
+
     <style>
         @@media print {
             body * {
@@ -206,4 +270,3 @@
         }
     </style>
 }
-

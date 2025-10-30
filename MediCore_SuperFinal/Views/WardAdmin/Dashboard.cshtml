@@ -185,9 +185,9 @@
                                 <td>@req.RequestedBy</td>
                                 <td>@req.RequestDate.ToString("g")</td>
                                 <td>
-                                    <a asp-controller="WardAdmin" asp-action="ApproveDischarge" asp-route-id="@req.RequestID" class="btn btn-sm btn-outline-success rounded-pill">
-                                        Approve
-                                    </a>
+                                    <button class="btn btn-outline-danger btn-sm approve-btn rounded-pill" data-request-id="@req.RequestID">
+                                        <i class="bi bi-check-circle me-1"></i> Approve Discharge
+                                    </button>
                                 </td>
                             </tr>
                         }
@@ -205,5 +205,61 @@
 </div>
 
 @section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".approve-btn").click(function () {
+                var requestId = $(this).data("request-id");
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You are about to approve the discharge for this patient.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: '<i class="bi bi-check-circle me-1"></i> Yes, approve!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("ApproveDischarge", "WardAdmin")',
+                            type: 'POST',
+                            data: {
+                                id: requestId,
+                                __RequestVerificationToken: token
+                            },
+                            success: function () {
+                                Swal.fire(
+                                    'Approved!',
+                                    'The patient has been discharged successfully.',
+                                    'success'
+                                ).then(() => {
+                                    $("#request-row-" + requestId).fadeOut(500, function () {
+                                        $(this).remove();
+                                        if ($("tbody tr").length === 0) {
+                                            $(".table-responsive").html(
+                                                '<div class="alert alert-info rounded-4 shadow-sm">' +
+                                                '<i class="bi bi-info-circle me-2"></i> There are no pending discharge requests at the moment.' +
+                                                '</div>'
+                                            );
+                                        }
+                                    });
+                                });
+                            },
+                            error: function () {
+                                Swal.fire(
+                                    'Error!',
+                                    'Failed to approve the discharge. Please try again.',
+                                    'error'
+                                );
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
 }
