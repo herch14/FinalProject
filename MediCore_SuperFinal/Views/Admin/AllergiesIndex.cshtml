@@ -11,7 +11,7 @@
     <div class="card p-4 shadow rounded-4 bg-light">
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <h2 class="text-primary mb-0">Allergies Management</h2>
-            <a asp-action="AllergiesCreate" class="btn btn-primary rounded-3 shadow-sm">
+            <a asp-action="AllergiesCreate" class="btn btn-primary rounded-3 shadow-sm rounded-pill">
                 <i class="bi bi-plus-circle"></i> Add New Allergy
             </a>
         </div>
@@ -20,7 +20,7 @@
         <form method="get" class="d-flex mb-3 gap-2">
             <input type="text" name="searchString" class="form-control shadow-sm rounded-pill px-3"
                    placeholder="🔍 Search allergy by name..." value="@ViewBag.SearchString" />
-            <button type="submit" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">
+            <button type="submit" class="btn btn-outline-primary rounded-pill px-4 shadow-sm rounded-pill">
                 Search
             </button>
         </form>

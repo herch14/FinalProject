@@ -83,7 +83,7 @@
                             <td class="text-center">
                                 <!-- View Details -->
                                 <a asp-action="NursingSisterDoctorAdviceDetails" asp-route-id="@item.InstructionID"
-                                   class="btn btn-sm btn-outline-info me-1" title="View Details">
+                                   class="btn btn-sm btn-outline-info me-1 rounded-pill" title="View Details">
                                     <i class="bi bi-eye"></i>
                                 </a>
 
@@ -93,7 +93,7 @@
                                     @if (item.Status == "Pending")
                                     {
                                         <form asp-action="NursingSisterDoctorAdviceMarkCompleted" asp-route-id="@item.InstructionID" method="post" class="d-inline">
-                                            <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Mark Completed">
+                                            <button type="submit" class="btn btn-sm btn-outline-success me-1 rounded-pill" title="Mark Completed">
                                                 <i class="bi bi-check-circle"></i>
                                             </button>
                                         </form>
@@ -101,7 +101,7 @@
 
                                     <!-- Request Clarification -->
                                     <form asp-action="NursingSisterDoctorAdviceRequestClarification" asp-route-id="@item.InstructionID" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="Request Clarification">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning me-1 rounded-pill" title="Request Clarification">
                                             <i class="bi bi-question-circle"></i>
                                         </button>
                                     </form>

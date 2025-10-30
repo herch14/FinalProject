@@ -4,7 +4,13 @@
     ViewData["Title"] = "Patient Details";
     Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
 }
-
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 <div class="container mt-4">
     <h2 class="mb-4">Patient Details</h2>
 
@@ -95,7 +101,7 @@
         <a class="btn btn-success btn-lg"
            asp-action="NursingSisterAdministerMedsCreate"
            asp-route-patientId="@Model.Patient.PatientID">
-            <i class="bi bi-plus-circle"></i> Administer New Medication
+            <i class="bi bi-plus-circle rounded-pill"></i> Administer New Medication
         </a>
     </div>
 </div>

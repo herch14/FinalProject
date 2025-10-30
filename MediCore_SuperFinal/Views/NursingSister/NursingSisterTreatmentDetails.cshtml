@@ -10,10 +10,10 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="fw-bold text-primary">Treatment History for @patient.FirstName @patient.LastName</h3>
         <div>
-            <a asp-action="NursingSisterTreatmentAdd" asp-route-patientId="@patient.PatientID" class="btn btn-success me-2 d-print-none">
+            <a asp-action="NursingSisterTreatmentAdd" asp-route-patientId="@patient.PatientID" class="btn btn-success me-2 d-print-none rounded-pill">
                 <i class="bi bi-plus-circle"></i> Add New Treatment
             </a>
-            <button class="btn btn-outline-secondary d-print-none" onclick="window.print()">
+            <button class="btn btn-outline-secondary d-print-none rounded-pill" onclick="window.print()">
                 <i class="bi bi-printer"></i> Print
             </button>
         </div>
