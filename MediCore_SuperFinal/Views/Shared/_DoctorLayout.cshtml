@@ -292,7 +292,7 @@
                     <div class="d-flex align-items-center">
                         <span class="me-2 text-dark">
                             <i class="bi bi-person-circle me-1"></i>
-                            <span class="fw-semibold">Dr. @User.Identity?.Name</span>
+                            <span class="fw-semibold">Dr. @(User.Identity?.Name?.Split(' ').LastOrDefault())</span>
                         </span>
                     </div>
 
@@ -353,7 +353,7 @@
         // Live notifications
         function fetchNotifications() {
             $.ajax({
-                url: '/Doctor/GetFollowUpNotifications',
+                url: '@Url.Action("GetFollowUpNotifications", "Doctor")',
                 method: 'GET',
                 success: function (data) {
                     const notificationList = $('#notificationList');
