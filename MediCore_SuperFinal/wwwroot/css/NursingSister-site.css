@@ -16,7 +16,7 @@ body {
     margin: 0 0 60px 0; /* bottom margin for footer space */
     font-family: 'Nunito', 'Segoe UI', sans-serif;
     color: #333;
-    background-image: url('/images/hero-bg.jpg');
+    background: url('@Url.Content("~/images/hero-bg.jpg")') no-repeat center center fixed;
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
