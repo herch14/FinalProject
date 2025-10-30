@@ -3,6 +3,7 @@ using MediCore_SuperFinal.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediCore_SuperFinal.Controllers
@@ -13,19 +14,25 @@ namespace MediCore_SuperFinal.Controllers
         //private readonly UserManager<IdentityUser> _userManager;
         private readonly ApplicationDbContext _context = context;
 
-        // GET: /Consumables
-        public async Task<IActionResult> Index()
-        {
-            var all = await _context.Consumables
-                .Include(c => c.ConsumableRequests)
-                .Include(w => w.Ward)
-                .OrderBy(c => c.Name)
-                .ToListAsync();
-            return View(all);
-        }
+		// GET: /Consumables
+		public async Task<IActionResult> Index()
+		{
+			// Populate Ward dropdown for the page
+			ViewBag.WardList = new SelectList(await _context.Wards.ToListAsync(), "WardID", "WardName");
 
-        //GET: /Dashboard
-        public async Task<IActionResult> ConsumableDashboard()
+			// Get all consumables
+			var all = await _context.Consumables
+				.Include(c => c.ConsumableRequests)
+				.Include(w => w.Ward)
+				.OrderBy(c => c.Name)
+				.ToListAsync();
+
+			return View(all);
+		}
+
+
+		//GET: /Dashboard
+		public async Task<IActionResult> ConsumableDashboard()
         {
             // Example consumable stats (adjust based on your entities)
             var totalConsumables = await _context.Consumables.CountAsync();
@@ -388,23 +395,33 @@ namespace MediCore_SuperFinal.Controllers
         }
 
 
-        // Search consumable by optional status and ward
-        public async Task<IActionResult> Search(string? wardname, bool? lowStock)
+        
+        public async Task<IActionResult> Search(string? name, int? wardId, bool? lowStock)
         {
             var query = _context.Consumables.Include(w => w.Ward).AsQueryable();
 
-            if (wardname != null)
-            {
-                query = query.Where(c => c.Ward.WardName == wardname);
-            }
+			if (!string.IsNullOrEmpty(name))
+			{
+				query = query.Where(c => c.Name.Contains(name));
+			}
 
-            if (lowStock.HasValue && lowStock.Value)
+			if (wardId.HasValue)
+			{
+				query = query.Where(c => c.WardID == wardId.Value);
+			}
+
+			if (lowStock.HasValue && lowStock.Value)
             {
                 query = query.Where(c => c.QuantityOnHand <= c.ReorderLevel);
             }
 
-            var results = await query.OrderBy(c => c.Name).ToListAsync();
+			ViewBag.NameFilter = name;
+			ViewBag.WardList = new SelectList(_context.Wards.ToList(), "WardID", "WardName", wardId);
+			ViewBag.LowStock = lowStock;
 
+			var results = await query.OrderBy(c => c.Name).ToListAsync();
+
+            
             return View("Index", results);
         }
     }

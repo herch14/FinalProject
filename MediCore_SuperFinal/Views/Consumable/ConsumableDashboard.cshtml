@@ -5,49 +5,60 @@
     Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
 }
 
-<div class="container mt-4">
-    <h2 class="fw-bold mb-4">Consumable Dashboard</h2>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-box-seam"></i> Consumable Dashboard
+    </h1>
 
     <!-- Summary Cards -->
-    <div class="row mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-4">
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #f8f9fa;">
                 <div class="card-body text-center">
-                    <i class="bi bi-box-seam display-4 text-primary"></i>
-                    <h5 class="mt-2">Total Consumables</h5>
-                    <h3 class="fw-bold">@Model.TotalConsumables</h3>
+                    <i class="bi bi-boxes text-primary display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Total Consumables</h6>
+                    <p class="display-6 fw-bold text-primary">@Model.TotalConsumables</p>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #f8f9fa;">
                 <div class="card-body text-center">
-                    <i class="bi bi-clipboard-check display-4 text-success"></i>
-                    <h5 class="mt-2">Consumables to Take Stock</h5>
-                    <h3 class="fw-bold">@Model.ConsumablesToTakeStock.Count</h3>
+                    <i class="bi bi-clipboard-check text-success display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Consumables to Take Stock</h6>
+                    <p class="display-6 fw-bold text-success">@Model.ConsumablesToTakeStock.Count</p>
                     @if (Model.ConsumablesToTakeStock.Any())
                     {
-                        <a asp-controller="Consumable" asp-action="Search" class="btn btn-success mt-2">
-                            Go Take Stock
+                        <a asp-controller="Consumable" asp-action="Search"
+                           class="btn btn-outline-success rounded-pill mt-2">
+                            <i class="bi bi-search"></i> Go Take Stock
                         </a>
                     }
                 </div>
             </div>
         </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #f8f9fa;">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-circle text-warning display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Low Stock Alerts</h6>
+                    <p class="display-6 fw-bold text-warning">@Model.LowStockItems?.Count()</p>
+                </div>
+            </div>
+        </div>
     </div>
 
-
-
     <!-- Low Stock Section -->
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-warning text-dark fw-bold">
-            <i class="bi bi-exclamation-triangle"></i> Low Stock Items
+    <div class="card shadow-sm border-0 rounded-4 mb-4" style="background-color: #ffffff;">
+        <div class="card-header bg-warning text-dark fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-exclamation-triangle"></i> Low Stock Items</span>
         </div>
         <div class="card-body p-0">
             @if (Model.LowStockItems != null && Model.LowStockItems.Any())
             {
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
                             <th>Name</th>
@@ -60,17 +71,17 @@
                     <tbody>
                         @foreach (var item in Model.LowStockItems)
                         {
-                            <tr class ="@(item.QuantityOnHand <= item.ReorderLevel ? "low-stock" : "")">
+                            <tr class="@(item.QuantityOnHand <= item.ReorderLevel ? "table-warning" : "")">
                                 <td>@item.Name</td>
                                 <td>@item.QuantityOnHand</td>
                                 <td>@item.ReorderLevel</td>
-                                <td>@item.DateAdded.ToShortDateString()</td>
+                                <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
                                 <td>
                                     <a asp-controller="Consumable"
                                        asp-action="RequestMore"
                                        asp-route-id="@item.ConsumableID"
-                                       class="btn btn-warning btn-sm">
-                                        Request More
+                                       class="btn btn-sm btn-outline-warning rounded-pill">
+                                        <i class="bi bi-box-arrow-up"></i> Request More
                                     </a>
                                 </td>
                             </tr>
@@ -80,33 +91,84 @@
             }
             else
             {
-                <div class="p-3 text-muted">✅ No low stock items at the moment.</div>
+                <div class="p-4 text-muted text-center">
+                    ✅ No low stock items at the moment.
+                </div>
             }
         </div>
     </div>
-</div> 
 
-<h3 class="mt-5">📅 Calendar</h3>
-<div id="calendar" class="mt-3"></div>
+    <!-- Calendar Section -->
+    <div class="card shadow-sm border-0 rounded-4 mb-5" style="background-color: #ffffff;">
+        <div class="card-header bg-info text-white fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-calendar-event"></i> Upcoming Stock Events</span>
+        </div>
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
 
+<!-- FullCalendar Styles & Scripts -->
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var calendarEl = document.getElementById('calendar');
-        var calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'dayGridMonth',
-            events: '/Consumable/GetCalendarEvents',
-            eventClick: function (info) {
-                alert('Event: ' + info.event.title + '\nDate: ' + info.event.startStr);
-                // Optional: redirect based on event type
-                // if (info.event.title.startsWith("Request:")) {
-                //     window.location.href = '/Consumable/Requests';
-                // }
-            }
-        });
-        calendar.render();
-    });
-</script>
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                height: 'auto',
+                themeSystem: 'bootstrap5',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                buttonText: {
+                    today: 'Today',
+                    month: 'Month',
+                    week: 'Week',
+                    day: 'Day'
+                },
+                events: '/Consumable/GetCalendarEvents',
+                eventDisplay: 'block',
+                eventColor: '#0d6efd',
+                eventBorderColor: '#0d6efd',
+                eventClick: function (info) {
+                    var event = info.event;
+                    var title = event.title;
+                    var date = event.startStr;
 
+                    const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+                    document.getElementById('eventTitle').innerText = title;
+                    document.getElementById('eventDate').innerText = date;
+                    modal.show();
+                }
+            });
+            calendar.render();
+        });
+    </script>
+
+    <!-- Event Modal -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title" id="eventModalLabel">
+                        <i class="bi bi-calendar-check"></i> Event Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Event:</strong> <span id="eventTitle"></span></p>
+                    <p><strong>Date:</strong> <span id="eventDate"></span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
