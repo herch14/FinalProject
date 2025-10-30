@@ -47,9 +47,9 @@ namespace MediCore_SuperFinal.Controllers
         },
                 Actions = new List<QuickAction>
         {
-            new QuickAction { Name = "Record Vitals", Icon = "bi-person-plus", Url = "/Nurse/NurseRecordVitalsIndex" },
-            new QuickAction { Name = "Administer Meds", Icon = "bi-thermometer-half", Url = "/Nurse/NurseAdministerMedsIndex" },
-            new QuickAction { Name = "Treat Patients", Icon = "bi-clock-history", Url = "/Nurse/NurseTreatmentIndex" }
+            new QuickAction { Name = "Record Vitals", Icon = "bi-person-plus", Url = "~/Nurse/NurseRecordVitalsIndex" },
+            new QuickAction { Name = "Administer Meds", Icon = "bi-thermometer-half", Url = "/~/urse/NurseAdministerMedsIndex" },
+            new QuickAction { Name = "Treat Patients", Icon = "bi-clock-history", Url = "/~/urse/NurseTreatmentIndex" }
 
         },
                 RecentInstructions = new List<RecentInstruction>
