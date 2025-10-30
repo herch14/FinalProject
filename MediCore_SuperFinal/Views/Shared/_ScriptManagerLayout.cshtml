@@ -364,7 +364,7 @@
                         const date = new Date(script.dateCreated);
                         const timeString = date.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                         const notificationItem = `
-                            <div class="notification-item" role="button" onclick="window.location.href='/Script/Index/${script.prescriptionId}'">
+                            <div class="notification-item" role="button" onclick="window.location.href='@Url.Content("~/Script/Index/")${script.prescriptionId}'">
                                 <div class="notification-title">
                                     Dr. ${script.doctorName} prescribed ${script.medication} to ${script.patientName}
                                     <span class="badge bg-warning notification-badge">New</span>
