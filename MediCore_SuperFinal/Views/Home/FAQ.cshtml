@@ -110,16 +110,45 @@
         <div class="accordion-item">
             <h2 class="accordion-header" id="faq3-heading">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
-                    Is my data secure?
+                    How does MediCore handle patient care coordination?
                 </button>
             </h2>
             <div id="faq3" class="accordion-collapse collapse" aria-labelledby="faq3-heading" data-bs-parent="#faqAccordion">
                 <div class="accordion-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <i class="bi bi-shield-check text-success fs-1 me-3"></i>
-                        <div>
-                            <h5 class="mb-2">Enterprise-Grade Security</h5>
-                            <p class="mb-0">MediCore uses secure authentication and data encryption to protect your information. Only authorized users can access sensitive data based on their assigned roles.</p>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary">
+                                        <i class="bi bi-people-fill me-2"></i>Team Collaboration
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Real-time communication between doctors and nurses</li>
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Shared patient care plans</li>
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Integrated task management</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary">
+                                        <i class="bi bi-clipboard2-pulse-fill me-2"></i>Care Monitoring
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Automated vital signs tracking</li>
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Medication schedule management</li>
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Follow-up appointment scheduling</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                Our integrated system ensures seamless coordination between all healthcare providers, leading to better patient outcomes and more efficient care delivery.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -154,7 +183,11 @@
                 <div class="accordion-body">
                     <div class="alert alert-info d-flex align-items-center mb-0" role="alert">
                         <i class="bi bi-info-circle-fill me-2"></i>
-                        For technical support or questions, please contact your hospital's IT department or the MediCore system administrator.
+                        For technical support or questions, please contact your hospital's IT department or the  <a href="@Url.Action("Contact", "Home", new { returnUrl = Context.Request.Path })"
+                                                                                                                   class="link-primary text-decoration-none fw-bold">
+                             Medicore System Admin
+                            <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                        </a>.
                     </div>
                 </div>
             </div>
