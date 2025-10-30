@@ -4,96 +4,89 @@
     ViewData["Title"] = "Script History";
     Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
 
-    // Summary counts
     var total = Model.Count();
     var forwarded = Model.Count(p => p.Status == ScriptStatus.ForwardedToPharmacy);
     var received = Model.Count(p => p.Status == ScriptStatus.ReceivedFromPharmacy);
     var verified = Model.Count(p => p.Status == ScriptStatus.Verified);
 }
 
-<h1 class="mb-4">Script History</h1>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-clock-history"></i> Script History
+    </h1>
 
-<!-- Option to include summary in print -->
-<div class="form-check mb-3 no-print">
-    <input class="form-check-input" type="checkbox" id="includeSummary" checked />
-    <label class="form-check-label" for="includeSummary">Include Summary in Print</label>
-</div>
+    <!-- Filter Section -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background-color:#ffffff;">
+        <div class="card-header bg-primary text-white rounded-top-4 fw-semibold">
+            <i class="bi bi-funnel"></i> Filter Scripts
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label text-muted small mb-1">Start Date</label>
+                    <input type="date" name="startDate" value="@(Context.Request.Query["startDate"])" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small mb-1">End Date</label>
+                    <input type="date" name="endDate" value="@(Context.Request.Query["endDate"])" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small mb-1">Status</label>
+                    <select name="status" class="form-select rounded-pill">
+                        <option value="" selected="@(Context.Request.Query["status"] == "")">All</option>
+                        <option value="ForwardedToPharmacy" selected="@(Context.Request.Query["status"] == "ForwardedToPharmacy")">Forwarded</option>
+                        <option value="ReceivedFromPharmacy" selected="@(Context.Request.Query["status"] == "ReceivedFromPharmacy")">Received</option>
+                        <option value="Verified" selected="@(Context.Request.Query["status"] == "Verified")">Verified</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-filter-circle"></i> Apply
+                    </button>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <a asp-action="PrintScriptHistory"
+                       asp-route-startDate="@Context.Request.Query["startDate"]"
+                       asp-route-endDate="@Context.Request.Query["endDate"]"
+                       asp-route-status="@Context.Request.Query["status"]"
+                       class="btn btn-outline-dark rounded-pill">
+                        <i class="bi bi-printer"></i> Print
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 
-<!-- Filters and Print Button -->
-<div class="d-flex gap-2 mb-3 no-print">
-    <form method="get" class="d-flex gap-2 align-items-center">
-        <input type="date" name="startDate" value="@(Context.Request.Query["startDate"])" class="form-control" />
-        <input type="date" name="endDate" value="@(Context.Request.Query["endDate"])" class="form-control" />
-
-        <button type="submit" name="status" value=""
-                class="btn btn-outline-secondary rounded @(string.IsNullOrEmpty(Context.Request.Query["status"]) ? "active" : "")"
-                title="All">
-            All
-        </button>
-        <button type="submit" name="status" value="ForwardedToPharmacy"
-                class="btn btn-outline-primary rounded @(Context.Request.Query["status"] == "ForwardedToPharmacy" ? "active" : "")"
-                title="Forwarded">
-            Forward
-        </button>
-        <button type="submit" name="status" value="ReceivedFromPharmacy"
-                class="btn btn-outline-warning rounded @(Context.Request.Query["status"] == "ReceivedFromPharmacy" ? "active" : "")"
-                title="Received">
-            Received
-        </button>
-        <button type="submit" name="status" value="Verified"
-                class="btn btn-outline-success rounded @(Context.Request.Query["status"] == "Verified" ? "active" : "")"
-                title="Verified">
-            Verified
-        </button>
-    </form>
-    <a asp-action="PrintScriptHistory"
-       asp-route-startDate="@Context.Request.Query["startDate"]"
-       asp-route-endDate="@Context.Request.Query["endDate"]"
-       asp-route-status="@Context.Request.Query["status"]"
-       class="btn btn-dark ms-auto no-print">
-        Print
-    </a>
-
-</div>
-
-<!-- Search box -->
-<div class="mb-3 no-print">
-    <input type="text" id="searchInput" class="form-control" placeholder="Search scripts..." />
-</div>
-
-<!-- Wrap summary + table in printableArea -->
-<div id="printableArea">
-
-    <!-- Summary cards -->
-    <div id="summaryCards" class="row mb-4 summary-cards print-summary">
+    <!-- Summary Cards -->
+    <div class="row mb-4 g-3">
         <div class="col-md-3">
-            <div class="card text-center shadow-sm">
+            <div class="card shadow-sm text-center rounded-4">
                 <div class="card-body">
-                    <h5 class="card-title">Total</h5>
+                    <h6 class="fw-semibold">Total</h6>
                     <p class="display-6 fw-bold">@total</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center shadow-sm border-primary">
+            <div class="card shadow-sm border-primary text-center rounded-4">
                 <div class="card-body text-primary">
-                    <h5 class="card-title">Forwarded</h5>
+                    <h6 class="fw-semibold">Forwarded</h6>
                     <p class="display-6 fw-bold">@forwarded</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center shadow-sm border-warning">
+            <div class="card shadow-sm border-warning text-center rounded-4">
                 <div class="card-body text-warning">
-                    <h5 class="card-title">Received</h5>
+                    <h6 class="fw-semibold">Received</h6>
                     <p class="display-6 fw-bold">@received</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center shadow-sm border-success">
+            <div class="card shadow-sm border-success text-center rounded-4">
                 <div class="card-body text-success">
-                    <h5 class="card-title">Verified</h5>
+                    <h6 class="fw-semibold">Verified</h6>
                     <p class="display-6 fw-bold">@verified</p>
                 </div>
             </div>
@@ -101,153 +94,118 @@
     </div>
 
     <!-- Script History Table -->
-    <div class="table-container active">
-        <table class="table table-bordered table-striped">
-            <thead class="table-dark">
-                <tr>
-                    <th>Prescription ID</th>
-                    <th>Patient</th>
-                    <th>Doctor</th>
-                    <th>Medication</th>
-                    <th>Status</th>
-                    <th>Date Prescribed</th>
-                    <th>Date Forwarded</th>
-                    <th>Date Received</th>
-                    <th>Date Verified</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Any())
-                {
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-info text-white fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-clipboard-data"></i> Scripts</span>
+            <span class="text-light small">@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table align-middle table-hover">
+                <thead class="table-light">
                     <tr>
-                        <td colspan="9" class="text-center">No script history found.</td>
+                        <th>Prescription ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Medication</th>
+                        <th>Status</th>
+                        <th>Date Prescribed</th>
+                        <th>Date Forwarded</th>
+                        <th>Date Received</th>
+                        <th>Date Verified</th>
                     </tr>
-                }
-                else
-                {
-                    foreach (var script in Model)
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
                     {
-                        <tr data-date="@script.DatePrescribed.ToString("yyyy-MM-dd")">
-                            <td>@script.PrescriptionId</td>
-                            <td>@script.Patient?.FullName</td>
-                            <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                            <td>@script.Medication?.GenericName</td>
-                            <td>@script.Status</td>
-                            <td>@script.DatePrescribed.ToString("yyyy-MM-dd")</td>
-                            <td>@(script.DateForwarded?.ToString("yyyy-MM-dd") ?? "-")</td>
-                            <td>@(script.DateReceived?.ToString("yyyy-MM-dd") ?? "-")</td>
-                            <td>@(script.DateVerified?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">No script history found.</td>
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
+                    else
+                    {
+                        foreach (var s in Model)
+                        {
+                            <tr>
+                                <td>@s.PrescriptionId</td>
+                                <td>@s.Patient?.FullName</td>
+                                <td>@(s.Doctor != null ? $"Dr. {s.Doctor.Surname}" : "-")</td>
+                                <td>@s.Medication?.GenericName</td>
+                                <td>
+                                    @switch (s.Status)
+                                    {
+                                        case ScriptStatus.ForwardedToPharmacy:
+                                            <span class="badge bg-primary rounded-pill">Forwarded</span>
+                                            ; break;
+                                        case ScriptStatus.ReceivedFromPharmacy:
+                                            <span class="badge bg-warning text-dark rounded-pill">Received</span>
+                                            ; break;
+                                        case ScriptStatus.Verified:
+                                            <span class="badge bg-success rounded-pill">Verified</span>
+                                            ; break;
+                                        default:
+                                            <span class="badge bg-secondary rounded-pill">Unknown</span>
+                                            ; break;
+                                    }
+                                </td>
+                                <td>@s.DatePrescribed.ToString("yyyy-MM-dd")</td>
+                                <td>@(s.DateForwarded?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>@(s.DateReceived?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>@(s.DateVerified?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
-
 </div>
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
+        // Search filter
         $(document).ready(function () {
-            // Toggle summary visibility in print
-            $('#includeSummary').change(function () {
-                if ($(this).is(':checked')) {
-                    $('#summaryCards').addClass('print-summary');
-                } else {
-                    $('#summaryCards').removeClass('print-summary');
-                }
-            });
-
-            // Search filter
             $("#searchInput").on("keyup", function () {
                 var value = $(this).val().toLowerCase();
-                $(".table-container tbody tr").filter(function () {
-                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-                });
-            });
-
-            // Date filter
-            $("input[name='startDate'], input[name='endDate']").on("change", function () {
-                var start = $("input[name='startDate']").val();
-                var end = $("input[name='endDate']").val();
-
-                $(".table-container tbody tr").each(function () {
-                    var rowDate = $(this).data("date");
-                    var show = true;
-                    if (start && rowDate < start) show = false;
-                    if (end && rowDate > end) show = false;
-                    $(this).toggle(show);
+                $("table tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().includes(value));
                 });
             });
         });
     </script>
 
     <style>
+        .card {
+            border-radius: 12px;
+        }
+
+        .badge {
+            font-size: 0.85em;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(54, 185, 204, 0.1);
+            transition: background-color 0.2s ease;
+        }
+
         @@media print {
-            body *
-
-        {
-            visibility: hidden;
-        }
-
-        #printableArea, #printableArea * {
-            visibility: visible;
-        }
-
-        #printableArea {
-            position: static;
-            width: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Summary cards print only if checkbox checked */
-        .summary-cards {
-            display: none;
-        }
-
-            .summary-cards.print-summary {
-                display: flex !important;
-                visibility: visible !important;
+            body * {
+                visibility: hidden;
             }
 
-        .no-print {
-            display: none !important;
-        }
+            #printableArea, #printableArea * {
+                visibility: visible;
+            }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 10pt;
-            color: #000;
-        }
+            #printableArea {
+                position: static;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
 
-        th, td {
-            border: 1px solid #333;
-            padding: 8px;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        th {
-            background-color: #e6e6e6;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
-
-        .card, .shadow-sm {
-            box-shadow: none !important;
-            border: none !important;
-            margin: 0 !important;
-        }
-
+            .no-print {
+                display: none !important;
+            }
         }
     </style>
-
 }

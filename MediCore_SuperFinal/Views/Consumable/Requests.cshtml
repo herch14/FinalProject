@@ -5,105 +5,146 @@
     Layout = "~/Views/Shared/_ConsumableManagerLayout.cshtml";
 }
 
-<h2 class="mb-4">Consumable Requests</h2>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-clipboard-check"></i> Consumable Requests
+    </h1>
 
-<form asp-action="Requests" method="get" class="mb-4 p-3 border rounded shadow-sm bg-light">
-    <div class="row gx-3 align-items-end">
-        <div class="col-md-3">
-            <label for="startDate" class="form-label fw-bold">Start Date</label>
-            <input type="date" id="startDate" name="startDate" class="form-control" />
+    <!-- 🔍 Filter Section -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background-color:#ffffff;">
+        <div class="card-header bg-primary text-white rounded-top-4 fw-semibold">
+            <i class="bi bi-funnel"></i> Filter Requests
         </div>
-
-        <div class="col-md-3">
-            <label for="endDate" class="form-label fw-bold">End Date</label>
-            <input type="date" id="endDate" name="endDate" class="form-control" />
-        </div>
-
-        <div class="col-md-3">
-            <label for="isReceived" class="form-label fw-bold">Received?</label>
-            <select id="isReceived" name="isReceived" class="form-select">
-                <option value="">All</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <div class="col-md-3 d-grid">
-            <button type="submit" class="btn btn-primary">🔍 Search</button>
+        <div class="card-body">
+            <form asp-action="Requests" method="get" class="row g-3 align-items-end">
+                
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">Start Date</label>
+                    <input type="date" id="startDate" name="startDate" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">End Date</label>
+                    <input type="date" id="endDate" name="endDate" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">Received?</label>
+                    <select id="isReceived" name="isReceived" class="form-control rounded-pill">
+                        <option value="">All</option>
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-</form>
 
-<div class="table-responsive shadow-sm rounded">
-    <table class="table table-striped table-hover align-middle">
-        <thead class="table-dark">
-            <tr>
-                <th>Consumable</th>
-                <th class="text-center">Requested Qty</th>
-                <th>Requested Date</th>
-                <th class="text-center">Received?</th>
-                <th class="text-center">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="5" class="text-center text-muted py-4">No consumable requests found.</td>
-                </tr>
-            }
-            else
-            {
-                @foreach (var r in Model)
-                {
+    <!-- 📋 Requests Table -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-info text-white fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-clipboard-list"></i> Requests List</span>
+            <span class="text-light small">@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-center">
                     <tr>
-                        <td>@r.Consumable?.Name</td>
-                        <td class="text-center fw-bold">@r.RequestedQuantity</td>
-                        <td>@r.RequestDate.ToString("yyyy-MM-dd")</td>
-                        <td class="text-center">
-                            <span class="badge @(r.IsReceived ? "bg-success" : "bg-danger")">
-                                @(r.IsReceived ? "Yes" : "No")
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            @if (!r.IsReceived)
-                            {
-                                <form asp-action="ReceiveRequest" method="post" class="d-inline">
-                                    <input type="hidden" name="requestId" value="@r.ConsumableRequestId" />
-                                    <button type="submit" class="btn btn-success btn-sm">Mark Received</button>
-                                </form>
+                        <th>Consumable</th>
+                        <th>Requested Qty</th>
+                        <th>Requested Date</th>
+                        <th>Received?</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox"></i> No consumable requests found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@r.Consumable?.Name</td>
+                                <td class="text-center fw-bold">@r.RequestedQuantity</td>
+                                <td class="text-center">@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                                <td class="text-center">
+                                    <span class="badge @(r.IsReceived ? "bg-success" : "bg-danger") rounded-pill px-3 py-2">
+                                        @(r.IsReceived ? "Yes" : "No")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (!r.IsReceived)
+                                    {
+                                        <form asp-action="ReceiveRequest" method="post" class="d-inline">
+                                            <input type="hidden" name="requestId" value="@r.ConsumableRequestId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success rounded-pill me-1">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
 
-                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteRequestModal-@r.ConsumableRequestId">Delete</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteRequestModal-@r.ConsumableRequestId">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
 
-                                <div class="modal fade" id="deleteRequestModal-@r.ConsumableRequestId" tabindex="-1">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Delete Request - @r.Consumable?.Name</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                Are you sure you want to delete this request for <strong>@r.RequestedQuantity</strong> of <strong>@r.Consumable?.Name</strong>?
-                                            </div>
-                                            <div class="modal-footer">
-                                                <form asp-action="DeleteRequestConfirmed" method="post">
-                                                    <input type="hidden" name="consumableRequestId" value="@r.ConsumableRequestId" />
-                                                    <button type="submit" class="btn btn-danger">Delete</button>
-                                                </form>
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <!-- 🗑️ Delete Confirmation Modal -->
+                                        <div class="modal fade" id="deleteRequestModal-@r.ConsumableRequestId" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content rounded-4 shadow">
+                                                    <div class="modal-header bg-danger text-white rounded-top-4">
+                                                        <h5 class="modal-title">
+                                                            <i class="bi bi-exclamation-triangle"></i> Confirm Delete
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white rounded-pill" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Are you sure you want to delete this request for
+                                                        <strong>@r.RequestedQuantity</strong> of
+                                                        <strong>@r.Consumable?.Name</strong>?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <form asp-action="DeleteRequestConfirmed" method="post">
+                                                            <input type="hidden" name="consumableRequestId" value="@r.ConsumableRequestId" />
+                                                            <button type="submit" class="btn btn-danger rounded-pill">Yes, Delete</button>
+                                                            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <span class="text-muted">—</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            }
-        </tbody>
-    </table>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+}

@@ -5,48 +5,71 @@
     Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
 }
 
-<h2>Receive & Verify</h2>
+<h2 class="mb-4 text-primary fw-bold"><i class="bi bi-check2-square"></i> Receive & Verify Scripts</h2>
 
-<table class="table table-striped table-hover align-middle">
-    <thead class="table-primary">
-        <tr>
-            <th>Patient</th>
-            <th>Medication</th>
-            <th>Qty</th>
-            <th>Doctor</th>
-            <th>Date Prescribed</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var s in Model)
-        {
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-primary">
             <tr>
-                <td>@s.Patient?.FullName</td>
-                <td>@s.Medication?.GenericName</td>
-                <td>@s.Quantity</td>
-                <td>@(s.Doctor != null ? $"Dr. {s.Doctor.Surname}" : "-")</td>
-                <td>@s.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd")</td>
-
-                <td>
-                    @* Show "Receive" button if forwarded but not yet received *@
-                    @if (s.Status == ScriptStatus.ForwardedToPharmacy)
-                    {
-                        <form asp-action="Receive" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@s.PrescriptionId" />
-                            <button class="btn btn-info btn-sm" title="Mark as Received">📦 Receive</button>
-                        </form>
-                    }
-                    @* Show "Verify" button only if script has been received *@
-                    @if (s.Status == ScriptStatus.ReceivedFromPharmacy)
-                    {
-                        <a asp-action="VerifyDetails" asp-route-id="@s.PrescriptionId"
-                           class="btn btn-sm btn-primary" title="Verify Script">
-                            ✅ Verify
-                        </a>
-                    }
-                </td>
+                <th>Patient</th>
+                <th>Medication</th>
+                <th>Qty</th>
+                <th>Doctor</th>
+                <th>Date Prescribed</th>
+                <th class="text-center">Action</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No scripts pending verification.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.Patient?.FullName</td>
+                        <td>@s.Medication?.GenericName</td>
+                        <td>@s.Quantity</td>
+                        <td>@(s.Doctor != null ? $"Dr. {s.Doctor.Surname}" : "-")</td>
+                        <td>@s.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        <td class="text-center">
+                            @* Receive button if forwarded *@
+                            @if (s.Status == ScriptStatus.ForwardedToPharmacy)
+                            {
+                                <form asp-action="Receive" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@s.PrescriptionId" />
+                                    <button class="btn btn-info btn-sm rounded-pill" title="Mark as Received">
+                                        📦 Receive
+                                    </button>
+                                </form>
+                            }
+                            @* Verify button if received *@
+                            @if (s.Status == ScriptStatus.ReceivedFromPharmacy)
+                            {
+                                <a asp-action="VerifyDetails" asp-route-id="@s.PrescriptionId"
+                                   class="btn btn-primary btn-sm rounded-pill" title="Verify Script">
+                                    ✅ Verify
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(54, 185, 204, 0.1);
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-sm {
+        min-width: 80px;
+    }
+</style>

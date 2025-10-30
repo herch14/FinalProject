@@ -4,103 +4,154 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-3">Consumables</h2>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-box-seam"></i> Consumables Management
+    </h1>
 
-    <a asp-action="ConsumablesCreate" class="btn btn-success mt-3">+ Add New Consumable</a>
-    <a asp-action="ConsumablesHistory" class="btn btn-success mt-3">History</a>
-    <a asp-action="ConsumablesGlobalHistory" class="btn btn-success mt-3">Global History</a>
+    <!-- Action Buttons -->
+    <div class="mb-4">
+        <a asp-action="ConsumablesCreate" class="btn btn-success rounded-pill shadow-sm me-2">
+            <i class="bi bi-plus-circle"></i> Add New
+        </a>
+        <a asp-action="ConsumablesHistory" class="btn btn-outline-primary rounded-pill shadow-sm me-2">
+            <i class="bi bi-clock-history"></i> History
+        </a>
+        <a asp-action="ConsumablesGlobalHistory" class="btn btn-outline-secondary rounded-pill shadow-sm">
+            <i class="bi bi-globe"></i> Global History
+        </a>
+    </div>
 
-    <!-- Filter Form -->
-    <form method="get" class="row g-3 mb-4">
-        <div class="col-md-3">
-            <input type="text" name="name" value="@ViewBag.NameFilter" placeholder="Search by name" class="form-control" />
+    <!-- Filter Section -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background-color:#ffffff;">
+        <div class="card-header bg-primary text-white rounded-top-4 fw-semibold">
+            <i class="bi bi-funnel"></i> Filter Consumables
         </div>
-        <div class="col-md-2">
-            <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <input type="text" name="name" value="@ViewBag.NameFilter"
+                           placeholder="🔍 Search by name" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">Start Date</label>
+                    <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">End Date</label>
+                    <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control rounded-pill" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">Ward</label>
+                    <select name="wardId" asp-items="@ViewBag.WardList" class="form-control rounded-pill">
+                        <option value="">All Wards</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small mb-1">Status</label>
+                    <select name="status" class="form-control rounded-pill">
+                        <option value="active" selected="@("active" == (string)ViewBag.StatusFilter)">Active</option>
+                        <option value="inactive" selected="@("inactive" == (string)ViewBag.StatusFilter)">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-filter-circle"></i> Filter
+                    </button>
+                </div>
+            </form>
         </div>
-        <div class="col-md-2">
-            <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
-        </div>
-        <div class="col-md-2">
-            <select name="wardId" asp-items="ViewBag.WardList" class="form-control">
-                <option value="">All Wards </option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <select name="status" class="form-control">
-                <option value="active" selected="@("active" == (string)ViewBag.StatusFilter)">Active</option>
-                <option value="inactive" selected="@("inactive" == (string)ViewBag.StatusFilter)">Inactive</option>
-            </select>
-        </div>
-        <div class="col-md-1">
-            <button type="submit" class="btn btn-primary w-100">Filter</button>
-        </div>
-    </form>
+    </div>
 
-    <!-- Table -->
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Ward</th>
-                <th>Qty On Hand</th>
-                <th>Reorder Level</th>
-                <th>Status</th>
-                <th>Date Added</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.Name</td>
-                    <td>@item.Ward?.WardName</td>
-                    <td>@item.QuantityOnHand</td>
-                    <td>@item.ReorderLevel</td>
-                    <td>
-                        @if (item.IsActive)
-                        {
-                            <span class="badge bg-success">Active</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Inactive</span>
-                        }
-                    </td>
-                    <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
-                    <td>
-                        <a asp-action="ConsumablesViewDetails" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info">Details</a>
-                        <a asp-action="ConsumablesEdit" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-warning">Edit</a>
-                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@item.ConsumableID">
-                            Delete
-                        </button>
+    <!-- Consumables Table -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-info text-white fw-semibold rounded-top-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-box2-heart"></i> Consumables List</span>
+            <span class="text-light small">@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Ward</th>
+                        <th>Qty On Hand</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                        <th>Date Added</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Name</td>
+                            <td>@item.Ward?.WardName</td>
+                            <td>@item.QuantityOnHand</td>
+                            <td>@item.ReorderLevel</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success rounded-pill">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill">Inactive</span>
+                                }
+                            </td>
+                            <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
+                            <td class="text-center">
+                                <a asp-action="ConsumablesViewDetails" asp-route-id="@item.ConsumableID"
+                                   class="btn btn-sm btn-outline-info rounded-pill me-1">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="ConsumablesEdit" asp-route-id="@item.ConsumableID"
+                                   class="btn btn-sm btn-outline-warning rounded-pill me-1">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill"
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal-@item.ConsumableID">
+                                    <i class="bi bi-trash"></i>
+                                </button>
 
-                        <!-- Delete Modal -->
-                        <div class="modal fade" id="deleteModal-@item.ConsumableID" tabindex="-1">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <div class="modal-header bg-danger text-white">
-                                        <h5 class="modal-title">Confirm Delete</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        Are you sure you want to delete <strong>@item.Name</strong>?
-                                    </div>
-                                    <div class="modal-footer">
-                                        <form asp-action="ConfirmConsumablesDelete" asp-route-id="@item.ConsumableID" method="post">
-                                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        </form>
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal-@item.ConsumableID" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 shadow">
+                                            <div class="modal-header bg-danger text-white rounded-top-4">
+                                                <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Confirm Delete</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete <strong>@item.Name</strong>?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <form asp-action="ConfirmConsumablesDelete" asp-route-id="@item.ConsumableID" method="post">
+                                                    <button type="submit" class="btn btn-danger rounded-pill">Yes, Delete</button>
+                                                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                                                </form>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Tooltip initialization
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+}

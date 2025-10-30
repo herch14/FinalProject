@@ -5,10 +5,12 @@
     Layout = "~/Views/Shared/_ScriptManagerLayout.cshtml";
 }
 
-<h2 class="mb-4">Verify Prescription #@Model.Received.PrescriptionId</h2>
+<h2 class="mb-4 text-primary fw-bold">
+    <i class="bi bi-clipboard-check"></i> Verify Prescription #@Model.Received.PrescriptionId
+</h2>
 
-<div class="table-responsive mb-4">
-    <table class="table table-bordered align-middle text-center shadow-sm">
+<div class="table-responsive shadow-sm rounded mb-4">
+    <table class="table table-bordered align-middle text-center mb-0">
         <thead class="table-light">
             <tr>
                 <th>Field</th>
@@ -18,47 +20,65 @@
         </thead>
         <tbody>
             <tr>
-                <td><strong>Patient</strong></td>
+                <td class="fw-bold">Patient</td>
                 <td>@Model.Original.Patient.FullName</td>
                 <td>@Model.Received.Patient.FullName</td>
             </tr>
             <tr>
-                <td><strong>Doctor</strong></td>
+                <td class="fw-bold">Doctor</td>
                 <td>@(Model.Original.Doctor != null ? $"Dr. {Model.Original.Doctor.Surname}" : "-")</td>
                 <td>@(Model.Received.Doctor != null ? $"Dr. {Model.Received.Doctor.Surname}" : "-")</td>
             </tr>
-
             <tr>
-                <td><strong>Medication</strong></td>
+                <td class="fw-bold">Medication</td>
                 <td>@Model.Original.Medication?.GenericName</td>
                 <td>@Model.Received.Medication?.GenericName</td>
             </tr>
             <tr>
-                <td><strong>Quantity</strong></td>
+                <td class="fw-bold">Quantity</td>
                 <td>@Model.Original.Quantity</td>
-                <td class="@(Model.Original.Quantity != Model.Received.Quantity ? "table-danger" : "")">
+                <td class="@(Model.Original.Quantity != Model.Received.Quantity ? "table-danger fw-bold" : "")">
                     @Model.Received.Quantity
                 </td>
             </tr>
-
             <tr>
-                <td><strong>Date Prescribed</strong></td>
+                <td class="fw-bold">Date Prescribed</td>
                 <td>@Model.Original.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
                 <td>@Model.Received.DatePrescribed.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
             </tr>
             <tr>
-                <td><strong>Date Forwarded</strong></td>
-                <td>@Model.Original.DateForwarded?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                <td>@Model.Received.DateForwarded?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="fw-bold">Date Forwarded</td>
+                <td>@Model.Original.DateForwarded?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "-"</td>
+                <td>@Model.Received.DateForwarded?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "-"</td>
             </tr>
-            
         </tbody>
     </table>
 </div>
 
-<form asp-action="ConfirmVerify" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="Id" value="@Model.Received.PrescriptionId" />
-    <button type="submit" class="btn btn-success">✅ Confirm Verification</button>
-    <a asp-action="Verify" class="btn btn-secondary">⬅ Back</a>
-</form>
+<div class="d-flex gap-2">
+    <form asp-action="ConfirmVerify" method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Received.PrescriptionId" />
+        <button type="submit" class="btn btn-success rounded-pill">
+            ✅ Confirm Verification
+        </button>
+    </form>
+    <a asp-action="Verify" class="btn btn-secondary rounded-pill">
+        ⬅ Back
+    </a>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(54, 185, 204, 0.1);
+        transition: background-color 0.2s ease;
+    }
+
+    .table-danger {
+        background-color: rgba(255, 99, 132, 0.25) !important;
+    }
+
+    .rounded-pill {
+        border-radius: 50px !important;
+    }
+</style>

@@ -5,7 +5,10 @@
 }
 
 <div class="container mt-4">
-    <h2 class="mb-4">📊 Dashboard</h2>
+    <!-- Header -->
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-speedometer2"></i> Script Dashboard
+    </h1>
 
     <!-- Summary Cards -->
     <div class="row g-4 mb-5">
@@ -18,7 +21,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-md-3">
             <div class="card text-white bg-success shadow clickable-card" data-target="processed">
                 <div class="card-body text-center">
@@ -28,7 +30,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-md-3">
             <div class="card text-dark bg-warning shadow clickable-card" data-target="unverified">
                 <div class="card-body text-center">
@@ -38,7 +39,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-md-3">
             <div class="card text-white bg-info shadow clickable-card" data-target="new">
                 <div class="card-body text-center">
@@ -51,113 +51,63 @@
     </div>
 
     <!-- Tables Section -->
-    <!-- Total Scripts Table -->
-    <h4 class="mb-3" id="total-header">📋 Total Scripts</h4>
-    <div class="table-responsive shadow-sm rounded mb-5" id="total-table">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Doctor</th>
-                    <th>Patient</th>
-                    <th>Medication</th>
-                    <th>Status</th>
-                    <th>Date Prescribed</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var script in Model.NewScripts
-                .Concat(Model.ProcessedScriptsList)
-                .Concat(Model.UnverifiedScriptsList))
-                {
-                    <tr>
-                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                        <td>@script.Patient?.FullName</td>
-                        <td>@script.Medication?.GenericName</td>
-                        <td>@script.Status</td>
-                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    @* Reusable function for tables *@
+    @functions {
+        void RenderScriptsTable(IEnumerable<MediCore_SuperFinal.Models.Prescription> scripts, string header, string tableId, bool includeStatus = true)
+        {
+            // <h4 class="mb-3" id="@header.ToLower().Replace(" ", "-")">@header</h4>
+            <div class="table-responsive shadow-sm rounded mb-5" id="@tableId">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Patient</th>
+                            <th>Medication</th>
+                            @if (includeStatus)
+                            {
+                                <th>Status</th>
+                            }
+                            <th>Date Prescribed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (scripts.Any())
+                        {
+                            foreach (var s in scripts)
+                            {
+                                <tr>
+                                    <td>@(s.Doctor != null ? $"Dr. {s.Doctor.Surname}" : "-")</td>
+                                    <td>@s.Patient?.FullName</td>
+                                    <td>@s.Medication?.GenericName</td>
+                                    @if (includeStatus)
+                                    {
+                                        <td>@s.Status</td>
+                                    }
+                                    <td>@s.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="@(includeStatus ? 5 : 4)" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox"></i> No scripts found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
 
-    <!-- Processed Scripts Table -->
-    <h4 class="mb-3" id="processed-header">✅ Processed Scripts</h4>
-    <div class="table-responsive shadow-sm rounded mb-5" id="processed-table">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Doctor</th>
-                    <th>Patient</th>
-                    <th>Medication</th>
-                    <th>Date Prescribed</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var script in Model.ProcessedScriptsList)
-                {
-                    <tr>
-                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                        <td>@script.Patient?.FullName</td>
-                        <td>@script.Medication?.GenericName</td>
-                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Unverified Scripts Table -->
-    <h4 class="mb-3" id="unverified-header">⚠️ Unverified Scripts</h4>
-    <div class="table-responsive shadow-sm rounded mb-5" id="unverified-table">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Doctor</th>
-                    <th>Patient</th>
-                    <th>Medication</th>
-                    <th>Date Prescribed</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var script in Model.UnverifiedScriptsList)
-                {
-                    <tr>
-                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                        <td>@script.Patient?.FullName</td>
-                        <td>@script.Medication?.GenericName</td>
-                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    <!-- New Scripts Table -->
-    <h4 class="mb-3" id="new-header">📩 New Scripts</h4>
-    <div class="table-responsive shadow-sm rounded mb-5" id="new-table">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Doctor</th>
-                    <th>Patient</th>
-                    <th>Medication</th>
-                    <th>Date Prescribed</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var script in Model.NewScripts)
-                {
-                    <tr>
-                        <td>@(script.Doctor != null ? $"Dr. {script.Doctor.Surname}" : "-")</td>
-                        <td>@script.Patient?.FullName</td>
-                        <td>@script.Medication?.GenericName</td>
-                        <td>@script.DatePrescribed.ToString("yyyy-MM-dd HH:mm")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    @* Render all tables *@
+    @{
+        RenderScriptsTable(Model.NewScripts.Concat(Model.ProcessedScriptsList).Concat(Model.UnverifiedScriptsList), "📋 Total Scripts", "total-table");
+        RenderScriptsTable(Model.ProcessedScriptsList, "✅ Processed Scripts", "processed-table", false);
+        RenderScriptsTable(Model.UnverifiedScriptsList, "⚠️ Unverified Scripts", "unverified-table", false);
+        RenderScriptsTable(Model.NewScripts, "📩 New Scripts", "new-table", false);
+    }
 </div>
 
 <style>
@@ -186,47 +136,31 @@
         transition: background-color 1.5s ease;
     }
 
-    /* Hide all tables by default EXCEPT New Scripts */
-    #total-table, #processed-table, #unverified-table,
-    #total-header, #processed-header, #unverified-header {
+    /* Hide all tables except New Scripts by default */
+    #total-table, #processed-table, #unverified-table {
         display: none;
-    }
-
-    #new-table, #new-header {
-        display: block; /* Show New Scripts by default */
     }
 </style>
 
 @section Scripts {
     <script>
         $(document).ready(function () {
-            // Default: highlight and scroll to New Scripts
-            $('html, body').animate({ scrollTop: $('#new-header').offset().top - 80 }, 600);
+            // Highlight New Scripts
+            $('html, body').animate({ scrollTop: $('#new-table').offset().top - 80 }, 600);
             $('#new-table tbody tr').addClass('highlight-row');
             setTimeout(() => { $('#new-table tbody tr').removeClass('highlight-row'); }, 1500);
 
             // Card click handler
             $('.clickable-card').on('click', function () {
                 var target = $(this).data('target');
-                var headerId = '', tableId = '';
+                var headerId = '#' + target + '-header', tableId = '#' + target + '-table';
 
-                switch (target) {
-                    case 'total': headerId = '#total-header'; tableId = '#total-table'; break;
-                    case 'processed': headerId = '#processed-header'; tableId = '#processed-table'; break;
-                    case 'unverified': headerId = '#unverified-header'; tableId = '#unverified-table'; break;
-                    case 'new': headerId = '#new-header'; tableId = '#new-table'; break;
-                }
-
-                // Hide all
+                // Hide all tables
                 $('#total-table, #processed-table, #unverified-table, #new-table').hide();
-                $('#total-header, #processed-header, #unverified-header, #new-header').hide();
 
                 // Show selected
-                $(headerId).fadeIn();
                 $(tableId).fadeIn();
-
-                // Scroll to it
-                $('html, body').animate({ scrollTop: $(headerId).offset().top - 80 }, 600);
+                $('html, body').animate({ scrollTop: $(tableId).offset().top - 80 }, 600);
 
                 // Highlight rows
                 $(tableId + ' tbody tr').addClass('highlight-row');
