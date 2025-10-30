@@ -14,14 +14,14 @@
         <!-- Search form -->
         <form asp-controller="WardAdmin" asp-action="SearchBeds" method="get" class="d-flex mb-4">
             <input class="form-control me-2" type="text" name="query" placeholder="Search By Ward or Room..." />
-            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="submit" class="btn btn-primary rounded-pill">Search</button>
         </form>
 
         <!-- Filter buttons -->
-        <div class="btn-group mb-3" role="group">
-            <a asp-controller="WardAdmin" asp-action="BedsList" class="btn btn-secondary">All Beds</a>
-            <a asp-controller="WardAdmin" asp-action="BedsList" asp-route-status="Available" class="btn btn-success">Available Beds</a>
-            <a asp-controller="WardAdmin" asp-action="BedsList" asp-route-status="Occupied" class="btn btn-danger">Occupied Beds</a>
+        <div class="btn-group mb-3 rounded-pill" role="group">
+            <a asp-controller="WardAdmin" asp-action="BedsList" class="btn btn-secondary rounded-pill">All Beds</a>
+            <a asp-controller="WardAdmin" asp-action="BedsList" asp-route-status="Available" class="btn btn-success rounded-pill">Available Beds</a>
+            <a asp-controller="WardAdmin" asp-action="BedsList" asp-route-status="Occupied" class="btn btn-danger rounded-pill">Occupied Beds</a>
         </div>
 
         <!-- Beds table -->
@@ -49,10 +49,10 @@
                             </td>
                             <td>
                                 <!-- Assign patient link -->
-                                <a asp-controller="Patients" asp-action="AssignPatient" asp-route-bedId="@bed.BedID" class="btn btn-sm btn-outline-secondary me-2">Assign Patient</a>
+                                <a asp-controller="Patients" asp-action="AssignPatient" asp-route-bedId="@bed.BedID" class="btn btn-sm btn-outline-secondary me-2 rounded-pill">Assign Patient</a>
 
                                 <!-- Bed details link -->
-                                <a asp-controller="WardAdmin" asp-action="BedDetails" asp-route-id="@bed.BedID" class="btn btn-sm btn-outline-success me-2">Bed Details</a>
+                                <a asp-controller="WardAdmin" asp-action="BedDetails" asp-route-id="@bed.BedID" class="btn btn-sm btn-outline-success me-2 rounded-pill">Bed Details</a>
                             </td>
                         </tr>
                     }
