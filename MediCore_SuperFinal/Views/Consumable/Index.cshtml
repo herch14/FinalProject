@@ -161,7 +161,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary">Save</button>
+                    <button class="btn btn-secondary">Save</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </form>
@@ -187,6 +187,22 @@
             // Auto submit when changing filters
             wardFilter.addEventListener("change", () => form.submit());
             lowStockCheck.addEventListener("change", () => form.submit());
+        });
+
+            document.addEventListener("DOMContentLoaded", function() {
+            // Select all counted quantity inputs
+            const countedInputs = document.querySelectorAll(".countedQoh");
+
+            countedInputs.forEach(input => {
+                input.addEventListener("input", function() {
+                    const consumableId = this.id.split("-")[1];
+                    const previousQoh = document.getElementById("previousQoh-" + consumableId).value;
+                    const differenceInput = document.getElementById("diff-" + consumableId);
+
+                    const diff = Number(this.value) - Number(previousQoh);
+                    differenceInput.value = diff;
+                });
+            });
         });
     </script>
 }

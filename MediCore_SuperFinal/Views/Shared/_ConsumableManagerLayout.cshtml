@@ -291,7 +291,7 @@
 
         async function loadNotifications() {
             try {
-                const res = await fetch('/Consumable/GetNewRequests');
+                const res = await fetch('@Url.Action("GetNewRequests", "Consumable")');
                 const data = await res.json();
                 const badge = document.getElementById('notificationBadge');
                 const items = document.getElementById('notificationItems');
@@ -302,7 +302,7 @@
                     data.forEach(req => {
                         const date = new Date(req.requestDate).toLocaleString();
                         items.innerHTML += `
-                            <a class="dropdown-item py-2" href="/Consumable/Requests#request-${req.consumableRequestId}">
+                            <a class="dropdown-item py-2" href="~/Consumable/Requests#request-${req.consumableRequestId}">
                                 <div class="fw-semibold">${req.consumableName}</div>
                                 <small class="text-muted">${req.quantity} units from ${req.wardName}<br><i class="bi bi-clock-history"></i> ${date}</small>
                             </a>`;
