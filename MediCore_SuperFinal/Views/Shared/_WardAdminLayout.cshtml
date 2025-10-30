@@ -276,7 +276,7 @@
                             </div>
                         </div>
                         <div class="dropdown-divider mb-0"></div>
-                        <a href="/WardAdmin/RequestDischarge" class="dropdown-item text-primary text-center py-2">
+                        <a asp-controller="WardAdmin" asp-action="RequestDischarge" class="dropdown-item text-primary text-center py-2">
                             View All Requests
                         </a>
                     </div>
@@ -345,7 +345,7 @@
                             const timeString = date.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                             const urgencyClass = item.isNew ? 'bg-warning text-dark' : 'bg-secondary text-white';
                             const notificationItem = `
-                                <div class="notification-item" role="button" onclick="window.location.href='/WardAdmin/RequestDischarge'">
+                                <div class="notification-item" role="button" onclick="window.location.href='~/RequestDischarge'">
                                     <div class="notification-title">
                                         ${item.patientName} <span class="badge ${urgencyClass} notification-badge">New</span>
                                     </div>
