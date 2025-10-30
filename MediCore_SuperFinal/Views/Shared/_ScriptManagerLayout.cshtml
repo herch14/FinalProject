@@ -353,7 +353,7 @@
 
         async function fetchScriptNotifications() {
             try {
-                const res = await fetch('@Url.Action("GetNewScript", "Script")');
+                const res = await fetch('@Url.Action("GetNewScripts", "Script")');
                 const data = await res.json();
                 const notificationList = $('#notificationList');
                 const notificationBadge = $('#notificationBadge');

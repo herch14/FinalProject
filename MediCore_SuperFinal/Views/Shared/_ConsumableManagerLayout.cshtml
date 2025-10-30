@@ -302,10 +302,10 @@
                     data.forEach(req => {
                         const date = new Date(req.requestDate).toLocaleString();
                         items.innerHTML += `
-                            <a class="dropdown-item py-2" href="~/Consumable/Requests#request-${req.consumableRequestId}">
-                                <div class="fw-semibold">${req.consumableName}</div>
-                                <small class="text-muted">${req.quantity} units from ${req.wardName}<br><i class="bi bi-clock-history"></i> ${date}</small>
-                            </a>`;
+                                   <a class="dropdown-item py-2" href="@Url.Content("~/Consumable/Requests")#request-${req.consumableRequestId}">
+                                        <div class="fw-semibold">${req.consumableName}</div>
+                                        <small class="text-muted">${req.quantity} units from ${req.wardName}<br><i class="bi bi-clock-history"></i> ${date}</small>
+                                   </a>
                     });
                 } else {
                     badge.textContent = '';
