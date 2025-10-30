@@ -5,18 +5,17 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-primary mt-3 ms-3">Back to Dashboard</a>
 
 <div class="container mt-5">
     <div class="card p-4 shadow rounded-4 bg-light">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="text-primary mb-0">Rooms Management</h2>
-            <a asp-action="CreateRoom" class="btn btn-primary rounded-3 shadow-sm">Add New Room</a>
+            <a asp-action="CreateRoom" class="btn btn-primary rounded-3 shadow-sm rounded-pill">Add New Room</a>
         </div>
         <div class="mb-3">
             <form asp-action="SearchRooms" method="get" class="d-flex mb-4">
                 <input class="form-control me-2" type="text" name="query" placeholder="Search By Room Number or Ward..." />
-                <button type="submit" class="btn btn-primary mb-3">Search</button>
+                <button type="submit" class="btn btn-primary mb-3 rounded-pill">Search</button>
             </form>
         </div>
         <table class="table table-striped">
@@ -40,8 +39,8 @@
                             <td>@room.NumberOfBeds</td>
                             <td>@room.AvailableBeds</td>
                             <td>
-                                <a asp-action="EditRoom" asp-route-id="@room.RoomID" class="btn btn-sm btn-outline-secondary me-2">Edit</a>
-                                <a asp-action="DeleteRoom" asp-route-id="@room.RoomID" class="btn btn-sm btn-outline-danger">Delete</a>
+                                <a asp-action="EditRoom" asp-route-id="@room.RoomID" class="btn btn-sm btn-outline-secondary me-2 rounded-pill">Edit</a>
+                                <a asp-action="DeleteRoom" asp-route-id="@room.RoomID" class="btn btn-sm btn-outline-danger rounded-pill">Delete</a>
                             </td>
                         </tr>
                     }
