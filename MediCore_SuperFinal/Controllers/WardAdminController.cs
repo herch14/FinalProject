@@ -109,7 +109,7 @@ namespace medicore1.Controllers
             var filteredBeds = await _context.Beds
                 .Include(b => b.Room)
                 .ThenInclude(b => b.Ward)
-                .Where(b => b.Room.RoomNumber.Contains(query))
+                .Where(b => b.Room.Ward.WardName.Contains(query) || b.Room.RoomNumber.Contains(query))
                 .ToListAsync();
             if (!string.IsNullOrEmpty(status))
             {
@@ -166,6 +166,7 @@ namespace medicore1.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken] // Add this attribute for security
         public IActionResult ApproveDischarge(int id)
         {
             var request = _context.DischargeRequests
@@ -173,6 +174,15 @@ namespace medicore1.Controllers
                                   .FirstOrDefault(r => r.RequestID == id);
 
             if (request == null) return NotFound();
+
+            // Check if patient exists before modifying
+            if (request.Patient == null)
+            {
+                // Handle case where patient might have been deleted
+                _context.DischargeRequests.Remove(request);
+                _context.SaveChanges();
+                return Problem("The associated patient could not be found. The invalid request has been removed.");
+            }
 
             request.IsApproved = true;
             request.ApprovedDate = DateTime.Now;
@@ -182,6 +192,16 @@ namespace medicore1.Controllers
             request.Patient.DischargeDate = DateTime.Now;
             request.Patient.DischargedBy = request.ApprovedBy;
             request.Patient.DischargeReason = "Approved by Ward Admin";
+
+            // Free up the bed if one is assigned
+            if (request.Patient.BedID.HasValue)
+            {
+                var bed = _context.Beds.Find(request.Patient.BedID.Value);
+                if (bed != null)
+                {
+                    bed.Available = true;
+                }
+            }
 
             _context.SaveChanges();
 
