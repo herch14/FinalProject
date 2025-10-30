@@ -1,237 +1,209 @@
 ﻿@{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Ward Admin Dashboard";
     Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
 }
 
-<h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
-    Ward Admin Dashboard
-</h1>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4 text-primary fw-bold" style="font-family: 'Nunito', sans-serif;">
+        <i class="bi bi-hospital"></i> Ward Admin Dashboard
+    </h1>
 
-<!-- Quick Actions -->
-<div class="mb-4">
-    <a asp-controller="Patients" asp-action="Create" class="btn btn-success me-2">
-        <i class="bi bi-person-plus-fill"></i> Admit Patient
-    </a>
-    <a asp-controller="Patients" asp-action="Index" class="btn btn-primary me-2">
-        <i class="bi bi-list-check"></i> View Patients
-    </a>
-</div>
-
-<div class="row mb-4">
-    <!-- Total Patients -->
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-primary h-100 shadow-sm rounded-4">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                <i class="bi bi-people-fill fs-1 mb-2"></i>
-                <h5 class="card-title">Total Patients</h5>
-                <p class="card-text fs-4">@ViewBag.TotalPatients</p>
-            </div>
+    <!-- Quick Actions -->
+    <div class="card mb-4 shadow-sm border-0 rounded-4" style="background-color: #ffffff;">
+        <div class="card-header bg-primary text-white fw-semibold rounded-top-4">
+            <i class="bi bi-lightning-charge-fill"></i> Quick Actions
+        </div>
+        <div class="card-body">
+            <a asp-controller="Patients" asp-action="Create" class="btn btn-success rounded-pill me-2">
+                <i class="bi bi-person-plus-fill"></i> Admit Patient
+            </a>
+            <a asp-controller="Patients" asp-action="Index" class="btn btn-outline-primary rounded-pill me-2">
+                <i class="bi bi-list-check"></i> View Patients
+            </a>
         </div>
     </div>
 
-    <!-- Available Beds -->
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-warning h-100 shadow-sm rounded-4">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                <i class="bi bi-hospital-fill fs-1 mb-2"></i>
-                <h5 class="card-title">Available Beds</h5>
-                <p class="card-text fs-4">@ViewBag.AvailableBeds</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Occupied Beds -->
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-danger h-100 shadow-sm rounded-4">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                <i class="bi bi-bed-fill fs-1 mb-2"></i>
-                <h5 class="card-title">Occupied Beds</h5>
-                <p class="card-text fs-4">@ViewBag.OccupiedBeds</p>
-            </div>
-        </div>
-    </div>
-    <!-- Pending Discharges -->
-    <div class="col-md-3 mb-3">
-        <a href="#pending-discharge-requests" class="text-decoration-none">
-            <div class="card text-white bg-success h-100 shadow-sm rounded-4" style="cursor: pointer;">
-                <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                    <i class="bi bi-check-circle-fill fs-1 mb-2"></i>
-                    <h5 class="card-title">Pending Discharges</h5>
-                    <p class="card-text fs-4">@(ViewBag.DischargeRequests?.Count ?? 0)</p>
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: ghostwhite;">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill text-primary display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Total Patients</h6>
+                    <p class="display-6 fw-bold text-primary">@ViewBag.TotalPatients</p>
                 </div>
             </div>
-        </a>
-    </div>
-</div>
+        </div>
 
-<!--Patients Admitted Recently-->
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-secondary text-white fw-bold">
-        <i class="bi bi-clock-history"></i> Recently Admitted Patients (Last 7 Days)
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: ghostwhite;">
+                <div class="card-body text-center">
+                    <i class="bi bi-hospital-fill text-warning display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Available Beds</h6>
+                    <p class="display-6 fw-bold text-warning">@ViewBag.AvailableBeds</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: ghostwhite;">
+                <div class="card-body text-center">
+                    <i class="bi bi-bed-fill text-danger display-5"></i>
+                    <h6 class="mt-2 fw-semibold">Occupied Beds</h6>
+                    <p class="display-6 fw-bold text-danger">@ViewBag.OccupiedBeds</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <a href="#pending-discharge-requests" class="text-decoration-none">
+                <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: ghostwhite; cursor: pointer;">
+                    <div class="card-body text-center">
+                        <i class="bi bi-check-circle-fill text-success display-5"></i>
+                        <h6 class="mt-2 fw-semibold">Pending Discharges</h6>
+                        <p class="display-6 fw-bold text-success">@(ViewBag.DischargeRequests?.Count ?? 0)</p>
+                    </div>
+                </div>
+            </a>
+        </div>
     </div>
-    <div class="card-body p-0">
-        <table class="table table-striped mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>Name</th>
-                    <th>Ward</th>
-                    <th>Bed</th>
-                    <th>Admitted On</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (ViewBag.RecentAdmissions != null && ViewBag.RecentAdmissions.Count > 0)
-                {
-                    foreach (var patient in ViewBag.RecentAdmissions)
+
+    <!-- Recently Admitted Patients -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4" style="background-color: #ffffff;">
+        <div class="card-header bg-secondary text-white fw-semibold rounded-top-4">
+            <i class="bi bi-clock-history"></i> Recently Admitted Patients (Last 7 Days)
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light fw-semibold">
+                    <tr>
+                        <th>Name</th>
+                        <th>Ward</th>
+                        <th>Bed</th>
+                        <th>Admitted On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.RecentAdmissions != null && ViewBag.RecentAdmissions.Count > 0)
+                    {
+                        foreach (var patient in ViewBag.RecentAdmissions)
+                        {
+                            <tr>
+                                <td>@patient.FullName</td>
+                                <td>@(patient.Bed?.Room?.Ward?.WardName ?? "N/A")</td>
+                                <td>@(patient.Bed != null ? $"Bed #{patient.Bed.BedNumber}" : "N/A")</td>
+                                <td>@patient.AdmissionDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <a asp-controller="Patients" asp-action="Details" asp-route-id="@patient.PatientID" class="btn btn-sm btn-outline-primary rounded-pill">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-                            <td>@patient.FullName</td>
-                            <td>@(patient.Bed?.Room?.Ward?.WardName ?? "N/A")</td>
-                            <td>@(patient.Bed != null ? $"Bed #{patient.Bed.BedNumber}" : "N/A")</td>
-                            <td>@patient.AdmissionDate.ToString("dd MMM yyyy")</td>
-                            <td>
-                                <a asp-controller="Patients" asp-action="Details" asp-route-id="@patient.PatientID" class="btn btn-sm btn-primary">
-                                    View
-                                </a>
-                            </td>
+                            <td colspan="5" class="text-center text-muted py-3">No recent admissions in the last 7 days.</td>
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5" class="text-center">No recent admissions in the last 7 days.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
 
-<!-- Urgent/Critical Patients Table -->
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-danger text-white fw-bold">
-        <i class="bi bi-exclamation-triangle-fill"></i> High Urgency Patients
-    </div>
-    <div class="card-body p-0">
-        <table class="table table-striped mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>Name</th>
-                    <th>Ward</th>
-                    <th>Bed</th>
-                    <th>Urgency</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (ViewBag.UrgentPatients != null && ViewBag.UrgentPatients.Count > 0)
-                {
-                    foreach (var patient in ViewBag.UrgentPatients)
+    <!-- High Urgency Patients -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4" style="background-color: #ffffff;">
+        <div class="card-header bg-danger text-white fw-semibold rounded-top-4">
+            <i class="bi bi-exclamation-triangle-fill"></i> High Urgency Patients
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light fw-semibold">
+                    <tr>
+                        <th>Name</th>
+                        <th>Ward</th>
+                        <th>Bed</th>
+                        <th>Urgency</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.UrgentPatients != null && ViewBag.UrgentPatients.Count > 0)
+                    {
+                        foreach (var patient in ViewBag.UrgentPatients)
+                        {
+                            <tr>
+                                <td>@patient.FirstName @patient.LastName</td>
+                                <td>@(patient.Bed?.Room.Ward.WardName ?? "N/A")</td>
+                                <td>@(patient.Bed != null ? $"Bed #{patient.Bed.BedNumber}" : "N/A")</td>
+                                <td>
+                                    <span class="badge bg-danger rounded-pill">@patient.UrgencyLevel</span>
+                                </td>
+                                <td>
+                                    <a asp-controller="Patients" asp-action="Details" asp-route-id="@patient.PatientID" class="btn btn-sm btn-outline-primary rounded-pill">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-                            <td>@patient.FirstName @patient.LastName</td>
-                            <td>@(patient.Bed?.Room.Ward.WardName ?? "N/A")</td>
-                            <td>@(patient.Bed != null ? $"Bed #{patient.Bed.BedNumber}" : "N/A")</td>
-                            <td>@patient.UrgencyLevel</td>
-                            <td>
-                                <a asp-controller="Patients" asp-action="Details" asp-route-id="@patient.PatientID" class="btn btn-sm btn-primary">
-                                    View
-                                </a>
-                            </td>
+                            <td colspan="5" class="text-center text-muted py-3">No urgent patients at the moment.</td>
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5" class="text-center">No urgent patients at the moment.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
 
-<!-- Pending Discharge Requests -->
-<div id="pending-discharge-requests" class="card shadow-sm mb-4">
-    <div class="card-header bg-warning text-dark fw-bold">
-        <i class="bi bi-bell-fill"></i> Pending Discharge Requests
-    </div>
-    <div class="card-body p-0">
-        <table class="table table-hover mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>Patient</th>
-                    <th>Requested By</th>
-                    <th>Requested On</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (ViewBag.DischargeRequests != null && ViewBag.DischargeRequests.Count > 0)
-                {
-                    foreach (var req in ViewBag.DischargeRequests)
+    <!-- Pending Discharge Requests -->
+    <div id="pending-discharge-requests" class="card shadow-sm border-0 rounded-4 mb-4" style="background-color: #ffffff;">
+        <div class="card-header bg-warning text-dark fw-semibold rounded-top-4">
+            <i class="bi bi-bell-fill"></i> Pending Discharge Requests
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light fw-semibold">
+                    <tr>
+                        <th>Patient</th>
+                        <th>Requested By</th>
+                        <th>Requested On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.DischargeRequests != null && ViewBag.DischargeRequests.Count > 0)
+                    {
+                        foreach (var req in ViewBag.DischargeRequests)
+                        {
+                            <tr>
+                                <td>@req.Patient.FullName</td>
+                                <td>@req.RequestedBy</td>
+                                <td>@req.RequestDate.ToString("g")</td>
+                                <td>
+                                    <a asp-controller="WardAdmin" asp-action="ApproveDischarge" asp-route-id="@req.RequestID" class="btn btn-sm btn-outline-success rounded-pill">
+                                        Approve
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-                            <td>@req.Patient.FullName</td>
-                            <td>@req.RequestedBy</td>
-                            <td>@req.RequestDate.ToString("g")</td>
-                            <td>
-                                <a asp-controller="WardAdmin" asp-action="ApproveDischarge" asp-route-id="@req.RequestID" class="btn btn-sm btn-success">
-                                    Approve
-                                </a>
-                            </td>
+                            <td colspan="4" class="text-center text-muted py-3">No pending discharge requests.</td>
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="4" class="text-center">No pending discharge requests.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-
-@* <!-- Patient Distribution by Ward -->
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-info text-white fw-bold">
-        <i class="bi bi-bar-chart-fill"></i> Patient Distribution by Ward
-    </div>
-    <div class="card-body">
-        <canvas id="wardChart" height="150"></canvas>
-    </div>
-</div> *@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        var ctx = document.getElementById('wardChart').getContext('2d');
-        var wardChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: @Html.Raw(ViewBag.WardNamesJson),
-                datasets: [{
-                    label: 'Number of Patients',
-                    data: @Html.Raw(ViewBag.WardCountsJson),
-                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { precision: 0 }
-                    }
-                }
-            }
-        });
-    </script>
 }

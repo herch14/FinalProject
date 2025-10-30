@@ -4,7 +4,7 @@
     Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
 }
 
-<div class="container mt-4">
+<div class="container mt-5">
     <h2 class="mb-3">Consumables</h2>
 
     <!-- Filter Form -->
@@ -30,47 +30,50 @@
             </select>
         </div>
         <div class="col-md-1">
-            <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <button type="submit" class="btn btn-primary w-100 rounded-pill">Filter</button>
         </div>
     </form>
 
     <!-- Table -->
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Ward</th>
-                <th>Qty On Hand</th>
-                <th>Reorder Level</th>
-                <th>Status</th>
-                <th>Date Added</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
                 <tr>
-                    <td>@item.Name</td>
-                    <td>@item.Ward?.WardName</td>
-                    <td>@item.QuantityOnHand</td>
-                    <td>@item.ReorderLevel</td>
-                    <td>
-                        @if (item.IsActive)
-                        {
-                            <span class="badge bg-success">Active</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Inactive</span>
-                        }
-                    </td>
-                    <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
-                    <td>
-                        <a asp-action="RequestMore" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info">Request More</a>
-                    </td>
+                    <th>Name</th>
+                    <th>Ward</th>
+                    <th>Qty On Hand</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                    <th>Date Added</th>
+                    <th>Actions</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Ward?.WardName</td>
+                        <td>@item.QuantityOnHand</td>
+                        <td>@item.ReorderLevel</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <a asp-action="RequestMore" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info rounded-pill">Request More</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
 </div>

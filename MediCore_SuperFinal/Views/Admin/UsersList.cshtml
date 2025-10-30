@@ -5,18 +5,16 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-primary">Back to Dashboard</a>
-
 <div class="container mt-5">
     <div class="card p-4 shadow rounded-4 bg-light">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="text-primary mb-0">User Management</h2>
-            <a asp-action="CreateUser" class="btn btn-primary rounded-3 shadow-sm">Add New User</a>
+            <a asp-action="CreateUser" class="btn btn-primary rounded-3 shadow-sm rounded-pill">Add New User</a>
         </div>
         <div class="mb-3">
             <form asp-action="SearchUsers" method="get" class="d-flex mb-4">
                 <input class="form-control me-2" type="text" name="query" placeholder="Search By Email or Role..." />
-                <button type="submit" class="btn btn-primary mb-3">Search</button>
+                <button type="submit" class="btn btn-primary mb-3 rounded-pill">Search</button>
             </form>
         </div>
         <table class="table table-striped">
@@ -36,8 +34,8 @@
                             <td>@user.Email</td>
                             <td>@user.Role</td>
                             <td>
-                                <a asp-action="EditUser" asp-route-id="@user.UserID" class="btn btn-sm btn-outline-secondary me-2">Edit</a>
-                                <a asp-action="DeleteUser" asp-route-id="@user.UserID" class="btn btn-sm btn-outline-danger">Delete</a>
+                                <a asp-action="EditUser" asp-route-id="@user.UserID" class="btn btn-sm btn-outline-secondary me-2 rounded-pill">Edit</a>
+                                <a asp-action="DeleteUser" asp-route-id="@user.UserID" class="btn btn-sm btn-outline-danger rounded-pill">Delete</a>
                             </td>
                         </tr>
                     }

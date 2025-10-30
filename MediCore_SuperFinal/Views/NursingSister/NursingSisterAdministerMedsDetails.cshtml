@@ -4,7 +4,13 @@
     ViewData["Title"] = "Patient Details";
     Layout = "~/Views/Shared/_NursingSisterLayout.cshtml";
 }
-
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 <div class="container mt-4">
     <h2 class="mb-4">Patient Details</h2>
 

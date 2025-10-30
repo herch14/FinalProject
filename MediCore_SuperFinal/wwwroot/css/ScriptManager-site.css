@@ -16,7 +16,7 @@ body {
     margin: 0 0 60px 0;
     font-family: 'Nunito', 'Segoe UI', sans-serif;
     color: #1e293b; /* Dark slate for readability */
-    background-image: url('/images/hero-bg.jpg'); /* Custom background */
+    background: url('@Url.Content("~/images/hero-bg.jpg")') no-repeat center center fixed; /* Custom background */
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;

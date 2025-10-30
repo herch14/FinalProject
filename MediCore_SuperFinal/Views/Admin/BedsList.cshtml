@@ -11,18 +11,18 @@
     <div class="card p-4 shadow rounded-4 bg-light">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="text-primary mb-0">Beds Management</h2>
-            <a asp-action="CreateBed" class="btn btn-primary rounded-3 shadow-sm">Add New Bed</a>
+            <a asp-action="CreateBed" class="btn btn-primary rounded-3 shadow-sm rounded-pill">Add New Bed</a>
         </div>
         <div class="mb-3">
             <form asp-action="SearchBeds" method="get" class="d-flex mb-4">
                 <input class="form-control me-2" type="text" name="query" placeholder="Search By Ward or Room..." />
-                <button type="submit" class="btn btn-primary mb-3">Search</button>
+                <button type="submit" class="btn btn-primary mb-3 rounded-pill">Search</button>
             </form>
         </div>
         <div class="btn-group mb-3" role="group">
-            <a asp-controller="Admin" asp-action="BedsList" class="btn btn-secondary">All Beds</a>
-            <a asp-controller="Admin" asp-action="BedsList" asp-route-status="Available" class="btn btn-success">Available Beds</a>
-            <a asp-controller="Admin" asp-action="BedsList" asp-route-status="Occupied" class="btn btn-danger">Occupied Beds</a>
+            <a asp-controller="Admin" asp-action="BedsList" class="btn btn-secondary rounded-pill">All Beds</a>
+            <a asp-controller="Admin" asp-action="BedsList" asp-route-status="Available" class="btn btn-success rounded-pill">Available Beds</a>
+            <a asp-controller="Admin" asp-action="BedsList" asp-route-status="Occupied" class="btn btn-danger rounded-pill">Occupied Beds</a>
         </div>
         <table class="table table-striped">
             <thead>
@@ -43,7 +43,7 @@
                             <td>@bed.Room?.Ward.WardName</td>
                             <td style="background-color:@(bed.Available ? "lightgreen" : "lightcoral")">@bed.AvailabilityStatus</td>
                             <td>
-                                <a asp-action="EditBed" asp-route-id="@bed.BedID" class="btn btn-sm btn-outline-secondary me-2">Edit</a>
+                                <a asp-action="EditBed" asp-route-id="@bed.BedID" class="btn btn-sm btn-outline-secondary me-2 rounded-pill">Edit</a>
                             </td>
                         </tr>
                     }

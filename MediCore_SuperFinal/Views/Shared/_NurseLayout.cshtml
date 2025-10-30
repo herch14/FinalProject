@@ -7,7 +7,7 @@
 
     <!-- Bootstrap & CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/Nurse-site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site1.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600&display=swap" rel="stylesheet">
 
@@ -15,11 +15,22 @@
         body {
             font-family: 'Nunito', sans-serif;
             margin: 0;
-            background: #f4f7fa;
+            min-height: 100vh;
+            background: url('@Url.Content("~/images/hero-bg.jpg")') no-repeat center center fixed;
             background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            background-color: #f4f7fa;
         }
+
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.3); /* subtle dark overlay for readability */
+                z-index: -1;
+            }
 
         .sidebar {
             height: 100vh;
@@ -143,23 +154,23 @@
         </button>
         <h4 class="sidebar-header"><i class="bi bi-hospital"></i> <span class="link-text">Ntando S(Nurse)</span></h4>
 
-        <a href="/Nurse/NurseDashboard" title="Dashboard">
+        <a href="~/Nurse/NurseDashboard" title="Dashboard">
             <i class="bi bi-speedometer2"></i>
             <span class="link-text">Dashboard</span>
         </a>
-        <a href="/Nurse/NurseRecordVitalsIndex" title="Record Vitals">
+        <a href="~/Nurse/NurseRecordVitalsIndex" title="Record Vitals">
             <i class="bi bi-person-plus"></i>
             <span class="link-text">Record Vitals</span>
         </a>
-        <a href="/Nurse/NurseTreatmentIndex" title="Treat Patient">
+        <a href="~/Nurse/NurseTreatmentIndex" title="Treat Patient">
             <i class="bi bi-hospital"></i>
             <span class="link-text">Treat Patient</span>
         </a>
-        <a href="/Nurse/NurseAdministerMedsIndex" title="Administer Med">
+        <a href="~/Nurse/NurseAdministerMedsIndex" title="Administer Med">
             <i class="bi bi-capsule"></i>
             <span class="link-text">Administer Med</span>
         </a>
-        <a href="/Nurse/NurseDoctorAdviceIndex" title="Doctor Advice">
+        <a href="~/Nurse/NurseDoctorAdviceIndex" title="Doctor Advice">
             <i class="bi bi-heart-pulse"></i>
             <span class="link-text">Doctor Advice</span>
         </a>
