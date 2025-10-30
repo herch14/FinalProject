@@ -23,11 +23,11 @@
             <div class="d-flex justify-content-between">
                 <form asp-action="NursingsSisterRecordVitalsSoftDelete" method="post">
                     <input type="hidden" asp-for="VitalRecordID" />
-                    <button type="submit" class="btn btn-danger">
+                    <button type="submit" class="btn btn-danger rounded-pill">
                         <i class="bi bi-trash"></i> Confirm Delete
                     </button>
                 </form>
-                <a asp-action="NursingSisterRecordVitalsIndex" asp-route-patientId="@Model.PatientID" class="btn btn-secondary">
+                <a asp-action="NursingSisterRecordVitalsIndex" asp-route-patientId="@Model.PatientID" class="btn btn-secondary rounded-pill">
                     <i class="bi bi-arrow-left"></i> Cancel
                 </a>
             </div>
