@@ -51,7 +51,7 @@
                         {
                             var urgencyClass = patient.UrgencyLevel?.ToLower() switch
                             {
-                                "high" => "bg-secondary text-white fw-bold",
+                                "high" => "bg-danger text-white fw-bold",
                                 "medium" => "bg-warning text-dark fw-bold",
                                 "low" => "bg-success text-white fw-bold",
                                 "critical" => "bg-danger text-white fw-bold",
@@ -68,14 +68,14 @@
                                 <td>@(patient.Room?.Ward?.WardName ?? "Unassigned")</td>
                                 <td>@(patient.Room?.RoomNumber ?? "N/A")</td>
                                 <td>
-                                    <span class="px-2 py-1 rounded @urgencyClass">@patient.UrgencyLevel</span>
+                                    <span class="px-2 py-1 rounded rounded-pill @urgencyClass">@patient.UrgencyLevel</span>
                                 </td>
                                 <td>@(patient.Visits?.Count ?? 0)</td>
                                 <td class="d-flex flex-column gap-1">
-                                    <a asp-action="PatientDetails" asp-route-id="@patient.PatientID" class="btn btn-sm btn-secondary">Details</a>
+                                    <a asp-action="PatientDetails" asp-route-id="@patient.PatientID" class="btn btn-sm btn-secondary rounded-pill">Details</a>
 
                                     <!-- Discharge Request Button triggers modal -->
-                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#dischargeModal-@patient.PatientID">
+                                    <button type="button" class="btn btn-sm btn-danger rounded-pill" data-bs-toggle="modal" data-bs-target="#dischargeModal-@patient.PatientID">
                                         Discharge
                                     </button>
 
@@ -91,8 +91,8 @@
                                                     Are you sure you want to send discharge instruction for <strong>@patient.FirstName @patient.LastName</strong>?
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                    <button type="button" class="btn btn-danger request-discharge-btn"
+                                                    <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="button" class="btn btn-danger request-discharge-btn rounded-pill"
                                                             data-patient-id="@patient.PatientID">
                                                         Request Discharge
                                                     </button>

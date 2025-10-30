@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Globalization;
+using System.Text.Json;
 
 namespace MediCore_SuperFinal.Controllers
 {
