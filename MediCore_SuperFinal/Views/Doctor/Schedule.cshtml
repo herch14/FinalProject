@@ -21,10 +21,12 @@
                 </button>
             </div>
         </div>
+
         <div class="card-body">
             <div class="mb-3">
                 <input type="text" id="searchInput" class="form-control" placeholder="Search by patient name..." aria-label="Search patients">
             </div>
+
             @if (Model.Any())
             {
                 <ul id="visitList" class="list-group list-group-flush">
@@ -37,6 +39,7 @@
                             style="background: linear-gradient(to right, @(isCompleted ? "#e9ecef, #d3d6db" : "#f8f9fa, #e9ecef")); transition: transform 0.2s;">
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-folder-fill text-primary me-3" style="font-size: 2rem;"></i>
+
                                 <div class="flex-grow-1">
                                     <h5 class="mb-1">
                                         @($"{visit.Patient?.FirstName} {visit.Patient?.LastName}")
@@ -47,6 +50,7 @@
                                             </span>
                                         }
                                     </h5>
+
                                     <p class="mb-1 small">
                                         <strong>Follow-Up:</strong> @(visit.FollowUpDate?.ToString("dd MMM yyyy HH:mm") ?? "N/A")
                                         @if (isCompleted)
@@ -68,12 +72,20 @@
                                         <strong>Instructions:</strong> @(visit.Instructions?.Length > 50 ? visit.Instructions.Substring(0, 50) + "..." : visit.Instructions ?? "N/A")
                                     </p>
                                 </div>
+
+                                <!-- 🔹 Updated Rounded "View Details" Button -->
                                 <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@visit.PatientID"
-                                   class="btn btn-sm btn-primary ms-3" title="View Patient Details" aria-label="View patient details">
+                                   class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center ms-2"
+                                   style="width: 35px; height: 35px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); transition: all 0.2s ease;"
+                                   title="View Patient Details" aria-label="View patient details">
                                     <i class="bi bi-eye"></i>
                                 </a>
+
+                                <!-- Perform Follow-Up Button -->
                                 <a asp-controller="Doctor" asp-action="FollowUp" asp-route-id="@visit.VisitID"
-                                   class="btn btn-sm btn-success ms-2 @(isCompleted ? "disabled" : "")" title="Perform Follow-Up" aria-label="Perform follow-up">
+                                   class="btn btn-success btn-sm rounded-circle d-flex align-items-center justify-content-center ms-2 @(isCompleted ? "disabled" : "")"
+                                   style="width: 35px; height: 35px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); transition: all 0.2s ease;"
+                                   title="Perform Follow-Up" aria-label="Perform follow-up">
                                     <i class="bi bi-calendar-check"></i>
                                 </a>
                             </div>
@@ -90,6 +102,23 @@
         </div>
     </div>
 </div>
+
+<!-- 🔹 Custom Hover Styling -->
+<style>
+    .btn.rounded-circle:hover {
+        transform: scale(1.1);
+        color: #fff !important;
+        filter: brightness(1.05);
+    }
+
+    .btn-primary.rounded-circle:hover {
+        background-color: #0d6efd !important;
+    }
+
+    .btn-success.rounded-circle:hover {
+        background-color: #198754 !important;
+    }
+</style>
 
 @section Scripts {
     <script>
@@ -118,54 +147,6 @@
             this.innerHTML = `<i class="bi bi-sort-${isAscending ? 'down' : 'up'}"></i> Sort`;
             visitList.innerHTML = '';
             items.forEach(item => visitList.appendChild(item));
-        });
-
-        // Toggle view (All, Upcoming, Completed)
-        let currentView = 'all'; // Possible values: 'all', 'upcoming', 'completed'
-        const toggleButton = document.getElementById('toggleView');
-        toggleButton.addEventListener('click', function () {
-            const items = document.querySelectorAll('.visit-item');
-            const now = new Date();
-
-            // Cycle through views: all -> upcoming -> completed -> all
-            if (currentView === 'all') {
-                currentView = 'upcoming';
-            } else if (currentView === 'upcoming') {
-                currentView = 'completed';
-            } else {
-                currentView = 'all';
-            }
-
-            // Update button text and icon
-            toggleButton.innerHTML = currentView === 'all'
-                ? '<i class="bi bi-list"></i> Show All'
-                : currentView === 'upcoming'
-                ? '<i class="bi bi-calendar-event"></i> Show Upcoming'
-                : '<i class="bi bi-check-circle"></i> Show Completed';
-            toggleButton.setAttribute('aria-label', `Show ${currentView} visits`);
-
-            // Filter items based on view
-            items.forEach(item => {
-                const followUpDateAttr = item.getAttribute('data-follow-up-date');
-                const isCompleted = item.classList.contains('completed');
-                let isVisible = false;
-
-                if (currentView === 'all') {
-                    isVisible = true;
-                } else if (currentView === 'upcoming') {
-                    isVisible = !isCompleted || !followUpDateAttr; // Show upcoming or null dates
-                } else if (currentView === 'completed') {
-                    isVisible = isCompleted && followUpDateAttr; // Show only completed with valid dates
-                }
-
-                item.classList.toggle('d-none', !isVisible);
-            });
-
-            // Reapply search filter if active
-            const searchInput = document.getElementById('searchInput');
-            if (searchInput.value) {
-                searchInput.dispatchEvent(new Event('input'));
-            }
         });
 
         // Hover animation
