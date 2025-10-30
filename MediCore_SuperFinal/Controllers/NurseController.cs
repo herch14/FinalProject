@@ -46,12 +46,12 @@ namespace MediCore_SuperFinal.Controllers
             new BranchSummary { BranchId = "BR03", Queue = 15, AvgWait = 20, AvgTreatment = 18, CountersOpen = 4 }
         },
                 Actions = new List<QuickAction>
-        {
-            new QuickAction { Name = "Record Vitals", Icon = "bi-person-plus", Url = "~/Nurse/NurseRecordVitalsIndex" },
-            new QuickAction { Name = "Administer Meds", Icon = "bi-thermometer-half", Url = "/~/urse/NurseAdministerMedsIndex" },
-            new QuickAction { Name = "Treat Patients", Icon = "bi-clock-history", Url = "/~/urse/NurseTreatmentIndex" }
+{
+    new QuickAction { Name = "Record Vitals", Icon = "bi-person-plus", Url = "~/Nurse/NurseRecordVitalsIndex" },
+    new QuickAction { Name = "Administer Meds", Icon = "bi-thermometer-half", Url = "~/Nurse/NurseAdministerMedsIndex" },
+    new QuickAction { Name = "Treat Patients", Icon = "bi-clock-history", Url = "~/Nurse/NurseTreatmentIndex" }
+},
 
-        },
                 RecentInstructions = new List<RecentInstruction>
         {
             new RecentInstruction { PatientName = "John Doe", Instruction = "Administer IV", DateGiven = DateTime.Now.AddHours(-2) },
