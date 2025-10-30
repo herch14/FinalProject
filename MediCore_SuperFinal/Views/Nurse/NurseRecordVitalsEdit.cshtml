@@ -35,10 +35,10 @@
                     <input asp-for="RecordedBy" class="form-control" readonly />
                 </div>
 
-                <button type="submit" class="btn btn-warning w-100 mb-2">
+                <button type="submit" class="btn btn-warning w-100 mb-2 rounded-pill">
                     <i class="bi bi-save"></i> Save Changes
                 </button>
-                <a asp-action="NurseRecordVitalsRecord" asp-route-patientId="@Model.PatientID" class="btn btn-secondary w-100">
+                <a asp-action="NurseRecordVitalsRecord" asp-route-patientId="@Model.PatientID" class="btn btn-secondary w-100 rounded-pill">
                     Cancel
                 </a>
             </form>

@@ -243,7 +243,12 @@
                 <button class="btn btn-outline-secondary d-lg-none me-2" onclick="toggleSidebarMobile()">
                     <i class="bi bi-list"></i>
                 </button>
-                <h5 class="mb-0 fw-bold">MediCore</h5>
+                <a class="navbar-brand d-flex align-items-center" href="#">
+                    <img src="~/images/logo.jpg" alt="MediCore Logo"
+                         class="rounded-circle me-2"
+                         style="width: 45px; height: 45px; object-fit: cover;">
+                    <span class="fw-bold text-primary">MediCore Hospital</span>
+                </a>
             </div>
 
             <div class="d-flex align-items-center gap-3 ms-auto">
@@ -261,7 +266,7 @@
                             </div>
                         </div>
                         <div class="dropdown-divider mb-0"></div>
-                        <a href="~/WardAdmin/RequestDischarge" class="dropdown-item text-primary text-center py-2">
+                        <a href="/WardAdmin/RequestDischarge" class="dropdown-item text-primary text-center py-2">
                             View All Requests
                         </a>
                     </div>
@@ -330,7 +335,7 @@
                             const timeString = date.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                             const urgencyClass = item.isNew ? 'bg-warning text-dark' : 'bg-secondary text-white';
                             const notificationItem = `
-                                <div class="notification-item" role="button" onclick="window.location.href='~/WardAdmin/RequestDischarge'">
+                                <div class="notification-item" role="button" onclick="window.location.href='/WardAdmin/RequestDischarge'">
                                     <div class="notification-title">
                                         ${item.patientName} <span class="badge ${urgencyClass} notification-badge">New</span>
                                     </div>

@@ -8,7 +8,7 @@
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         @TempData["Message"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close rounded-pill" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 
@@ -100,10 +100,10 @@
 
     <!-- Action Button -->
     <div class="mb-4">
-        <a class="btn btn-success btn-lg"
+        <a class="btn btn-success btn-lg rounded-pill"
            asp-action="NurseAdministerMedsCreate"
            asp-route-patientId="@Model.Patient.PatientID">
-            <i class="bi bi-plus-circle"></i> Administer New Medication
+            <i class="bi bi-plus-circle rounded-pill"></i> Administer New Medication
         </a>
     </div>
 </div>

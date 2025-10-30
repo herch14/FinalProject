@@ -433,5 +433,32 @@ namespace MediCore_SuperFinal.Controllers
                 return Json(new List<object>());
             }
         }
+
+        //[HttpPost]
+        //public async Task<IActionResult> MarkAllNotificationsRead()
+        //{
+        //    try
+        //    {
+        //        var doctor = await GetCurrentDoctorAsync();
+        //        if (doctor == null) return NotFound();
+
+        //        var notifications = await _context.Visits
+        //            .Where(v => v.IsFollowUpRequired && !v.IsRead)
+        //            .ToListAsync();
+
+        //        foreach (var notification in notifications)
+        //        {
+        //            notification.IsRead = true;
+        //        }
+
+        //        await _context.SaveChangesAsync();
+        //        return Ok();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"Error marking notifications as read: {ex.Message}");
+        //        return StatusCode(500);
+        //    }
+        //}
     }
 }

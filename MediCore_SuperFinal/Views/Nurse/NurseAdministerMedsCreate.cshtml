@@ -76,14 +76,14 @@
                 </div>
 
                 <!-- Buttons -->
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2 rounded-pill">
                     <button type="submit" class="btn btn-success">
                         <i class="bi bi-check-circle"></i> Administer
                     </button>
 
                     <a asp-action="NurseAdministerMedsDetails"
                        asp-route-patientId="@Model.PatientId"
-                       class="btn btn-secondary">
+                       class="btn btn-secondary rounded-pill">
                         <i class="bi bi-arrow-left-circle"></i> Back to Details
                     </a>
 
@@ -92,7 +92,7 @@
                         <a asp-action="NurseAdministerMedsCreate"
                            asp-route-patientId="@Model.PatientId"
                            asp-route-showScheduled="true"
-                           class="btn btn-dark">
+                           class="btn btn-dark rounded-pill">
                             <i class="bi bi-eye"></i> Show Scheduled Meds
                         </a>
                     }
@@ -101,7 +101,7 @@
                         <a asp-action="NurseAdministerMedsCreate"
                            asp-route-patientId="@Model.PatientId"
                            asp-route-showScheduled="false"
-                           class="btn btn-dark">
+                           class="btn btn-dark rounded-pill">
                             <i class="bi bi-eye-slash"></i> Show Non-Scheduled Meds
                         </a>
                     }
