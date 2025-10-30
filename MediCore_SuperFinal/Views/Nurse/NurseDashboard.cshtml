@@ -80,14 +80,20 @@
     <div class="row g-4 mb-4">
         <div class="col-md-4">
             <div class="card shadow-sm rounded-4 p-3">
-                <h6 class="fw-semibold mb-3">Quick Actions</h6>
+                
                 <div class="d-flex flex-column gap-2">
-                    @foreach (var action in Model.Actions)
-                    {
-                        <a href="@action.Url" class="btn btn-outline-primary rounded-pill text-start">
-                            <i class="bi @action.Icon me-2"></i> @action.Name
-                        </a>
-                    }
+                    <h6 class="fw-semibold mb-3">Quick Actions</h6>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var action in Model.Actions)
+                        {
+                            <a href="@Url.Content(action.Url)" title="@action.Name"
+                               class="btn btn-outline-primary rounded-pill text-start">
+                                <i class="bi @action.Icon me-2"></i>
+                                <span class="link-text">@action.Name</span>
+                            </a>
+                        }
+                    </div>
+
                 </div>
             </div>
         </div>
