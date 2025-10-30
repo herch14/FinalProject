@@ -7,7 +7,7 @@
 
     <!-- Bootstrap & CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site1.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600&display=swap" rel="stylesheet">
     @RenderSection("Styles", required: false) <!-- Render the Styles section -->
@@ -16,8 +16,22 @@
         body {
             font-family: 'Nunito', sans-serif;
             margin: 0;
-            background-color: #f8f9fa;
+            min-height: 100vh;
+            background: url('/images/hero-bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            background-color: #f4f7fa;
         }
+
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.3); /* subtle dark overlay for readability */
+                z-index: -1;
+            }
 
         /* Sidebar */
         .sidebar {
@@ -126,19 +140,19 @@
             <i class="bi bi-list" id="toggle-icon"></i>
         </button>
         <h4 class="sidebar-header">Admin</h4>
-        <a href="/Admin/Dashboard" title="Dashboard">
+        <a href="~/Admin/Dashboard" title="Dashboard">
             <i class="bi bi-speedometer2"></i>
             <span class="link-text">Dashboard</span>
         </a>
-        <a href="/Admin/UsersList" title="Manage Users">
+        <a href="~/Admin/UsersList" title="Manage Users">
             <i class="bi bi-person-plus"></i>
             <span class="link-text">Manage Users</span>
         </a>
-        <a href="/Admin/WardsList" title="Manage Wards">
+        <a href="~/Admin/WardsList" title="Manage Wards">
             <i class="bi bi-hospital-fill"></i>
             <span class="link-text">Manage Wards</span>
         </a>
-        <a href="/Admin/RoomsList" title="Manage Rooms">
+        <a href="~/Admin/RoomsList" title="Manage Rooms">
             <i class="bi bi-door-closed-fill"></i>
             <span class="link-text">Manage Rooms</span>
         </a>
@@ -146,27 +160,27 @@
             <i class="bi bi-segmented-nav"></i>
             <span class="link-text">Manage Beds</span>
         </a>
-        <a href="/Admin/EmployeeIndex" title="Treat Patient">
+        <a href="~/Admin/EmployeeIndex" title="Treat Patient">
             <i class="bi bi-people"></i>
             <span class="link-text">Manage Employees</span>
         </a>
-        <a href="/Admin/ConsumablesIndex" title="Administer Med">
+        <a href="~/Admin/ConsumablesIndex" title="Administer Med">
             <i class="bi bi-capsule"></i>
             <span class="link-text">Manage Consumables</span>
         </a>
-        <a href="/Admin/MedicationIndex" title="Doctor Advice">
+        <a href="~/Admin/MedicationIndex" title="Doctor Advice">
             <i class="bi bi-heart-pulse"></i>
             <span class="link-text">Manage Medication</span>
         </a>
-        <a href="/Admin/AllergiesIndex" title="Manage Allergies">
+        <a href="~/Admin/AllergiesIndex" title="Manage Allergies">
             <i class="bi bi-clipboard2-heart"></i>
             <span class="link-text">Manage Allergies</span>
         </a>
-        <a href="/Admin/ConditionsIndex" title="Manage Conditions">
+        <a href="~/Admin/ConditionsIndex" title="Manage Conditions">
             <i class="bi bi-file-medical"></i>
             <span class="link-text">Manage Conditions</span>
         </a>
-        <a href="/Admin/BusinessInfoIndex" title="Doctor Advice">
+        <a href="~/Admin/BusinessInfoIndex" title="Doctor Advice">
             <i class="bi bi-building"></i>
             <span class="link-text">Manage Business Info</span>
         </a>
@@ -232,11 +246,6 @@
             @RenderBody()
         </main>
 
-        <footer class="border-top footer text-muted mt-4">
-            <div class="container">
-                &copy; 2025 - MediCore - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
-            </div>
-        </footer>
     </div>
 
     <!-- Scripts -->

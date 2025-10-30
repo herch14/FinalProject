@@ -1,0 +1,79 @@
+﻿@model IEnumerable<MediCore_SuperFinal.Models.Consumable>
+@{
+    ViewData["Title"] = "Consumables";
+    Layout = "~/Views/Shared/_WardAdminLayout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-3">Consumables</h2>
+
+    <!-- Filter Form -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <input type="text" name="name" value="@ViewBag.NameFilter" placeholder="Search by name" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <select name="wardId" asp-items="ViewBag.WardList" class="form-control">
+                <option value="">All Wards </option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-control">
+                <option value="active" selected="@("active" == (string)ViewBag.StatusFilter)">Active</option>
+                <option value="inactive" selected="@("inactive" == (string)ViewBag.StatusFilter)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100 rounded-pill">Filter</button>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Ward</th>
+                    <th>Qty On Hand</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                    <th>Date Added</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Ward?.WardName</td>
+                        <td>@item.QuantityOnHand</td>
+                        <td>@item.ReorderLevel</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>@item.DateAdded.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <a asp-action="RequestMore" asp-route-id="@item.ConsumableID" class="btn btn-sm btn-info rounded-pill">Request More</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
