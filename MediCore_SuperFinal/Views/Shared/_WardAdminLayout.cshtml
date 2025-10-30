@@ -345,7 +345,7 @@
                             const timeString = date.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                             const urgencyClass = item.isNew ? 'bg-warning text-dark' : 'bg-secondary text-white';
                             const notificationItem = `
-                                <div class="notification-item" role="button" onclick="window.location.href='~/RequestDischarge'">
+                                <div class="notification-item" role="button"">
                                     <div class="notification-title">
                                         ${item.patientName} <span class="badge ${urgencyClass} notification-badge">New</span>
                                     </div>
