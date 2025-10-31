@@ -118,28 +118,37 @@ namespace MediCore_SuperFinal.Controllers
 
         // POST: Save Instructions
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> WriteInstructions(WriteInstructionsViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
-
-            var doctor = await GetCurrentDoctorAsync();
-            if (doctor == null) return Content("Doctor not found for current user.");
-
-            var instruction = new DoctorInstruction
+            if (!ModelState.IsValid)
             {
-                PatientID = model.PatientId,
-                DoctorID = doctor.DoctorID,
-                InstructionText = model.Instructions,
-                Timestamp = DateTime.Now,
-                DateGiven = DateTime.Now,
-                TargetAudience = "Nurse"
-            };
+                return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
+            }
 
-            _context.DoctorInstructions.Add(instruction);
-            await _context.SaveChangesAsync();
+            try
+            {
+                var doctor = await GetCurrentDoctorAsync();
+                if (doctor == null) return Content("Doctor not found for current user.");
 
-            return RedirectToAction("PatientDetails", "Doctor", new { id = model.PatientId });
+                var instruction = new DoctorInstruction
+                {
+                    PatientID = model.PatientId,
+                    DoctorID = doctor.DoctorID,
+                    InstructionText = model.Instructions,
+                    Timestamp = DateTime.Now,
+                    DateGiven = DateTime.Now,
+                    TargetAudience = "Nurse"
+                };
+
+                _context.DoctorInstructions.Add(instruction);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, error = "An error occurred while saving the instructions." });
+            }
         }
 
         // GET: Prescribe Medication

@@ -1043,7 +1043,9 @@ namespace MediCore_SuperFinal.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VitalRecordID"));
 
                     b.Property<string>("BloodPressure")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<double?>("Height")
                         .HasColumnType("float");
@@ -1057,19 +1059,20 @@ namespace MediCore_SuperFinal.Migrations
                     b.Property<int>("PatientID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Pulse")
+                    b.Property<int>("Pulse")
                         .HasColumnType("int");
 
                     b.Property<string>("RecordedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("RespirationRate")
+                    b.Property<int>("RespirationRate")
                         .HasColumnType("int");
 
-                    b.Property<double?>("SugarLevel")
+                    b.Property<double>("SugarLevel")
                         .HasColumnType("float");
 
-                    b.Property<double?>("Temperature")
+                    b.Property<double>("Temperature")
                         .HasColumnType("float");
 
                     b.Property<DateTime>("Timestamp")

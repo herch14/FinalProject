@@ -23,7 +23,7 @@
     <!-- Form Card -->
     <div class="card shadow-lg rounded-4 border-0">
         <div class="card-body p-4">
-            <form asp-action="WriteInstructions" method="post" novalidate onsubmit="return confirmSaveInstructions();">
+            <form asp-action="WriteInstructions" method="post" novalidate>
                 <input type="hidden" asp-for="PatientId" />
 
                 <div class="mb-4">
@@ -56,46 +56,109 @@
     </div>
 </div>
 
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-body p-4 text-center">
+                <div class="mb-4">
+                    <i class="bi bi-check-circle-fill text-success display-1"></i>
+                </div>
+                <h4 class="modal-title mb-3" id="successModalLabel">Instructions Sent Successfully!</h4>
+                <p class="text-muted mb-4">The nursing instructions have been successfully recorded and sent to the assigned nurse.</p>
+                <div class="d-flex justify-content-center">
+                    <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal" onclick="redirectToPatientDetails()">
+                        <i class="bi bi-arrow-return-left"></i> Return to Patient Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        function confirmSaveInstructions() {
-            return confirm("Are you sure you want to save these nursing instructions?");
+        // Handle form submission
+        $(document).ready(function() {
+            $('form').on('submit', function(e) {
+                e.preventDefault();
+                
+                if (!$(this).valid()) {
+                    return false;
+                }
+
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    method: 'POST',
+                    data: form.serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            $('#successModal').modal('show');
+                        } else {
+                            alert('Error saving instructions: ' + (response.error || 'Please try again.'));
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Error saving instructions. Please try again.');
+                    }
+                });
+            });
+        });
+
+        function redirectToPatientDetails() {
+            window.location.href = '@Url.Action("PatientDetails", "Doctor", new { id = Model.PatientId })';
         }
     </script>
-}
 
-<style>
-    .form-label {
-        letter-spacing: 0.01em;
-    }
-    textarea.form-control {
-        min-height: 140px;
-        font-size: 1.1rem;
-        background: #f8fafc;
-        border: 1.5px solid #b6d4fe;
-    }
-    textarea.form-control:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 0.2rem rgba(13,110,253,.1);
-        background: #fff;
-    }
-    .form-check-input:checked {
-        background-color: #0dcaf0;
-        border-color: #0dcaf0;
-    }
-    .btn-success {
-        background: linear-gradient(90deg, #0dcaf0 0%, #0d6efd 100%);
-        border: none;
-    }
-    .btn-success:hover {
-        background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);
-    }
-    .card {
-        transition: box-shadow 0.3s, transform 0.3s;
-    }
-    .card:hover {
-        box-shadow: 0 8px 32px rgba(13,110,253,0.10) !important;
-        transform: translateY(-2px);
-    }
-</style>
+    <style>
+        .form-label {
+            letter-spacing: 0.01em;
+        }
+        textarea.form-control {
+            min-height: 140px;
+            font-size: 1.1rem;
+            background: #f8fafc;
+            border: 1.5px solid #b6d4fe;
+        }
+        textarea.form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13,110,253,.1);
+            background: #fff;
+        }
+        .form-check-input:checked {
+            background-color: #0dcaf0;
+            border-color: #0dcaf0;
+        }
+        .btn-success {
+            background: linear-gradient(90deg, #0dcaf0 0%, #0d6efd 100%);
+            border: none;
+        }
+        .btn-success:hover {
+            background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);
+        }
+        .card {
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(13,110,253,0.10) !important;
+            transform: translateY(-2px);
+        }
+        .modal-content {
+            border-radius: 1rem;
+        }
+        .modal .btn-primary {
+            background: linear-gradient(90deg, #0dcaf0 0%, #0d6efd 100%);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .modal .btn-primary:hover {
+            background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);
+            transform: translateY(-2px);
+        }
+        .bi-check-circle-fill {
+            filter: drop-shadow(0 4px 6px rgba(13,202,240,0.2));
+        }
+    </style>
+}
