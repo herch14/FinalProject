@@ -289,32 +289,53 @@
             sidebar.classList.toggle('show');
         }
 
-        async function loadNotifications() {
+                        async function loadNotifications() {
             try {
                 const res = await fetch('@Url.Action("GetNewRequests", "Consumable")');
                 const data = await res.json();
-                const badge = document.getElementById('notificationBadge');
-                const items = document.getElementById('notificationItems');
-                items.innerHTML = '';
+                const notificationItems = $('#notificationItems');
+                const notificationBadge = $('#notificationBadge');
 
-                if (data.length > 0) {
-                    badge.textContent = data.length;
+                notificationItems.empty();
+
+                if (data && data.length > 0) {
                     data.forEach(req => {
-                        const date = new Date(req.requestDate).toLocaleString();
-                        items.innerHTML += `
-                            <a class="dropdown-item py-2" href="~/Consumable/Requests#request-${req.consumableRequestId}">
-                                <div class="fw-semibold">${req.consumableName}</div>
-                                <small class="text-muted">${req.quantity} units from ${req.wardName}<br><i class="bi bi-clock-history"></i> ${date}</small>
-                            </a>`;
+                        const date = new Date(req.requestDate);
+                        const timeString = date.toLocaleString('en-US', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+
+                        const notificationItem = `
+                            <div class="notification-item px-3 py-2 border-bottom" role="button"
+                                onclick="window.location.href='@Url.Content("~/Consumable/Requests#request-")${req.consumableRequestId}'">
+                                <div class="fw-semibold">
+                                    ${req.quantity} units of ${req.consumableName}
+                                </div>
+                                <small class="text-muted d-block">
+                                    from ${req.wardName}<br>
+                                    <i class="bi bi-clock-history"></i> ${timeString}
+                                </small>
+                            </div>`;
+                        notificationItems.append(notificationItem);
                     });
+
+                    notificationBadge.text(data.length).show();
                 } else {
-                    badge.textContent = '';
-                    items.innerHTML = '<li class="dropdown-item text-muted py-3 text-center">No new requests</li>';
+                    notificationItems.html(`
+                        <li class="dropdown-item text-muted text-center py-3">
+                            <i class="bi bi-check2-circle"></i> No new consumable requests
+                        </li>`);
+                    notificationBadge.hide();
                 }
-            } catch (e) {
-                console.error(e);
+            } catch (err) {
+                console.error('Error fetching consumable notifications:', err);
             }
         }
+
+
 
         loadNotifications();
         setInterval(loadNotifications, 30000);
