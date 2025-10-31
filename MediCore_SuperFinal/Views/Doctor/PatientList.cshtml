@@ -189,7 +189,7 @@
                     data: { id: patientId, reason: dischargeReason, __RequestVerificationToken: token },
                     success: function () {
                         alert("Discharge instruction sent to Ward Admin successfully!");
-                        window.location.href = '~/Doctor/PatientList'; // Redirect to patient list
+                        window.location.href = '@Url.Content("~/Doctor/PatientList")'; // Redirect to patient list
                     },
                     error: function () {
                         alert("Failed to send discharge instruction. Try again.");

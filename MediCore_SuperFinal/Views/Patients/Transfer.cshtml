@@ -51,19 +51,40 @@
             var wardId = this.value;
             var bedDropdown = document.getElementById("BedID");
 
-            bedDropdown.innerHTML = "<option value=''>-- Select Bed --</option>";
+            // Clear and disable the bed dropdown
+            bedDropdown.innerHTML = "<option value=''>Loading...</option>";
+            bedDropdown.disabled = true;
 
             if (wardId) {
-                fetch(`/Patients/GetBedsByWard?wardId=${wardId}`)
-                    .then(response => response.json())
+                var url = '@Url.Action("GetBedsByWard", "Patients")?wardId=' + wardId;
+
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
                     .then(data => {
-                        data.forEach(bed => {
-                            var option = document.createElement("option");
-                            option.value = bed.bedID;
-                            option.text = "Bed #" + bed.bedNumber;
-                            bedDropdown.appendChild(option);
-                        });
+                        bedDropdown.innerHTML = "<option value=''>-- Select Bed --</option>";
+                        if (data.length > 0) {
+                            data.forEach(bed => {
+                                var option = document.createElement("option");
+                                option.value = bed.bedID;
+                                option.text = "Bed #" + bed.bedNumber;
+                                bedDropdown.appendChild(option);
+                            });
+                            bedDropdown.disabled = false; // Enable dropdown
+                        } else {
+                            bedDropdown.innerHTML = "<option value=''>-- No available beds --</option>";
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching beds:', error);
+                        bedDropdown.innerHTML = "<option value=''>-- Error loading beds --</option>";
                     });
+            } else {
+                bedDropdown.innerHTML = "<option value=''>-- Select a ward first --</option>";
             }
         });
     </script>
