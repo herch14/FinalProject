@@ -560,14 +560,30 @@ namespace MediCore_SuperFinal.Controllers
             return View(employee);
         }
 
-        public IActionResult DeleteEmployee(int id)
+        [HttpGet]
+        public async Task<IActionResult> DeleteEmployee(int id)
         {
             var employee = _context.Employees.Find(id);
             if (employee == null) return NotFound();
             return View(employee);
         }
+		
 
-        [HttpPost]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> DeleteEmployeeCon(int id)
+		{
+			var employee = await _context.Employees.FindAsync(id);
+			if (employee != null)
+			{
+				employee.isActive = false;
+				_context.Employees.Update(employee);
+				await _context.SaveChangesAsync();
+			}
+			return RedirectToAction(nameof(EmployeeIndex));
+		}
+
+		[HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(int id)
         {
@@ -1349,7 +1365,6 @@ namespace MediCore_SuperFinal.Controllers
             {
                 _context.Add(medication);
                 await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Medication added successfully.";
                 return RedirectToAction(nameof(MedicationIndex));
             }
             return View(medication);
